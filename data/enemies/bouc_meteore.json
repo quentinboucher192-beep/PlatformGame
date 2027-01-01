@@ -184,7 +184,8 @@
         "attacks": [
           "coup_de_cornes",
           "ruee_meteore",
-          "cratere"
+          "cratere",
+          "bond_du_bouc"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

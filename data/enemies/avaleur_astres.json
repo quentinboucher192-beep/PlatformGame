@@ -195,7 +195,8 @@
         "attacks": [
           "morsure_ronde",
           "avaler_le_vide",
-          "nuee_de_poussiere"
+          "nuee_de_poussiere",
+          "surgir"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

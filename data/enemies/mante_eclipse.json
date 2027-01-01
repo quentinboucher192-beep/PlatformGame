@@ -166,7 +166,8 @@
         "attacks": [
           "fauche_d_ombre",
           "pas_d_eclipse",
-          "pique_de_couronne"
+          "pique_de_couronne",
+          "spirale_d_eclats"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

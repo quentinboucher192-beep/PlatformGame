@@ -93,21 +93,21 @@ def miroitiere():
 
 def geode_mere():
     atk = [
-        _atk("ecrasement_de_geode", "Écrasement", "lunge", 2, 160, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380,
+        _atk("ecrasement_de_geode", "Écrasement", "lunge", 2, 190, 0.6, 0.25, 0.7, 1.5, *CLASSIC, lungeSpeed=380,
              lead=0.6, knockback=300, sound="sounds/story_stone.wav"),
-        _atk("jaillissement", "Jaillissement", "eruption", 1, 620, 0.65, 0.3, 0.5, 2.8, "telegraph_jaillir", "jaillir",
+        _atk("jaillissement", "Jaillissement", "eruption", 1, 1100, 0.65, 0.3, 0.5, 2.0, "telegraph_jaillir", "jaillir",
              projectileSpeed=320, gravity=320, count=5, spread=36, lead=0.7, knockback=200,
              warningEffect="eruption_warning_ice", eruptionEffect="crystal_shatter", **AMETHYSTE_TIR),
-        _atk("roulade_de_geode", "Roulade de géode", "shell", 2, 1600, 0.75, 0.3, 0.5, 6.5, "telegraph_roulade",
-             "roulade", lungeSpeed=440, bounces=1, duration=1.3, vulnerability=1.5, armor=0.35, knockback=320,
-             weight=0.6, sound="sounds/story_stone.wav"),
         _atk("onde_de_druse", "Onde de druse", "ring", 1, 900, 0.75, 0.2, 0.6, 4.6, "telegraph_onde", "onde",
              projectileSpeed=260, radius=700, spread=40, knockback=220, sound="sounds/shell_shatter.wav"),
+        _atk("roulade_de_geode", "Roulade de géode", "shell", 2, 1600, 0.75, 0.3, 0.5, 3.8, "telegraph_roulade",
+             "roulade", lungeSpeed=440, bounces=1, duration=1.3, vulnerability=1.5, armor=0.35, knockback=320,
+             weight=0.6, sound="sounds/story_stone.wav"),
     ]
     return _bete("geode_mere", "La Géode-Mère", "LA GÉODE-MÈRE, VENTRE D'AMÉTHYSTE",
                  "La plus vieille géode des cavernes, fendue sur un ventre d'améthyste : elle écrase, se roule en boule "
                  "de pierre, et ses pointes jaillissent du sol sous tes pieds.", [56, 44], 52, atk,
-                 _deux("Coque fermée", "Ventre ouvert", "La Géode-Mère s'ouvre : ses ondes d'améthyste roulent !",
+                 _deux("Coque fermée", "Ventre ouvert", "La Géode-Mère s'ouvre : elle se roule en boule de pierre !",
                        [a["id"] for a in atk], AMETHYSTE, PLASMA),
                  AMETHYSTE, movement="guard", speed=32, chase=1.4, attack_range=150, preferred=70,
                  mult={"melee": 1.2})
@@ -162,19 +162,19 @@ def rayonneur():
     atk = [
         _atk("coup_de_lentille", "Coup de lentille", "lunge", 2, 170, 0.6, 0.25, 0.7, 1.8, *CLASSIC, lungeSpeed=380,
              lead=0.6, knockback=280, sound="sounds/shell_shatter.wav"),
-        _atk("croix_de_lasers", "Croix de lasers", "prism", 2, 520, 0.8, 0.8, 0.7, 3.6, "telegraph_croix", "croix",
-             laserLength=480, bounces=1, arms=2, beamTexture="plasma", beamWidth=12, color=PLASMA, origin=[0, -40],
+        _atk("croix_de_lasers", "Croix de lasers", "prism", 2, 1000, 0.8, 0.8, 0.7, 3.6, "telegraph_croix", "croix",
+             laserLength=900, bounces=2, arms=2, beamTexture="plasma", beamWidth=12, color=PLASMA, origin=[0, -40],
              knockback=220, sound="sounds/laser_fire.wav", telegraphSound="sounds/laser_charge.wav"),
-        _atk("spirale_de_plasma", "Spirale de plasma", "spiral", 1, 300, 0.7, 0.2, 0.5, 4.4, "telegraph_spirale",
-             "spirale", projectileSpeed=300, arms=4, spread=14, burstInterval=0.2, duration=1.8, origin=[0, -40],
-             knockback=130, **PERLE),
+        # aimed where Nova goes: no ledge out of its reach (tests/test_bosses.cpp, the camper)
+        _atk("eventail_de_plasma", "Éventail de plasma", "spread", 1, 900, 0.65, 0.25, 0.5, 2.6, "telegraph_spirale",
+             "spirale", projectileSpeed=380, count=5, spread=40, lead=0.6, origin=[0, -40], knockback=140, **PERLE),
         _atk("cage_de_lumiere", "Cage de lumière", "cage", 1, 900, 0.8, 0.2, 0.7, 7.5, "telegraph_cage", "cage",
              duration=3.4, radius=110, height=120, knockback=200, projectile="eclat_prisme", projectileSpeed=260,
              burstInterval=0.45, sound="sounds/prism.wav"),
     ]
     return _bete("rayonneur", "Le Rayonneur", "LE RAYONNEUR, LENTILLE DES CAVERNES",
                  "Une grande lentille de quartz sur trois pieds de roche : elle croise ses lasers à travers la salle, "
-                 "tourne en spirale de plasma et t'enferme dans une cage de lumière.", [44, 56], 48, atk,
+                 "lance ses perles de plasma en éventail et t'enferme dans une cage de lumière.", [44, 56], 48, atk,
                  _deux("Lentille froide", "Foyer ardent", "Le Rayonneur fait le point : sa cage de lumière se referme !",
                        [a["id"] for a in atk], QUARTZ, PLASMA),
                  QUARTZ, movement="guard", speed=36, chase=1.4, attack_range=150, preferred=70,
