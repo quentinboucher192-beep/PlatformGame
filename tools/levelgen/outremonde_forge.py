@@ -21,6 +21,7 @@ Ce qui passe d'un sol sûr à l'autre ne demande que le double saut : les geyser
 au-dessus des îlots (l'analyse d'accès tient leur colonne pour mortelle), les plus hauts gardent les éclats.
 Ses propres tirages (random.Random(« forge » + salle)) : rien d'autre du monde ne bouge.
 """
+import heapq
 import random
 
 import outremonde_formes
@@ -348,7 +349,8 @@ def _noyee_totale(S):
     dry shaft with a shallow pool at its foot, joined to the passages; a place on the floor gets a lock beside it, two
     steps and a well diving into the passages. Every other cell of the maze has a dome of air with a ledge, where the
     suit fills again (and the top of each shaft of the floor); currents along the way (with Nova on the way across, against
-    her in the blind alleys; none in a shaft of the floor, Nova swims back down it within the reserve), crushing
+    her in the blind alleys; none in a shaft of the floor, and none that would leave a pocket of air with no way back within
+    the reserve: _sens_uniques), crushing
     blocks in the passages, shards in the blind alleys, a dome hidden behind the slag in one of them. Dark: Nova sees a
     few tiles around her. Drawn on a grid of tiles, drained (lava held on no side or from below becomes air,
     tests/test_liquid_containment.cpp), then checked: one body of lava reaching every lock, shaft and dome. Returns False
@@ -539,6 +541,66 @@ def _labyrinthe(S, zones, rng):
     return g, liens, domes, seches, (nx, ny, cx, yb), rng
 
 
+NAGE = {(1, 0): 105.0, (-1, 0): 105.0, (0, -1): 72.0, (0, 1): 70.0}  # Nova in the suit, px/s: run 150 × 0.7, swim 90 × 0.8, sinking
+RESERVE = 7.0  # kLavaReserve (game/player/LavaSuit.h, 8 s) less a second for the way into and out of a dome
+
+
+def _sens_uniques(g, X0, Y0, courants):
+    """1er janvier: how many (pocket, pocket) pairs of air Nova can swim from one to the other but never back, within the
+    suit's reserve, the currents counted (forge_2: a dome at the end of 24 tiles of current, 8.5 s against it)."""
+    H, W = len(g), len(g[0])
+    pousse = {}
+    for a, b, c, d, sens, v in courants:
+        dx, dy = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}[sens]
+        for y in range(b - Y0, d - Y0):
+            for x in range(a - X0, c - X0):
+                pousse[(x, y)] = (dx * v, dy * v)
+    poche, k = {}, 0
+    for y in range(H):
+        for x in range(W):
+            if g[y][x] != "a" or (x, y) in poche:
+                continue
+            poche[(x, y)], file = k, [(x, y)]
+            for u, v in file:
+                for p in ((u + 1, v), (u - 1, v), (u, v + 1), (u, v - 1)):
+                    if 0 <= p[0] < W and 0 <= p[1] < H and g[p[1]][p[0]] == "a" and p not in poche:
+                        poche[p] = k
+                        file.append(p)
+            k += 1
+    bords = {}
+    for (x, y), n in poche.items():
+        for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= p[0] < W and 0 <= p[1] < H and g[p[1]][p[0]] == "l":
+                bords.setdefault(n, set()).add(p)
+    atteint = {}
+    for n, bord in bords.items():
+        temps, tas = dict.fromkeys(bord, 0.0), [(0.0, p) for p in bord]
+        while tas:
+            t, (x, y) = heapq.heappop(tas)
+            if t > temps[(x, y)]:
+                continue
+            c = pousse.get((x, y), (0, 0))
+            for (dx, dy), base in NAGE.items():
+                p = (x + dx, y + dy)
+                vit = base + c[0] * dx + c[1] * dy
+                if vit <= 5 or not (0 <= p[0] < W and 0 <= p[1] < H) or g[p[1]][p[0]] != "l":
+                    continue
+                tp = t + 16.0 / vit
+                if tp <= RESERVE and tp < temps.get(p, 1e9):
+                    temps[p] = tp
+                    heapq.heappush(tas, (tp, p))
+        atteint[n] = {m for m, b in bords.items() if m != n and not temps.keys().isdisjoint(b)}
+    ferme = {}
+    for n in bords:
+        vu, file = {n}, [n]
+        for m in file:
+            for o in atteint[m] - vu:
+                vu.add(o)
+                file.append(o)
+        ferme[n] = vu
+    return sum(1 for n in bords for m in ferme[n] if n not in ferme[m])
+
+
 def _poser_noyee(S, g, liens, domes, seches, grille, rng):
     R, L, G = S.R, S.L, S.G
     X0, x1, Y0, F = R.X0, R.x1, R.Y0, R.F
@@ -597,6 +659,7 @@ def _poser_noyee(S, g, liens, domes, seches, grille, rng):
     sur = {frozenset(p) for p in zip(chemin, chemin[1:])}
     rang = {c: k for k, c in enumerate(reversed(chemin))}
     culs = [c for c in voisins if len(voisins[c]) == 1 and c[1] > 0]
+    courants = []  # laid once the reserve is checked (_sens_uniques)
     for k, lien in enumerate(sorted(liens, key=sorted)):
         (i, j), (m, n) = sorted(lien)
         if j == n:
@@ -607,13 +670,22 @@ def _poser_noyee(S, g, liens, domes, seches, grille, rng):
                 droite = rang[(i, j)] < rang[(m, n)]
             else:
                 droite = len(voisins[(m, n)]) == 1
-            L.current(a, yb(j) - 5, b, yb(j), "right" if droite else "left", rng.choice((40, 50, 60)))
+            courants.append((a, yb(j) - 5, b, yb(j), "right" if droite else "left", rng.choice((40, 50, 60))))
             if lien in sur and k % 3 == 0 and tout(cx(i) + 10, yb(j) - 5, cx(i) + 13, yb(j), "l"):
                 S.ecraseur(cx(i) + 10, yb(j) - 5, 3, 2, dy=3, mode=rng.choice(("slam", "watch")),
                            rest=round(rng.uniform(1.2, 1.8), 1), phase=round(rng.uniform(0, 2), 1))
         elif lien in sur and j > 0 and tout(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "l"):  # never in a shaft of the floor:
             # against her, its 40 px/s left Nova 30 px/s to swim back down, longer than the reserve
-            L.current(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "up" if rang[(i, j)] < rang[(m, n)] else "down", 40)
+            courants.append((cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "up" if rang[(i, j)] < rang[(m, n)] else "down", 40))
+    # 1er janvier: every pocket of air left both ways within the reserve; the current that frees the most goes first
+    reste = _sens_uniques(g, X0, Y0, courants)
+    while reste and courants:
+        reste, k = min((_sens_uniques(g, X0, Y0, courants[:k] + courants[k + 1:]), k) for k in range(len(courants)))
+        del courants[k]
+    if reste:  # the way itself longer than the reserve, no current to blame (none met in the 2.248 world)
+        print("forge noyée %s : %d poches d'air sans retour, même sans courant" % (R.id, reste))
+    for a, b, c, d, sens, v in courants:
+        L.current(a, b, c, d, sens, v)
     cachee = rng.choice([c for c in culs if c in domes] or [None])
     for i, j in culs:
         if (i, j) != cachee and tout(cx(i) + 2, yb(j) - 2, cx(i) + 10, yb(j), "l"):
@@ -966,3 +1038,10 @@ def antre(R, G):
     for i in range(12):
         L.light(R.X0 + 6 + i * 11, R.Y0 + 6 + (i % 3) * 9, LAVE, 120, 0.25)
     L.emitter(R.X0, R.Y0, R.x1, R.F, BRAISE, 2.0)
+
+
+if __name__ == "__main__":  # python3 tools/levelgen/outremonde_forge.py: _sens_uniques on 30 tiles of lava between two airs
+    couloir = [list("a" + "l" * 30 + "a")]
+    assert _sens_uniques(couloir, 0, 0, []) == 0  # 4.4 s each way
+    assert _sens_uniques(couloir, 0, 0, [(1, 0, 31, 1, "left", 60)]) == 1  # 10.3 s against it: no way back
+    print("ok")
