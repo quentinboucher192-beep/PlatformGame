@@ -29,6 +29,10 @@
    "name": "Alourdine"
   },
   {
+   "id": "amethis",
+   "name": "Améthis"
+  },
+  {
    "id": "amiral_fantome",
    "name": "L'Amiral fantôme"
   },
@@ -213,6 +217,10 @@
    "name": "Cétoine"
   },
   {
+   "id": "chandelier",
+   "name": "Le Chandelier de quartz"
+  },
+  {
    "id": "chapardune",
    "name": "Chapardune"
   },
@@ -389,6 +397,10 @@
    "name": "Cymbalune"
   },
   {
+   "id": "dame_reflets",
+   "name": "La Dame des reflets"
+  },
+  {
    "id": "densette",
    "name": "Densette"
   },
@@ -475,6 +487,10 @@
   {
    "id": "drusard",
    "name": "Drusard"
+  },
+  {
+   "id": "druse_roi",
+   "name": "Le Druse-Roi"
   },
   {
    "id": "ecaillon",
@@ -637,6 +653,14 @@
    "name": "Éventaille"
   },
   {
+   "id": "facetteur",
+   "name": "Le Facetteur"
+  },
+  {
+   "id": "facettin",
+   "name": "Facettin"
+  },
+  {
    "id": "fauchette",
    "name": "Fauchette"
   },
@@ -745,6 +769,10 @@
    "name": "Gaffeline"
   },
   {
+   "id": "geode_mere",
+   "name": "La Géode-Mère"
+  },
+  {
    "id": "geodelune",
    "name": "Géodelune"
   },
@@ -759,6 +787,10 @@
   {
    "id": "girovanne",
    "name": "Girovanne"
+  },
+  {
+   "id": "givrelle",
+   "name": "Givrelle"
   },
   {
    "id": "givron",
@@ -921,6 +953,10 @@
    "name": "Main d'ombre"
   },
   {
+   "id": "irisard",
+   "name": "Irisard"
+  },
+  {
    "id": "jardinier",
    "name": "Le Jardinier"
   },
@@ -949,8 +985,16 @@
    "name": "Jumeclair"
   },
   {
+   "id": "kaleidoscope",
+   "name": "Le Kaléidoscope"
+  },
+  {
    "id": "kraken",
    "name": "Kraken"
+  },
+  {
+   "id": "lamelle",
+   "name": "Lamelle"
   },
   {
    "id": "laminoir",
@@ -1045,6 +1089,10 @@
    "name": "Lumignon"
   },
   {
+   "id": "luminelle",
+   "name": "Luminelle"
+  },
+  {
    "id": "lunule",
    "name": "Lunule"
   },
@@ -1109,8 +1157,16 @@
    "name": "Mirageole"
   },
   {
+   "id": "miroitiere",
+   "name": "La Miroitière"
+  },
+  {
    "id": "miroitine",
    "name": "Miroitine"
+  },
+  {
+   "id": "miroiton",
+   "name": "Miroiton"
   },
   {
    "id": "monolithe",
@@ -1253,6 +1309,14 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plasmeduse",
+   "name": "Plasméduse"
+  },
+  {
+   "id": "plasmere",
+   "name": "La Plasmère"
+  },
+  {
    "id": "plasmide",
    "name": "Plasmide"
   },
@@ -1325,8 +1389,16 @@
    "name": "Quadrille"
   },
   {
+   "id": "quartzelle",
+   "name": "Quartzelle"
+  },
+  {
    "id": "radicelle",
    "name": "Radicelle"
+  },
+  {
+   "id": "rayonneur",
+   "name": "Le Rayonneur"
   },
   {
    "id": "redite",
@@ -1407,6 +1479,10 @@
   {
    "id": "scarabelle",
    "name": "Scarabelle"
+  },
+  {
+   "id": "scintille",
+   "name": "Scintille"
   },
   {
    "id": "scolopendre",
@@ -1497,6 +1573,10 @@
    "name": "Fleur à spores"
   },
   {
+   "id": "stalagmard",
+   "name": "Stalagmard"
+  },
+  {
    "id": "stalker",
    "name": "Traqueur"
   },
@@ -1519,6 +1599,10 @@
   {
    "id": "syncope",
    "name": "Syncope"
+  },
+  {
+   "id": "tailleroc",
+   "name": "Tailleroc"
   },
   {
    "id": "tartrier",

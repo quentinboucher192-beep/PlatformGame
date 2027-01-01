@@ -100,6 +100,8 @@ import outremonde_conduits_boss  # noqa: E402  (2.248 : les neuf boss de plus de
 import outremonde_conduits_faune  # noqa: E402  (2.249 : les douze créatures de plus des Conduits, leur module)
 import outremonde_forge_boss  # noqa: E402  (les quatre champions et les cinq seigneurs de la Forge noyée)
 import outremonde_forge_creatures  # noqa: E402  (ses onze créatures ordinaires de la seconde vague)
+import outremonde_cristal_boss  # noqa: E402  (1er janvier : les quatre champions et les cinq seigneurs des Cavernes de cristal)
+import outremonde_cristal_creatures  # noqa: E402  (1er janvier : ses douze créatures ordinaires de la seconde vague)
 import outremonde_sables_boss  # noqa: E402  (1er janvier : les neuf autres boss des Sables creux)
 import outremonde_sables_creatures  # noqa: E402  (1er janvier : douze créatures de plus aux Sables creux)
 
@@ -3087,7 +3089,7 @@ def main():
                             ("sables", sables() + outremonde_sables_creatures.toutes() + [reine_sables()] + outremonde_sables_boss.tous()), ("forge", forge() + outremonde_forge_creatures.tous() + [fondeur()] + outremonde_forge_boss.tous()),
                             ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
                             ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
+                            ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()), ("jardins", jardins() + [jardinier_renverse()]),
                             ("galeries", galeries() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
