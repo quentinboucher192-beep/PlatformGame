@@ -155,6 +155,37 @@
    ]
   },
   {
+   "id": "alevine",
+   "name": "Alevine",
+   "region": "lacs",
+   "animation": "animations/alevine.json",
+   "size": [
+    12,
+    8
+   ],
+   "attacks": [
+    {
+     "id": "pique_d_alevine",
+     "name": "Piqué",
+     "type": "dive",
+     "damage": 2,
+     "range": 120,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.34,
+     "cooldown": 1.56,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 494,
+     "count": 1,
+     "radius": 60,
+     "lead": 0.5,
+     "knockback": 160,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "alourdine",
    "name": "Alourdine",
    "region": "nuages",
@@ -231,6 +262,50 @@
      "sound": "sounds/golem_slam.wav",
      "stun": 0.45,
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "anguillette",
+   "name": "Anguillette",
+   "region": "lacs",
+   "animation": "animations/anguillette.json",
+   "size": [
+    24,
+    8
+   ],
+   "attacks": [
+    {
+     "id": "etincelles_d_anguillette",
+     "name": "Étincelles",
+     "type": "projectile",
+     "damage": 1,
+     "range": 288,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.14,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "etincelle_anguille",
+     "projectileSpeed": 420,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.85,
+     "origin": [
+      10,
+      -2
+     ],
+     "projectileRadius": 5,
+     "knockback": 130,
+     "stun": 0.4,
+     "hitEffect": "charge_spark",
+     "sound": "sounds/laser_fire.wav",
+     "bursts": 2,
+     "burstInterval": 0.35,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
     }
    ]
   },
@@ -693,6 +768,46 @@
      "outremondeDes": 3,
      "lead": 0.5,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "bouillonne",
+   "name": "Bouillonne",
+   "region": "lacs",
+   "animation": "animations/bouillonne.json",
+   "size": [
+    20,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "jet_bouillant",
+     "name": "Jet bouillant",
+     "type": "eruption",
+     "damage": 1,
+     "range": 275,
+     "telegraph": 0.6,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "eau_bouillante",
+     "projectileSpeed": 420,
+     "count": 2,
+     "spread": 50,
+     "stagger": 0,
+     "lead": 0.4,
+     "projectileRadius": 6,
+     "knockback": 150,
+     "burn": 2,
+     "warningEffect": "eruption_warning_spore",
+     "eruptionEffect": "splash_water",
+     "hitEffect": "splash_water",
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
     }
    ]
   },
@@ -2199,6 +2314,52 @@
    ]
   },
   {
+   "id": "ecrevine",
+   "name": "Écrevine",
+   "region": "lacs",
+   "animation": "animations/ecrevine.json",
+   "size": [
+    20,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "pince_d_ecrevine",
+     "name": "Pince",
+     "type": "melee",
+     "damage": 2,
+     "range": 30,
+     "telegraph": 0.45,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.04,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 190,
+     "sound": "sounds/shell_shatter.wav",
+     "des": 0
+    },
+    {
+     "id": "recul_d_ecrevine",
+     "name": "Coup de queue",
+     "type": "lunge",
+     "damage": 2,
+     "range": 90,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.45,
+     "cooldown": 1.95,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 390,
+     "minRange": 20,
+     "knockback": 200,
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "ecussonne",
    "name": "Écussonne",
    "region": "racines",
@@ -3065,6 +3226,38 @@
    ]
   },
   {
+   "id": "grenouve",
+   "name": "Grenouve",
+   "region": "lacs",
+   "animation": "animations/grenouve.json",
+   "size": [
+    14,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "langue_collante",
+     "name": "Langue collante",
+     "type": "lunge",
+     "damage": 2,
+     "range": 110,
+     "telegraph": 0.45,
+     "active": 0.25,
+     "recover": 0.38,
+     "cooldown": 1.43,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 442,
+     "minRange": 0,
+     "knockback": 170,
+     "slow": 0.5,
+     "slowDuration": 1.5,
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "grillonne",
    "name": "Grillonne",
    "region": "racines",
@@ -3403,6 +3596,36 @@
    ]
   },
   {
+   "id": "lampriole",
+   "name": "Lampriole",
+   "region": "lacs",
+   "animation": "animations/lampriole.json",
+   "size": [
+    22,
+    8
+   ],
+   "attacks": [
+    {
+     "id": "ventouse",
+     "name": "Ventouse",
+     "type": "lunge",
+     "damage": 2,
+     "range": 100,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.69,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 442,
+     "minRange": 0,
+     "knockback": 150,
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "lanterneau",
    "name": "Lanterneau",
    "region": "ciel",
@@ -3580,6 +3803,36 @@
      "sound": "sounds/story_glow.wav",
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_galeries.json"
+    }
+   ]
+  },
+  {
+   "id": "leurrine",
+   "name": "Leurrine",
+   "region": "lacs",
+   "animation": "animations/leurrine.json",
+   "size": [
+    20,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "gueule_de_leurrine",
+     "name": "Gueule",
+     "type": "lunge",
+     "damage": 2,
+     "range": 90,
+     "telegraph": 0.45,
+     "active": 0.3,
+     "recover": 0.45,
+     "cooldown": 1.43,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "lungeSpeed": 416,
+     "minRange": 0,
+     "knockback": 190,
+     "lead": 0.5,
+     "des": 0
     }
    ]
   },
@@ -3779,6 +4032,50 @@
      "knockback": 240,
      "sound": "sounds/dash.wav",
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "limnette",
+   "name": "Limnette",
+   "region": "lacs",
+   "animation": "animations/limnette.json",
+   "size": [
+    16,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "crachat_acide",
+     "name": "Crachat acide",
+     "type": "projectile",
+     "damage": 1,
+     "range": 250,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "aiguille_meduse",
+     "projectileSpeed": 420,
+     "gravity": 0,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.85,
+     "origin": [
+      8,
+      -8
+     ],
+     "projectileRadius": 4,
+     "knockback": 120,
+     "poison": 3,
+     "hitEffect": "splash_water",
+     "sound": "sounds/spore_spit.wav",
+     "bursts": 2,
+     "burstInterval": 0.35,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
     }
    ]
   },
@@ -4208,6 +4505,48 @@
    ]
   },
   {
+   "id": "medusette",
+   "name": "Médusette",
+   "region": "lacs",
+   "animation": "animations/medusette.json",
+   "size": [
+    14,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "aiguilles_de_medusette",
+     "name": "Aiguilles",
+     "type": "spread",
+     "damage": 1,
+     "range": 250,
+     "telegraph": 0.6,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.35,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "aiguille_meduse",
+     "projectileSpeed": 420,
+     "gravity": 0,
+     "count": 2,
+     "spread": 20,
+     "lead": 0.85,
+     "origin": [
+      0,
+      4
+     ],
+     "projectileRadius": 4,
+     "knockback": 110,
+     "poison": 3,
+     "hitEffect": "splash_water",
+     "sound": "sounds/spore_spit.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
+    }
+   ]
+  },
+  {
    "id": "morillon",
    "name": "Morillon",
    "region": "racines",
@@ -4372,6 +4711,47 @@
      "outremondeDes": 3,
      "des": 3,
      "projectileSheet": "animations/outremonde_projectiles_racines_roles.json"
+    }
+   ]
+  },
+  {
+   "id": "nacrelle",
+   "name": "Nacrelle",
+   "region": "lacs",
+   "animation": "animations/nacrelle.json",
+   "size": [
+    16,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "eventail_de_nacre",
+     "name": "Éventail de nacre",
+     "type": "spread",
+     "damage": 1,
+     "range": 275,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.35,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "nacre_tournante",
+     "projectileSpeed": 420,
+     "gravity": 0,
+     "count": 3,
+     "spread": 24,
+     "lead": 0.85,
+     "origin": [
+      4,
+      0
+     ],
+     "projectileRadius": 4,
+     "knockback": 120,
+     "hitEffect": "ice_burst",
+     "sound": "sounds/shell_shatter.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
     }
    ]
   },
@@ -6705,6 +7085,50 @@
      "slow": 0.55,
      "slowDuration": 1.4,
      "des": 0
+    }
+   ]
+  },
+  {
+   "id": "vasard",
+   "name": "Vasard",
+   "region": "lacs",
+   "animation": "animations/vasard.json",
+   "size": [
+    18,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "crachat_de_boue",
+     "name": "Crachat de boue",
+     "type": "arc",
+     "damage": 1,
+     "range": 238,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 30,
+     "projectile": "boule_vase",
+     "projectileSpeed": 420,
+     "gravity": 520,
+     "count": 1,
+     "spread": 0,
+     "lead": 1,
+     "origin": [
+      6,
+      -8
+     ],
+     "projectileRadius": 6,
+     "knockback": 140,
+     "slow": 0.5,
+     "slowDuration": 1.4,
+     "hitEffect": "splash_water",
+     "sound": "sounds/slime_split.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_lacs_boss.json"
     }
    ]
   },

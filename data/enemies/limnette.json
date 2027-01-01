@@ -1,0 +1,96 @@
+{
+  "format": "cosmic.enemy",
+  "id": "limnette",
+  "name": "Limnette",
+  "description": "Une limnée des grottes sous sa coquille de tuf : deux plaques à briser avant d'atteindre sa chair ; son crachat empoisonne.",
+  "family": "ground",
+  "animation": "animations/limnette.json",
+  "size": [
+    16,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 26,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 285,
+  "attackRange": 250,
+  "loseRange": 627,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_acide",
+      "name": "Crachat acide",
+      "type": "projectile",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "aiguille_meduse",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.85,
+      "origin": [
+        8,
+        -8
+      ],
+      "projectileRadius": 4,
+      "knockback": 120,
+      "poison": 3.0,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#b8e05a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 2,
+    "plateHp": 1,
+    "weakBack": true
+  },
+  "outremonde": "lacs"
+}

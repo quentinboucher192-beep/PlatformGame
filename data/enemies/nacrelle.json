@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "nacrelle",
+  "name": "Nacrelle",
+  "description": "Une phalène de nacre qui vole au ras des lacs : son éventail d'éclats part très vite. Abattue, elle libère deux alevins qui dormaient sous ses ailes.",
+  "family": "flying",
+  "animation": "animations/nacrelle.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 330,
+  "attackRange": 275,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eventail_de_nacre",
+      "name": "Éventail de nacre",
+      "type": "spread",
+      "damage": 1,
+      "range": 275,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "nacre_tournante",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "count": 3,
+      "spread": 24,
+      "lead": 0.85,
+      "origin": [
+        4,
+        0
+      ],
+      "projectileRadius": 4,
+      "knockback": 120,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#a39fab",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "deathSpawn": {
+    "id": "alevine",
+    "count": 2
+  },
+  "outremonde": "lacs"
+}

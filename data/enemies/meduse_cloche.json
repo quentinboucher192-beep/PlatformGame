@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "meduse_cloche",
+  "name": "La Méduse-Cloche",
+  "description": "Une méduse pâle grande comme une cloche d'église : ses filaments brûlent de venin, et quand elle sonne, l'eau tremble jusqu'aux murs.",
+  "family": "miniboss",
+  "animation": "animations/meduse_cloche.json",
+  "size": [
+    44,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 72,
+  "contactDamage": 3,
+  "speed": 76,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "filaments_urticants",
+      "name": "Filaments urticants",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 200,
+      "poison": 6.0,
+      "weight": 4.0,
+      "sound": "sounds/slime_split.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pluie_urticante",
+      "name": "Pluie urticante",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectileSpeed": 300,
+      "count": 6,
+      "spread": 44,
+      "stagger": 0,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "knockback": 130,
+      "poison": 4.0,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "aiguille_meduse",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "etreinte",
+      "name": "Étreinte",
+      "type": "well",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_etreinte",
+      "attackAnim": "etreinte",
+      "pull": 110,
+      "radius": 26,
+      "duration": 3.0,
+      "knockback": 220
+    },
+    {
+      "id": "coup_de_cloche",
+      "name": "Coup de cloche",
+      "type": "ring",
+      "damage": 2,
+      "range": 180,
+      "telegraph": 0.765,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 4.4,
+      "telegraphAnim": "telegraph_cloche",
+      "attackAnim": "cloche",
+      "projectileSpeed": 240,
+      "radius": 170,
+      "spread": 90,
+      "knockback": 190,
+      "poison": 3.0,
+      "projectile": "aiguille_meduse",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a8e8",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LA MÉDUSE-CLOCHE, CELLE QUI SONNE SOUS L'EAU",
+    "barColor": "#c9a8e8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "La cloche muette",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "filaments_urticants",
+          "pluie_urticante",
+          "etreinte"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c9a8e8"
+      },
+      {
+        "name": "Le glas",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "filaments_urticants",
+          "pluie_urticante",
+          "etreinte",
+          "coup_de_cloche"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Méduse-Cloche sonne : son venin court dans l'eau !",
+        "lightColor": "#b8e05a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

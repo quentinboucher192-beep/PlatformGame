@@ -17,6 +17,10 @@
    "name": "Akène"
   },
   {
+   "id": "alevine",
+   "name": "Alevine"
+  },
+  {
    "id": "alourdine",
    "name": "Alourdine"
   },
@@ -25,8 +29,16 @@
    "name": "L'Amiral fantôme"
   },
   {
+   "id": "ammonite_reine",
+   "name": "L'Ammonite reine"
+  },
+  {
    "id": "ancrelle",
    "name": "Ancrelle"
+  },
+  {
+   "id": "anguillette",
+   "name": "Anguillette"
   },
   {
    "id": "archon_catacombs",
@@ -101,8 +113,16 @@
    "name": "Bombardier"
   },
   {
+   "id": "bouillonne",
+   "name": "Bouillonne"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
+  },
+  {
+   "id": "brochet_lame",
+   "name": "Le Brochet-Lame"
   },
   {
    "id": "bruinelle",
@@ -211,6 +231,10 @@
   {
    "id": "couvain",
    "name": "Couvain"
+  },
+  {
+   "id": "crabe_meule",
+   "name": "Le Crabe-Meule"
   },
   {
    "id": "craterelle",
@@ -457,6 +481,10 @@
    "name": "L'Écorcé"
   },
   {
+   "id": "ecrevine",
+   "name": "Écrevine"
+  },
+  {
    "id": "ecussonne",
    "name": "Écussonne"
   },
@@ -585,6 +613,10 @@
    "name": "Géodine"
   },
   {
+   "id": "geysire",
+   "name": "La Geysire"
+  },
+  {
    "id": "girovanne",
    "name": "Girovanne"
   },
@@ -647,6 +679,10 @@
   {
    "id": "grenaillon",
    "name": "Grenaillon"
+  },
+  {
+   "id": "grenouve",
+   "name": "Grenouve"
   },
   {
    "id": "grillonne",
@@ -753,6 +789,10 @@
    "name": "Kraken"
   },
   {
+   "id": "lampriole",
+   "name": "Lampriole"
+  },
+  {
    "id": "lanterneau",
    "name": "Lanterneau"
   },
@@ -781,6 +821,10 @@
    "name": "Leurrette"
   },
   {
+   "id": "leurrine",
+   "name": "Leurrine"
+  },
+  {
    "id": "leviathan_pale",
    "name": "Le Léviathan pâle"
   },
@@ -803,6 +847,10 @@
   {
    "id": "limaconne",
    "name": "Limaçonne"
+  },
+  {
+   "id": "limnette",
+   "name": "Limnette"
   },
   {
    "id": "lingotiere",
@@ -853,8 +901,20 @@
    "name": "Méandrine"
   },
   {
+   "id": "meduse_cloche",
+   "name": "La Méduse-Cloche"
+  },
+  {
+   "id": "medusette",
+   "name": "Médusette"
+  },
+  {
    "id": "mere_brume",
    "name": "La Mère-Brume"
+  },
+  {
+   "id": "mere_vase",
+   "name": "La Mère-Vase"
   },
   {
    "id": "monolithe",
@@ -879,6 +939,10 @@
   {
    "id": "mycelia_tendre",
    "name": "Mycélia la Câline"
+  },
+  {
+   "id": "nacrelle",
+   "name": "Nacrelle"
   },
   {
    "id": "navetine",
@@ -1113,6 +1177,10 @@
    "name": "Sillonnier"
   },
   {
+   "id": "silure_aveugle",
+   "name": "Le Silure aveugle"
+  },
+  {
    "id": "singularis",
    "name": "Singularis"
   },
@@ -1217,6 +1285,14 @@
    "name": "Tonnebond"
   },
   {
+   "id": "torpille_noire",
+   "name": "La Torpille noire"
+  },
+  {
+   "id": "tourbillonneur",
+   "name": "Le Tourbillonneur"
+  },
+  {
    "id": "tracante",
    "name": "Traçante"
   },
@@ -1243,6 +1319,10 @@
   {
    "id": "vanne",
    "name": "Vanne de pression"
+  },
+  {
+   "id": "vasard",
+   "name": "Vasard"
   },
   {
    "id": "ver_conduits",

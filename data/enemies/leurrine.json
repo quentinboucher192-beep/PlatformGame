@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "leurrine",
+  "name": "Leurrine",
+  "description": "Une baudroie des abysses au leurre pâle : dans le noir, son leurre ressemble à un éclat. Approche, et la gueule s'ouvre.",
+  "family": "flying",
+  "animation": "animations/leurrine.json",
+  "size": [
+    20,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 200,
+  "attackRange": 90,
+  "loseRange": 440,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "gueule_de_leurrine",
+      "name": "Gueule",
+      "type": "lunge",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 416,
+      "minRange": 0,
+      "knockback": 190,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "disguise": {
+    "as": "shard",
+    "revealRange": 56,
+    "anim": "reveal"
+  },
+  "outremonde": "lacs"
+}
