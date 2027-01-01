@@ -1,11 +1,11 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
-#include <sstream>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -13,6 +13,11 @@
 #include "engine/core/Log.h"
 #include "engine/core/Paths.h"
 #include "tests/TestFramework.h"
+
+#ifdef _WIN32
+#define popen _popen
+#define pclose _pclose
+#endif
 
 namespace {
 
@@ -33,32 +38,39 @@ int runJobs(const char* self, int jobs, const std::string& filter) {
     std::error_code ec;
     std::filesystem::remove_all(base, ec);
     std::vector<int> codes(static_cast<size_t>(jobs), 0);
+    std::vector<std::string> lasts(static_cast<size_t>(jobs));
+    std::mutex out;
     std::vector<std::thread> threads;
     for (int k = 0; k < jobs; ++k) {
         const auto dir = base / ("t" + std::to_string(k));
         std::filesystem::create_directories(dir, ec);
         std::string cmd = quoted(self) + " --shard " + std::to_string(k) + "/" + std::to_string(jobs) +
-                          (filter.empty() ? "" : " " + quoted(filter)) + " > " + quoted((dir / "out.txt").string()) + " 2>&1";
+                          (filter.empty() ? "" : " " + quoted(filter)) + " 2>&1";
 #ifdef _WIN32
         cmd = "set \"TMP=" + dir.string() + "\"&& set \"TEMP=" + dir.string() + "\"&& " + cmd;
 #else
         cmd = "TMPDIR=" + quoted(dir.string()) + " " + cmd;
 #endif
-        threads.emplace_back([&codes, k, cmd] { codes[static_cast<size_t>(k)] = std::system(cmd.c_str()); });
+        // Lines are shown as they come, so a run cut by the CI's time limit still says how far it got.
+        threads.emplace_back([&codes, &lasts, &out, k, cmd] {
+            FILE* pipe = popen(cmd.c_str(), "r");
+            if (!pipe) { codes[static_cast<size_t>(k)] = -1; return; }
+            char buf[4096];
+            while (std::fgets(buf, sizeof buf, pipe)) {
+                const std::string line = buf;
+                if (line.find_first_not_of("\r\n") != std::string::npos) lasts[static_cast<size_t>(k)] = line;
+                std::lock_guard<std::mutex> lock(out);
+                std::cout << "[" << k << "] " << line << std::flush;
+            }
+            codes[static_cast<size_t>(k)] = pclose(pipe);
+        });
     }
     for (auto& t : threads) t.join();
     long passed = 0, failed = 0, checks = 0;
     bool ok = true;
     for (int k = 0; k < jobs; ++k) {
-        std::ifstream in(base / ("t" + std::to_string(k)) / "out.txt");
-        std::stringstream text;
-        text << in.rdbuf();
-        std::cout << text.str();
-        std::string line, last;
-        while (std::getline(text, line))
-            if (!line.empty()) last = line;
         long p = 0, f = 0, c = 0;
-        if (std::sscanf(last.c_str(), "%ld passed, %ld failed, %ld checks", &p, &f, &c) != 3) {
+        if (std::sscanf(lasts[static_cast<size_t>(k)].c_str(), "%ld passed, %ld failed, %ld checks", &p, &f, &c) != 3) {
             std::cout << "[FAIL] process " << k << "/" << jobs << " ended without its summary (code " << codes[static_cast<size_t>(k)] << ")\n";
             ++failed;
         }
@@ -113,16 +125,20 @@ int main(int argc, char** argv) {
     int passed = 0, failed = 0, rank = 0;
     for (auto& t : cosmic::test::registry()) {
         if (rank++ % std::max(1, shards) != shard || !wanted(t.name)) continue;
+        const auto start = std::chrono::steady_clock::now();
+        const auto took = [&start] {
+            return " (" + std::to_string(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start).count()) + " s)";
+        };
         try {
             t.fn();
             ++passed;
-            std::cout << "[ OK ] " << t.name << "\n";
+            std::cout << "[ OK ] " << t.name << took() << std::endl;
         } catch (const cosmic::test::Failure& f) {
             ++failed;
-            std::cout << "[FAIL] " << t.name << "\n       " << f.message << "\n";
+            std::cout << "[FAIL] " << t.name << took() << "\n       " << f.message << std::endl;
         } catch (const std::exception& e) {
             ++failed;
-            std::cout << "[FAIL] " << t.name << " (exception: " << e.what() << ")\n";
+            std::cout << "[FAIL] " << t.name << took() << " (exception: " << e.what() << ")" << std::endl;
         }
     }
     std::cout << "\n" << passed << " passed, " << failed << " failed, " << cosmic::test::checks() << " checks\n";
