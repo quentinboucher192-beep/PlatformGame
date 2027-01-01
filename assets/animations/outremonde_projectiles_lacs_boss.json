@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_lacs_boss.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "etincelle_anguille": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "gravier_tuf": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "aiguille_meduse": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "dent_brochet": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "boule_vase": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "nacre_tournante": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "eau_bouillante": {"row": 6, "count": 4, "fps": 14, "loop": true},
+    "ecaille_tourbillon": {"row": 7, "count": 4, "fps": 14, "loop": true}
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crabe_meule",
+  "name": "Le Crabe-Meule",
+  "description": "Un crabe grand comme une meule, dont la carapace a pris le tuf des sources : sa pince broie et paralyse, ses pattes jettent des gravats, et il charge de côté sans prévenir.",
+  "family": "miniboss",
+  "animation": "animations/crabe_meule.json",
+  "size": [
+    56,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 73,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pince_broyeuse",
+      "name": "Pince broyeuse",
+      "type": "melee",
+      "damage": 3,
+      "range": 64,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "stun": 0.6,
+      "weight": 4.0,
+      "sound": "sounds/shell_shatter.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "ruee_de_cote",
+      "name": "Ruée de côté",
+      "type": "charge",
+      "damage": 3,
+      "range": 440,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.2,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 300,
+      "knockback": 260,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "gravats_de_tuf",
+      "name": "Gravats de tuf",
+      "type": "arc",
+      "damage": 2,
+      "range": 540,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_gravats",
+      "attackAnim": "gravats",
+      "minRange": 70,
+      "projectileSpeed": 320,
+      "gravity": 700,
+      "count": 3,
+      "spread": 44,
+      "lead": 0.7,
+      "origin": [
+        0,
+        -30
+      ],
+      "knockback": 160,
+      "projectile": "gravier_tuf",
+      "projectileRadius": 6,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "coup_de_meule",
+      "name": "Coup de meule",
+      "type": "slam",
+      "damage": 3,
+      "range": 170,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_meule",
+      "attackAnim": "meule",
+      "projectileSpeed": 280,
+      "knockback": 250,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LE CRABE-MEULE, CARAPACE DE TUF",
+    "barColor": "#ff9a8c",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pinces closes",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pince_broyeuse",
+          "ruee_de_cote",
+          "gravats_de_tuf"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a49d8f"
+      },
+      {
+        "name": "La meule tourne",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pince_broyeuse",
+          "ruee_de_cote",
+          "gravats_de_tuf",
+          "coup_de_meule"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Crabe-Meule frappe le sol : la roche se fend sous toi !",
+        "lightColor": "#ff9a8c"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

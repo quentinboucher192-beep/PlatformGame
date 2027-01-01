@@ -1,0 +1,218 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fulgurine",
+  "name": "La Fulgurine",
+  "description": "Un arbre de verre né de la foudre tombée dans les dunes : ses rayons rebondissent d'un mur à l'autre, et sa décharge te cloue sur place.",
+  "family": "miniboss",
+  "animation": "animations/fulgurine.json",
+  "size": [
+    44,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 79,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "decharge",
+      "name": "Décharge",
+      "type": "melee",
+      "damage": 3,
+      "range": 58,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "stun": 0.7,
+      "sound": "sounds/laser_fire.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pas_de_foudre",
+      "name": "Pas de foudre",
+      "type": "blink",
+      "damage": 3,
+      "range": 620,
+      "telegraph": 0.585,
+      "active": 0.35,
+      "recover": 0.8,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_foudre",
+      "attackAnim": "foudre",
+      "minRange": 90,
+      "radius": 56,
+      "knockback": 250,
+      "stun": 0.7,
+      "sound": "sounds/shadow_step.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "rayon_brise",
+      "name": "Rayon brisé",
+      "type": "prism",
+      "damage": 3,
+      "range": 360,
+      "telegraph": 0.675,
+      "active": 0.5,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 340,
+      "bounces": 2,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 8,
+      "color": "#08f0e2",
+      "origin": [
+        0,
+        -50
+      ],
+      "knockback": 160,
+      "stun": 0.5,
+      "sound": "sounds/prism.wav",
+      "poison": 5.0
+    },
+    {
+      "id": "onde_vitrifiee",
+      "name": "Onde vitrifiée",
+      "type": "ring",
+      "damage": 2,
+      "range": 160,
+      "telegraph": 0.63,
+      "active": 1.1,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_foudre",
+      "attackAnim": "foudre",
+      "projectileSpeed": 320,
+      "radius": 200,
+      "spread": 80,
+      "knockback": 170,
+      "stun": 0.4,
+      "projectile": "etincelle_verre",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/laser_fire.wav"
+    },
+    {
+      "id": "racine_de_verre",
+      "name": "Racine de verre",
+      "type": "tracker",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "projectile": "etincelle_verre",
+      "projectileSpeed": 240,
+      "duration": 2.4,
+      "radius": 12,
+      "height": 40,
+      "hitEffect": "hit_spark",
+      "knockback": 200,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LA FULGURINE, FOUDRE PRISE DANS LE SABLE",
+    "barColor": "#08f0e2",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Verre froid",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "decharge",
+          "pas_de_foudre",
+          "rayon_brise",
+          "onde_vitrifiee"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#08f0e2"
+      },
+      {
+        "name": "Orage sec",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "decharge",
+          "pas_de_foudre",
+          "rayon_brise",
+          "onde_vitrifiee",
+          "racine_de_verre"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Fulgurine crépite : la foudre court sous le sable !",
+        "lightColor": "#e8f6ee"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}

@@ -1,0 +1,113 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lezardune",
+  "name": "Lézardune",
+  "description": "Un lézard couleur de dune, vif comme l'éclair : blessé, il enrage et crache un jet brûlant.",
+  "family": "fast",
+  "animation": "animations/lezardune.json",
+  "size": [
+    24,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 66,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 270,
+  "attackRange": 225,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_queue",
+      "name": "Coup de queue",
+      "type": "lunge",
+      "damage": 1,
+      "range": 80,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 390,
+      "knockback": 180,
+      "lead": 0.5
+    },
+    {
+      "id": "crachat_brulant",
+      "name": "Crachat brûlant",
+      "type": "projectile",
+      "damage": 1,
+      "range": 238,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectile": "eclat_verre",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "projectileRadius": 4,
+      "lead": 0.85,
+      "origin": [
+        10,
+        -5
+      ],
+      "knockback": 130,
+      "burn": 1.6,
+      "hitEffect": "fire_burst",
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a5a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "enrage": {
+    "hpRatio": 0.5,
+    "speedMultiplier": 1.6,
+    "cooldownMultiplier": 0.5,
+    "damageMultiplier": 1.0,
+    "tint": "#ff9060",
+    "anim": "rage"
+  },
+  "outremonde": "sables"
+}

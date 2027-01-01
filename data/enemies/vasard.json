@@ -1,0 +1,93 @@
+{
+  "format": "cosmic.enemy",
+  "id": "vasard",
+  "name": "Vasard",
+  "description": "Une larve de vase qui rampe au bord des lacs : elle crache une boue qui colle aux pieds, puis s'enfonce et ressort tout près de toi.",
+  "family": "ground",
+  "animation": "animations/vasard.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 42,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 285,
+  "attackRange": 238,
+  "loseRange": 627,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "crachat_de_boue",
+      "name": "Crachat de boue",
+      "type": "arc",
+      "damage": 1,
+      "range": 238,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectile": "boule_vase",
+      "projectileSpeed": 420,
+      "gravity": 520,
+      "count": 1,
+      "spread": 0,
+      "lead": 1.0,
+      "origin": [
+        6,
+        -8
+      ],
+      "projectileRadius": 6,
+      "knockback": 140,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "hitEffect": "splash_water",
+      "sound": "sounds/slime_split.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": true,
+      "cooldown": 4.0,
+      "range": 100
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#b8e05a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "lacs"
+}

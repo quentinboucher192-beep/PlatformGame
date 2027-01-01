@@ -1,0 +1,201 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scolopendre",
+  "name": "La Scolopendre de verre",
+  "description": "Cent pattes de verre fondu, un corps d'anneaux qui tintent : elle court sur toi, mord, et sa queue fouette la salle d'éclats qui brûlent.",
+  "family": "miniboss",
+  "animation": "animations/scolopendre.json",
+  "size": [
+    64,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 70,
+  "contactDamage": 3,
+  "speed": 84,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_verre",
+      "name": "Morsure de verre",
+      "type": "melee",
+      "damage": 3,
+      "range": 52,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 5.0,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "ruee_des_cent_pattes",
+      "name": "Ruée des cent pattes",
+      "type": "charge",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.585,
+      "active": 0.7,
+      "recover": 0.9,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 400,
+      "knockback": 260,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "eclats_brulants",
+      "name": "Éclats brûlants",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.3,
+      "telegraphAnim": "telegraph_eclats",
+      "attackAnim": "eclats",
+      "minRange": 60,
+      "projectileSpeed": 400,
+      "count": 5,
+      "spread": 44,
+      "lead": 0.6,
+      "origin": [
+        26,
+        -14
+      ],
+      "knockback": 150,
+      "burn": 2.0,
+      "projectile": "eclat_verre",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "poison": 5.0
+    },
+    {
+      "id": "fouet_caudal",
+      "name": "Fouet caudal",
+      "type": "sweep",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 1.2,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_fouet",
+      "attackAnim": "fouet",
+      "count": 1,
+      "projectileSpeed": 380,
+      "height": 24,
+      "vulnerability": 2,
+      "knockback": 220,
+      "burn": 2.0,
+      "weight": 4.0,
+      "projectile": "eclat_verre",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff0ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LA SCOLOPENDRE DE VERRE, CENT PATTES DE FOUDRE",
+    "barColor": "#7ff0ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Anneaux froids",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_de_verre",
+          "ruee_des_cent_pattes",
+          "eclats_brulants"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff0ff"
+      },
+      {
+        "name": "Verre en fusion",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_de_verre",
+          "ruee_des_cent_pattes",
+          "eclats_brulants",
+          "fouet_caudal"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Scolopendre de verre rougit : ses éclats brûlent !",
+        "lightColor": "#ff9a5a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}

@@ -1,0 +1,201 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ammonite_reine",
+  "name": "L'Ammonite reine",
+  "description": "Une ammonite plus vieille que les lacs, sortie de sa pierre : ses tentacules gèlent ce qu'ils touchent, et elle se roule dans sa coquille pour tout écraser.",
+  "family": "miniboss",
+  "animation": "animations/ammonite_reine.json",
+  "size": [
+    52,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tentacules",
+      "name": "Tentacules",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 230,
+      "weight": 4.0,
+      "slow": 0.4,
+      "slowDuration": 2.4,
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "roulade_de_coquille",
+      "name": "Roulade de coquille",
+      "type": "shell",
+      "damage": 3,
+      "range": 1400,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 420,
+      "bounces": 1,
+      "duration": 1.2,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 300,
+      "weight": 0.6
+    },
+    {
+      "id": "spirale_de_nacre",
+      "name": "Spirale de nacre",
+      "type": "spiral",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 250,
+      "arms": 3,
+      "spread": 14,
+      "burstInterval": 0.25,
+      "duration": 1.6,
+      "knockback": 130,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "projectile": "nacre_tournante",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "jet_d_encre",
+      "name": "Jet d'encre",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.585,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_encre",
+      "attackAnim": "encre",
+      "projectile": "boule_vase",
+      "projectileSpeed": 320,
+      "gravity": 520,
+      "count": 2,
+      "spread": 60,
+      "lead": 0.7,
+      "radius": 44,
+      "duration": 3.0,
+      "look": "ink",
+      "origin": [
+        10,
+        -34
+      ],
+      "projectileRadius": 7,
+      "knockback": 150,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "hitEffect": "splash_water",
+      "sound": "sounds/slime_split.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9a8c",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "L'AMMONITE REINE, COQUILLE DES PREMIERS LACS",
+    "barColor": "#ff9a8c",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "La coquille close",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "tentacules",
+          "roulade_de_coquille",
+          "spirale_de_nacre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a39fab"
+      },
+      {
+        "name": "L'encre des premiers lacs",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "tentacules",
+          "roulade_de_coquille",
+          "spirale_de_nacre",
+          "jet_d_encre"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Ammonite reine crache son encre : la salle s'assombrit !",
+        "lightColor": "#ff9a8c"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

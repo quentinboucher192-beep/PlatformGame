@@ -1,0 +1,105 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grainier",
+  "name": "Grainier",
+  "description": "Une puce des sables grosse comme un poing : elle bondit sans cesse et te rue du sable dans les jambes.",
+  "family": "ground",
+  "animation": "animations/grainier.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 255,
+  "attackRange": 188,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 260,
+  "attacks": [
+    {
+      "id": "ruade_de_sable",
+      "name": "Ruade de sable",
+      "type": "arc",
+      "damage": 1,
+      "range": 212,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 412,
+      "gravity": 620,
+      "count": 2,
+      "spread": 18,
+      "lead": 1.0,
+      "origin": [
+        4,
+        -6
+      ],
+      "knockback": 120,
+      "slow": 0.55,
+      "slowDuration": 1.4,
+      "projectile": "motte_lourde",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "morsure_de_puce",
+      "name": "Morsure de puce",
+      "type": "melee",
+      "damage": 1,
+      "range": 16,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.3,
+      "cooldown": 0.78,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 130
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 110,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "sables"
+}

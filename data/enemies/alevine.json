@@ -1,0 +1,87 @@
+{
+  "format": "cosmic.enemy",
+  "id": "alevine",
+  "name": "Alevine",
+  "description": "Un alevin pâle qui fond sur toi en piqué, sous l'eau comme dans l'air humide des grottes ; blessé, il entre en rage.",
+  "family": "flying",
+  "animation": "animations/alevine.json",
+  "size": [
+    12,
+    8
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 77,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 330,
+  "attackRange": 120,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_d_alevine",
+      "name": "Piqué",
+      "type": "dive",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 494,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 160
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "enrage": {
+    "hpRatio": 0.5,
+    "speedMultiplier": 1.6,
+    "cooldownMultiplier": 0.5,
+    "damageMultiplier": 1.0,
+    "tint": "#ff9a8c",
+    "anim": "rage"
+  },
+  "outremonde": "lacs"
+}

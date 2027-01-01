@@ -1,0 +1,117 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cliquette",
+  "name": "Cliquette",
+  "description": "Un grillon de sel blanc qui crisse sur les dalles : frappe-le, et il éclate en une gerbe de sel qui fait éclater ses voisins.",
+  "family": "ground",
+  "animation": "animations/cliquette.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 240,
+  "attackRange": 188,
+  "loseRange": 528,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "saut_de_sel",
+      "name": "Saut de sel",
+      "type": "leap",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "leapTime": 0.51,
+      "projectileSpeed": 160,
+      "knockback": 160,
+      "slow": 0.55,
+      "slowDuration": 1.4,
+      "lead": 0.5
+    },
+    {
+      "id": "crissement",
+      "name": "Crissement",
+      "type": "spread",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectile": "note_sel",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "count": 3,
+      "spread": 30,
+      "projectileRadius": 4,
+      "origin": [
+        6,
+        -6
+      ],
+      "knockback": 130,
+      "hitEffect": "rock_shatter",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e8f6ee",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fuse": {
+    "seconds": 2.5,
+    "trigger": "hit",
+    "radius": 48,
+    "damage": 2,
+    "knockback": 260,
+    "chain": true,
+    "effect": "rock_shatter",
+    "sound": "sounds/shell_shatter.wav"
+  },
+  "outremonde": "sables"
+}
