@@ -43,20 +43,29 @@ struct Salle {
     float sens = 1.0f;          // de la bouche vers le fond
 };
 
-/// La salle de la leçon, bâtie par le générateur. `batie` faux sans python3 (le test est alors sauté, et le dit).
-Salle batir(const std::string& pouvoir, int style) {
-    Salle s;
+/// Les leçons de `lecons` (pouvoir, style), bâties par le générateur dans un seul monde d'essai : il se génère en entier, une
+/// vingtaine de minutes, une fois pour toutes (2.249 : une fois par leçon, trois fois, pesait sur le temps de la CI).
+/// Rend le dossier des niveaux, vide sans python3 (le test est alors sauté, et le dit).
+std::filesystem::path batirTout(const std::vector<std::pair<std::string, int>>& lecons) {
     if (std::system("python3 -c \"import json\" > " COSMIC_OML_NULL " 2>&1") != 0) {
-        std::printf("  (python3 absent : leçon « %s » sautée)\n", pouvoir.c_str());
-        return s;
+        std::printf("  (python3 absent : leçons sautées)\n");
+        return {};
     }
     std::error_code ec;
     const auto dossier = std::filesystem::temp_directory_path(ec) / "cosmic_lecons";
     std::filesystem::create_directories(dossier, ec);
+    std::string commande = "python3 tools/levelgen/outremonde_lecons_essai.py";
+    for (const auto& [pouvoir, style] : lecons)
+        commande += " " + pouvoir + " " + std::to_string(style) + " \"" + (dossier / (pouvoir + "_" + std::to_string(style) + ".json")).string() + "\"";
+    CHECK(std::system((commande + " > " COSMIC_OML_NULL " 2>&1").c_str()) == 0);
+    return dossier;
+}
+
+/// La salle d'une leçon bâtie par batirTout (dans `dossier`). `batie` faux si le dossier est vide (pas de python3).
+Salle batir(const std::filesystem::path& dossier, const std::string& pouvoir, int style) {
+    Salle s;
+    if (dossier.empty()) return s;
     const auto fichier = dossier / (pouvoir + "_" + std::to_string(style) + ".json");
-    const std::string commande = "python3 tools/levelgen/outremonde_lecons_essai.py " + pouvoir + " " + std::to_string(style) + " \"" +
-                                 fichier.string() + "\" > " COSMIC_OML_NULL " 2>&1";
-    CHECK(std::system(commande.c_str()) == 0);
     auto j = FileUtil::loadJson(fichier);
     auto r = FileUtil::loadJson(fichier.string() + ".reperes.json");
     CHECK(j.has_value());
@@ -177,8 +186,9 @@ const Rect* devant(const GameWorld& w, const Salle& s, float portee) {
 }
 }  // namespace
 
-TEST_CASE("outremonde lecons: the Shield's lesson, built by the room type — three plasma curtains crossed shield up, the treasure taken; without the shield nothing is crossed") {
-    Salle s = batir("shield", 1);
+namespace {
+/// The Shield's lesson — three plasma curtains crossed shield up, the treasure taken; without the shield nothing is crossed.
+void leconDuBouclier(const Salle& s) {
     if (!s.batie) return;
     CHECK(s.barrieres.size() == 3);
     {
@@ -214,7 +224,6 @@ TEST_CASE("outremonde lecons: the Shield's lesson, built by the room type — th
     }
 }
 
-namespace {
 /// La marche de la leçon de l'Onde : avancer ; bloquée au sol, tirer (`tir`), puis sauter ; en l'air, tirer à la hauteur d'une
 /// barrière en fenêtre ; un récepteur devant, tirer avant de le dépasser. `tir` = Action::Count : la même marche sans tirer.
 std::function<Geste(GameWorld&, int)> marcheDeLOnde(const Salle& s, Action tir) {
@@ -254,10 +263,10 @@ std::function<Geste(GameWorld&, int)> marcheDeLOnde(const Salle& s, Action tir) 
         return g;
     };
 }
-}  // namespace
 
-TEST_CASE("outremonde lecons: the Wave's lesson, built by the room type — a barrier on the ground, one in a window shot while jumping, a receptor that opens the door; without the wave nothing opens") {
-    Salle s = batir("wave", 1);
+/// The Wave's lesson — a barrier on the ground, one in a window shot while jumping, a receptor that opens the door; without the
+/// wave nothing opens.
+void leconDeLOnde(const Salle& s) {
     if (!s.batie) return;
     CHECK(s.barrieres.size() == 2);
     {
@@ -279,7 +288,6 @@ TEST_CASE("outremonde lecons: the Wave's lesson, built by the room type — a ba
     }
 }
 
-namespace {
 /// La leçon du Tir chargé jouée du socle : `charge` pas d'Attaque tenue puis relâchée (ou un appui sur `autre`), l'attente
 /// du tir, puis la marche vers la zone de fin. Nova part du socle, tournée vers le fond.
 Issue duSocle(const Salle& s, const std::string& pouvoir, int charge, Action autre, float recul = 0.0f) {
@@ -303,10 +311,10 @@ Issue duSocle(const Salle& s, const std::string& pouvoir, int charge, Action aut
         return g;
     });
 }
-}  // namespace
 
-TEST_CASE("outremonde lecons: the Charge shot's lesson, built by the room type — from the pedestal the charged shot reaches the receptor at the end of the duct and the door opens; a short charge or the Wave do not") {
-    Salle s = batir("charge_shot", 1);
+/// The Charge shot's lesson — from the pedestal the charged shot reaches the receptor at the end of the duct and the door opens;
+/// a short charge or the Wave do not.
+void leconDuTirCharge(const Salle& s) {
     if (!s.batie) return;
     CHECK(s.reperes.contains("monter sur le socle"));
     if (!s.reperes.contains("monter sur le socle")) return;
@@ -323,4 +331,12 @@ TEST_CASE("outremonde lecons: the Charge shot's lesson, built by the room type �
     Issue onde = duSocle(s, "wave", 0, Action::Wave);  // l'Onde, du même endroit : trop courte
     CHECK(!onde.fin);
     CHECK(onde.eclats == 0);
+}
+}  // namespace
+
+TEST_CASE("outremonde lecons: the Shield's, the Wave's and the Charge shot's lessons, built by the room type in one trial world — each gesture played wins the treasure, nothing opens without it") {
+    const auto dossier = batirTout({{"shield", 1}, {"wave", 1}, {"charge_shot", 1}});
+    leconDuBouclier(batir(dossier, "shield", 1));
+    leconDeLOnde(batir(dossier, "wave", 1));
+    leconDuTirCharge(batir(dossier, "charge_shot", 1));
 }

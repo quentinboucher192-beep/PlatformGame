@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Une leçon de « L'épreuve du pouvoir » bâtie pour de bon, en petit niveau (tools/levelgen/outremonde_salles.py : LECONS).
 
-    python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json>
+    python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json> [<pouvoir> <style> <niveau.json> …]
     python3 tools/levelgen/outremonde_lecons_essai.py --liste
 
 Il travaille sur une copie du générateur, dans un dossier temporaire : rien n'est écrit dans le dépôt, le monde livré n'est
@@ -11,6 +11,8 @@ découpée comme le fait la preuve (outremonde_preuve.Monde.niveau) : passages b
 le pouvoir de la leçon seul. À côté du niveau, <niveau.json>.reperes.json donne les lieux des preuves de la salle, en
 pixels du niveau : {nom de la preuve: {"depart": [x, y], "arrivee": [x, y]}} (les pieds de Nova).
 C'est le niveau que joue tests/test_outremonde_lecons.cpp. Code de sortie 1 si la salle n'a pas pu être bâtie.
+Plusieurs leçons d'un coup (2.249) : un seul monde d'essai, ses salles nouvelles prennent les leçons à tour de rôle
+(OM_LECON="a,b,c") ; le monde entier se génère en une vingtaine de minutes, une fois au lieu d'une par leçon.
 """
 import atexit, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -61,12 +63,15 @@ def bac():
     return d
 
 
-def batir(pouvoir, style, sortie):
+def batir(lecons):
+    """`lecons` : [(pouvoir, style, niveau.json)], bâties dans le même monde d'essai."""
     import outremonde_preuve as preuve
     d = bac()
+    pouvoirs = list(dict.fromkeys(p for p, _, _ in lecons))
     # La première salle d'un type est sa variante la plus simple (règle 9 du tirage) : un autre style se tire avec le style 1.
     # Le monde d'essai, jamais livré, a douze salles de plus que le livré : le plafond d'objets d'un fichier ne le concerne pas.
-    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, sorted({1, style}))), "OM_LECON": pouvoir,
+    styles = sorted({1} | {v for _, v, _ in lecons})
+    env = {**os.environ, "OM_FORCE": "epreuve_du_pouvoir:" + ",".join(map(str, styles)), "OM_LECON": ",".join(pouvoirs),
            "COSMIC_OM_BANC_SANS_LIMITE": "1", "PYTHONIOENCODING": "utf-8"}  # Windows : « → » n'existe pas en cp1252 (2.209)
     # 2.217 : ses salles ajoutées refont leurs voisines (r-2_9), qui perdent des éclats gardés : dans la copie seulement.
     r = subprocess.run([sys.executable, d + "/tools/levelgen/outremonde.py", "--preuves", d + "/preuves.json", "--accept-lost"], cwd=d, env=env,
@@ -76,13 +81,20 @@ def batir(pouvoir, style, sortie):
     with open(WT + "/data/outremonde/outremonde.json", encoding="utf-8") as f:
         livrees = {r["id"] for r in json.load(f)["metadata"]["outremonde"]["rooms"]}  # elles gardent leur leçon (2.200.0)
     with open(d + "/preuves.json", encoding="utf-8") as f:
-        salles = {k: v for k, v in json.load(f)["salles"].items()
-                  if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style and k not in livrees}
-    if not salles:
-        sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
-    s, fiche = sorted(salles.items())[0]
-    bouche = next(p["arrivee"] for p in fiche["preuves"] if p["nom"].startswith(("la bouche depuis ", "le pied des murs depuis ")))
+        toutes = json.load(f)["salles"]
     monde = preuve.Monde(d)
+    for pouvoir, style, sortie in lecons:
+        # Une seule leçon : toutes les salles nouvelles l'enseignent ; plusieurs : chaque salle dit la sienne (« lecon »).
+        salles = {k: v for k, v in toutes.items() if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style
+                  and k not in livrees and (len(pouvoirs) == 1 or v.get("lecon") == pouvoir)}
+        if not salles:
+            sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
+        decouper(preuve, monde, pouvoir, style, sortie, *sorted(salles.items())[0])
+
+
+def decouper(preuve, monde, pouvoir, style, sortie, s, fiche):
+    """La salle `s` de la leçon, découpée en petit niveau dans `sortie` (et ses repères à côté)."""
+    bouche = next(p["arrivee"] for p in fiche["preuves"] if p["nom"].startswith(("la bouche depuis ", "le pied des murs depuis ")))
     niveau = monde.niveau(s, bouche, bouche, nom="lecon_%s_%d" % (pouvoir, style), pouvoirs=[pouvoir])
     niveau["objects"] = [o for o in niveau["objects"] if o["type"] != "exit"]  # le test regarde la zone de fin, pas une sortie
     X, Y = (v - preuve.M for v in monde.salle(s)["rect"][:2])
@@ -101,9 +113,10 @@ def main():
         for (p, v) in sorted(salles.LECONS):
             print("%s %d%s" % (p, v, "" if (p, v) in salles.TRACES_PROUVES else "  (pas encore prouvé : hors tirage)"))
         return
-    if len(sys.argv) != 4 or (sys.argv[1], int(sys.argv[2])) not in salles.LECONS:
+    a = sys.argv[1:]
+    if not a or len(a) % 3 or any(not a[i + 1].isdigit() or (a[i], int(a[i + 1])) not in salles.LECONS for i in range(0, len(a), 3)):
         sys.exit(__doc__)
-    batir(sys.argv[1], int(sys.argv[2]), os.path.abspath(sys.argv[3]))
+    batir([(a[i], int(a[i + 1]), os.path.abspath(a[i + 2])) for i in range(0, len(a), 3)])
 
 
 if __name__ == "__main__":
