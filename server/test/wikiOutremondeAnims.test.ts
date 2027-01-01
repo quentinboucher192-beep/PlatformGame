@@ -56,9 +56,10 @@ describe("sprites animés du wiki de l'Outremonde", () => {
     });
 
     it("weighs what the documentation says, at most", () => {
-        // docs/online/WIKI_OUTREMONDE.md, « Poids »: about 1.3 MB in all since the 2.248 (67 guardians). More means fewer
-        // frames per clip (FRAMES of tools/site/outremonde_art.py) or the sheets served another way.
+        // docs/online/WIKI_OUTREMONDE.md, « Poids »: about 2.1 MB in all since the 2.249 (the thirteen regions with ten bosses
+        // each, 1er janvier). More means fewer frames per clip (FRAMES of tools/site/outremonde_art.py) or the sheets served
+        // another way; the Worker carries each file in pieces of 512 KiB (scripts/site-i18n.mjs).
         const total = Object.values(sizes).reduce((s, t) => s + t.length, 0);
-        expect(total).toBeLessThan(1_400_000);
+        expect(total).toBeLessThan(2_300_000);
     });
 });

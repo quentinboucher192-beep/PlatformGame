@@ -828,7 +828,8 @@ travers, mais ses attaques continuent.
   (`SALLES`) : neuf grandes salles 2 × 2 de la région, un bassin profond de 8 cases pour les boss de l'eau (ils se battent
   dedans et au-dessus), un sol sec et une mare contre le mur du fond pour les autres, un treillis de corniches de
   calcite, les portes fermées pendant le combat ; les éclats de la salle y sont reposés (autant), les recoins livrés
-  gardent leur place. À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
+  gardent leur place (2.249 : sur de la roche de calcaire, là où le sol de l'ancienne salle n'est plus, jusqu'au sol de
+  l'arène s'il est à trois cases ou moins, sinon une case). À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
   paraît près de l'entrée. Aucune règle nouvelle du moteur.
 * **Onze créatures de plus** (`tools/contentgen/outremonde_lacs_faune.py`) : au sol le Vasard (crachat de vase qui
   ralentit, s'enfonce et ressort près de Nova), l'Écrevine (pinces levées : bouclier de face), la Grenouve (bonds, langue
@@ -2230,13 +2231,14 @@ ses côtés ouverts et la Boussole des secrets. Les pierres prennent aussi le d�
 matière de la région quand aucune roche n'est proche. L'intérieur, qui se verrait de côté, est caché par une façade : un mur
 secret (2.174 : un `solid` `collision: false`, `secret: true`, dessiné comme la roche et transparent quand Nova est
 derrière) sur chaque chambre, de la roche du coffret, id `facade_<x>_<y>` (aucun `o<N>` ne glisse). La rigole de la Boule
-(`om_gouttiere`) porte aussi `camoufle` : elle n'est pas dessinée tant qu'aucune Boule n'y a roulé. Encore visible : la dalle
-du Ressort (ouverte au ciel, sans façade), une plateforme de la roche de la salle.
+(`om_gouttiere`) porte aussi `camoufle` : elle n'est pas dessinée tant qu'aucune Boule n'y a roulé. 2.249 : la dalle du
+Ressort a aussi sa façade (sa récompense, posée dessus et ouverte au ciel, se voyait de partout) : un bloc de roche en l'air,
+Nova traverse son dessus et se pose sur la dalle.
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
 chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
-plus 30 par région : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
+plus 60 par région (30 avant la 2.249) : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
 la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
 forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le
 secret, Mini quand elle peut l'être) et un cœur au fond. Les Racines n'ont que Mini : un seul mur. Une case sans entrée

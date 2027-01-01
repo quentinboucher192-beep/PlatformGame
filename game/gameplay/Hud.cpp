@@ -1109,6 +1109,7 @@ void Hud::drawStatus(UIContext& ui, GameWorld& w, const GameplaySettings& settin
         Rect a = area(ui, w, e, place(ui, w, settings, e));
         if (a.w > 0.0f) taken.push_back(a.expanded(ui.s(6)));
     }
+    for (const Rect& t : titleRects_) taken.push_back(t);  // 2.249: off the title shown (last frame's: drawn after the chips)
     float below = ui.s(34);
     for (HudElement e : {HudElement::Vitals, HudElement::Powers, HudElement::Enemies, HudElement::Ambush}) {
         if (!hudVisible(settings, e) || (e == HudElement::Ambush && !w.activeAmbush())) continue;
@@ -1539,14 +1540,13 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
     HudArt art(ui.r(), ui.app().resources());
     // The Outremonde's rooms end two tiles under their floor: there the hints go above Nova, not over her.
     float hintY = ui.screenH() - ui.s(w.activeBoss() ? 210 : exploration_.total > 0 ? 290 : 150);
-    // The raids' HUD: one title at a time (the newest): several guardians of an ambush may speak at once (their phases, their
-    // rage), never one title over another.
+    // One title at a time (the newest): several guardians of an ambush may speak at once (their phases, their rage), a region's
+    // name may still be up when its boss wakes (2.249: everywhere, not only in the raids), never one title over another.
     const WorldMessage* newestTitle = nullptr;
     titleRects_.clear();
     hintRects_.clear();  // the hints of this frame (2.128: the floating bars keep off them at the next; 2.129: under the titles)
-    if (raidView_)
-        for (const auto& m : w.messages())
-            if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
+    for (const auto& m : w.messages())
+        if (w.shownHere(m) && (m.style == WorldMessage::Style::Title || m.style == WorldMessage::Style::Boss) && m.age < m.duration) newestTitle = &m;
     // 2.129: the titles first (where they are, measured: titleRects_), then the rest: a hint never goes over a title and
     // its subtitle (a gigaboss waking: its name, its description), it stays under them or is not shown while they are.
     const auto overTitle = [&](const Rect& box) {

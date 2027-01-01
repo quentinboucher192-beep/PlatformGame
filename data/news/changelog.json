@@ -1,4 +1,11 @@
 {
+  "2.249.0": [
+    "Recoins du Ressort cachés eux aussi : leur dalle en l'air est couverte d'une façade de roche, sa récompense ne se voit plus de loin ; Nova traverse le dessus du bloc et se pose sur la dalle.",
+    "Deux fois plus de salles cachées : jusqu'à 60 par région (30 avant), derrière des passages que seule une forme ouvre.",
+    "Lacs du dessous : dans l'arène du Crabe-Meule et celles des autres boss des Lacs, les recoins à forme d'avant reposent de nouveau sur la roche (ils flottaient depuis la 2.248 : la Mini et l'Hélicoptère n'y trouvaient plus leur chemin).",
+    "Un seul titre à la fois à l'écran : le nom d'un boss qui se réveille remplace celui de la région au lieu de le chevaucher, et l'état du boss (« Carapace : actionne un levier ») se range hors du titre.",
+    "Tests : chaque processus prend le test libre suivant, et la suite n'est plus coupée par la limite de six heures de la construction automatique."
+  ],
   "2.248.0": [
     "Bestiaire définitif de cinq régions : les Sables creux, la Forge noyée, les Lacs du dessous, les Conduits et la Mer de nuages ont chacun leurs dix boss (champions et seigneurs des lieux, dans leurs arènes, comme les Racines) et une vingtaine de créatures, posés dans les salles.",
     "Les boss sont plus durs dès leur première phase : plus d'attaques, des ruées au corps à corps, et le joueur perché est touché lui aussi.",
