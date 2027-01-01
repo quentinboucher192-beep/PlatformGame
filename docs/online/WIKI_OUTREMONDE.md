@@ -222,19 +222,20 @@ compte ni Internet, rien ne change dans le jeu. Route, limites et stockage : `AP
 | Planche d'images des fiches (`outremonde-fiches-art.js`, 72 images) | 147 Ko | 110 Ko |
 | Paquet du Worker entier (`wrangler deploy --dry-run`) | 4 026 Kio | 1 176 Kio |
 
-Sprites animés (mesurés à la 2.239, 170 créatures dont 24 gardiens : 466 clips, 1 407 images, 193 petites planches) :
+Sprites animés (mesurés à la 2.248, 280 créatures dont 67 gardiens : 818 clips, 2 424 images, 303 petites planches) :
 
 | | Taille | gzip |
 |---|---|---|
-| `outremonde-anims.js` (clips, formes, pouvoirs, mécaniques) | 155 Ko | 65 Ko |
-| `outremonde-anims-creatures.js` (146 créatures) | 242 Ko | 169 Ko |
-| `outremonde-anims-gardiens.js` (24 gardiens et leurs attaques) | 389 Ko | 293 Ko |
-| `outremonde-sprites.js` (le lecteur) | 8 Ko | 3 Ko |
-| **Total ajouté au Worker** | **794 Ko** | **530 Ko** |
+| `outremonde-anims.js` (clips, formes, pouvoirs, mécaniques) | 230 Ko | 80 Ko |
+| `outremonde-anims-creatures.js` (213 créatures) | 353 Ko | 246 Ko |
+| `outremonde-anims-gardiens.js` (67 gardiens et leurs attaques) | 719 Ko | 539 Ko |
+| `outremonde-sprites.js` (le lecteur) | 7 Ko | 2 Ko |
+| **Total ajouté au Worker** | **1 309 Ko** | **869 Ko** |
 
-Une page ne charge que ce qu'elle montre (l'onglet Créatures : 398 Ko ; une fiche de gardien : 544 Ko). Les attaques des
+Une page ne charge que ce qu'elle montre (l'onglet Créatures : 583 Ko ; une fiche de gardien : 949 Ko). Les attaques des
 gardiens pèsent le plus (leurs images vont jusqu'à 176 × 128) ; chaque créature de plus ajoute 1 à 3 Ko, chaque gardien
-environ 16 Ko. `wikiOutremondeAnims.test.ts` échoue au-delà de 950 Ko : plus, ce serait moins d'images par clip
+environ 11 Ko. Les planches sont déjà en palette exacte : les compresser n'y gagne rien. `wikiOutremondeAnims.test.ts`
+échoue au-delà de 1 400 Ko : plus, ce serait moins d'images par clip
 (`FRAMES`), ou les planches servies autrement — par exemple les planches du jeu, déjà dans le paquet d'assets (R2),
 lues par le wiki sur une route publique en lecture seule limitée aux planches qu'il montre : le Worker n'emporterait plus que les clips (60 Ko) et chaque clip aurait toutes ses images.
 

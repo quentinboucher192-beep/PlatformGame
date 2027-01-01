@@ -1,4 +1,15 @@
 {
+  "2.248.0": [
+    "Bestiaire définitif de cinq régions : les Sables creux, la Forge noyée, les Lacs du dessous, les Conduits et la Mer de nuages ont chacun leurs dix boss (champions et seigneurs des lieux, dans leurs arènes, comme les Racines) et une vingtaine de créatures, posés dans les salles.",
+    "Les boss sont plus durs dès leur première phase : plus d'attaques, des ruées au corps à corps, et le joueur perché est touché lui aussi.",
+    "Mer de nuages : les salles des seigneurs du ciel, une faune volante, des mini-planètes, des points de grappin et de la gravité inversée.",
+    "Mer de nuages : le jeu y tourne bien plus vite (les trous noirs ne parcourent plus tout le niveau à chaque image).",
+    "Mer de nuages : la Crèvenue, l'Alourdine, la Fileuse, l'Orageon, la Zébrelle et le Tournevent doivent voir Nova pour l'attaquer ; leurs coups, qui naissent sur elle, ne traversent plus le sol depuis la salle du dessous (Nova perdait deux cœurs sans bouger sur une balise).",
+    "Forge noyée : la Roulebande est trois fois plus présente.",
+    "Forge noyée : dans les salles sous la lave, le haut de chaque puits qui monte du sol a sa bulle d'air, et aucun courant ne laisse plus Nova dans une poche d'air sans retour : vingt salles, où un courant contre elle durait plus que la réserve de la combinaison, en perdent un ou plusieurs.",
+    "Lacs du dessous : dans les arènes au sol sec, la mare est tenue entre deux berges de calcaire ; là où le mur du fond s'ouvrait (un passage, une trappe), l'eau ne coule plus dans le vide.",
+    "Interface : le compte des formes reste lisible sur un décor clair, et les cases de pouvoirs vides sont plus sombres."
+  ],
   "2.247.0": [
     "Les Conduits s'étendent à 907 salles : une suite sous le monde, avec ses 16 coffres. L'Outremonde compte maintenant 5 393 salles.",
     "Les coffres de la Forge noyée et des Lacs du dessous restent à leur place d'une version à l'autre."

@@ -1,7 +1,8 @@
 """Outremonde, les Sables creux (1er janvier, la deuxième vague de créatures): la Chapardune (44x36, box 14x14), a thieving
 jerboa of pale clay: a round body with a salt-white belly, two immense ears, a long tail ending in a dark tuft, long hind legs
 on long feet, two small quick hands, an amber heart on its chest. It snatches one of Nova's powers with a swipe of its paw
-(« Larcin », « stealPower ») and bounds away (« Bond de gerboise »: the second beat of its attack clip). Drawn by the kit
+(« Larcin », « stealPower ») and bounds away (« Bond de gerboise »: the second beat of its attack clip); it digs into the
+sand in a puff and comes out elsewhere (teleport_out, teleport_in). Drawn by the kit
 om_kit_sables."""
 from om_kit_sables import *  # noqa: F401,F403
 
@@ -85,11 +86,19 @@ class Chapardune(Bete):
                  F(coeur=-2, moves=crouch(2) + flat(2) + ears(-75) + tail(-34), keep={"*": 0.6}, **gone),
                  F(coeur=-2, moves=crouch(2) + flat(2) + ears(-80) + tail(-34), keep={"*": 0.3}, **gone),
                  self.vide([nuage(18, 27, 4)] + sable([(12, 26), (24, 27)]))]
+        # Its « teleport » power (data/enemies/chapardune.json): it digs into the sand in a puff and comes out beside Nova.
+        puff = lambda: self.vide([nuage(18, 27, 4), nuage(12, 25, 2)] + sable([(10, 27), (16, 26), (25, 27)]))  # noqa: E731
+        out = [F(moves=crouch(2) + ears(18) + tail(10)), F(moves=crouch(2) + flat(1) + ears(24), keep={"*": 0.6}),
+               F(moves=crouch(2) + flat(2) + ears(28), keep={"*": 0.25}, add=sable([(12, 27), (24, 27)])), puff()]
+        come = [puff(), F(moves=crouch(2) + flat(2) + ears(28), keep={"*": 0.3}, add=sable([(12, 27), (24, 27)])),
+                F(moves=crouch(1) + ears(16), keep={"*": 0.65}), F(moves=ears(4) + tail(-4))]
         return [
             clip("idle", idle, fps=7),
             clip("walk", walk, fps=10, events=[(1, "footstep"), (4, "footstep")]),
             clip("telegraph", tele, durations=[0.08, 0.1, 0.1, 0.12]),
             clip("attack", attack, durations=[0.06, 0.08, 0.08, 0.12, 0.12, 0.1], events=[(0, "hit")]),
+            clip("teleport_out", out, durations=[0.08, 0.1, 0.1, 0.12], loop=False),
+            clip("teleport_in", come, durations=[0.08, 0.1, 0.1, 0.12], loop=False),
             clip("hurt", hurt, durations=[0.1, 0.12, 0.1]),
             clip("death", death, durations=[0.1, 0.12, 0.14, 0.14, 0.16, 0.3]),
         ]

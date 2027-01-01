@@ -1800,7 +1800,17 @@ TEST_CASE("mode admin 1 : chaque salle du monde, ses boss, un point d'arrivée o
     CHECK(boss == std::set<std::string>({"aieule_racine", "ecorce", "deracine", "eperviere", "haute_voile", "ronciere", "grand_gui", "pleure_seve",
                                          "coprin", "lucane", "berger_des_lunes",  // 2.237 : le Berger des lunes, dans sa bergerie
                                          "eclairaie", "fileciel", "mere_brume",  // 2.240 : les trois volants des Nuages
-                                         "ver_conduits", "reine_sables", "fondeur", "leviathan_pale"}));  // 2.240-2.241 : Conduits, Sables, Forge, Lacs
+                                         "ver_conduits", "reine_sables", "fondeur", "leviathan_pale",  // 2.240-2.241 : Conduits, Sables, Forge, Lacs
+                                         // 2.248 : dix boss par région, les champions et seigneurs dans leurs arènes
+                                         "cyclonelle", "embrasee", "greleur", "nocturle", "serpentarc", "tonnant",  // Nuages
+                                         "broyeuse", "chaudronnier", "etouffoir", "grand_piston", "manometre", "murene_cuivre", "rongefer", "siphon",
+                                         "vanne_mere",  // Conduits
+                                         "bousier", "ceraste", "charognard", "fourmilion", "fulgurine", "obelisque", "scolopendre", "scorpion_ambre",
+                                         "trombe",  // Sables
+                                         "cloche_noyee", "coulee_mere", "crassiere", "creuset_roi", "grue_noyee", "laminoir", "marteleur", "soufflerie",
+                                         "tisonnier",  // Forge
+                                         "ammonite_reine", "brochet_lame", "crabe_meule", "geysire", "meduse_cloche", "mere_vase", "silure_aveugle",
+                                         "torpille_noire", "tourbillonneur"}));  // Lacs
     CHECK(m.types.size() >= 20 && m.types.at("halte") == "La halte");
     // Ranks run through the files one after the other.
     const size_t n0 = m.fichiers[0].liste.size();

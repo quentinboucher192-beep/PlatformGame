@@ -1222,6 +1222,12 @@ def amenager(G, out, autres):
                     if R.x0 * T <= xa < R.x1 * T:
                         m["arrivee"] = [xa, F * T]
                         break
+                else:  # 2.248: a chamber mostly in the host room (r-5_294): the middle of the part of it in the cell
+                    for q in reversed(ps):
+                        a, b = max(q["rect"][0], R.x0 * T), min(q["rect"][0] + q["rect"][2], R.x1 * T)
+                        if a < b:
+                            m["arrivee"] = [(a + b) / 2, F * T]
+                            break
         compte[reg] = compte.get(reg, 0) + 1
         gele.append({"id": rid, "hote": hote, "cote": cote, "forme": forme, **({"double": double} if double else {}), "sol": F, "porte": xd})
     if "--freeze" in sys.argv and gele:

@@ -29,6 +29,8 @@ export const SHOWN_TYPES = [
     "crystal_block", "crystal_melt", "crystal_regrow", "crystal_chime",
     // 2.241.0, the small trials beside the path: the carrying bubbles of the Lacs.
     "bubble",
+    // 2.248.0, the Mer de nuages: the grapple points and the mini-planets of its rooms.
+    "grapple_point", "mini_planet",
 ];
 /** What a room's page counts as its mechanics: every type shown without a line of its own in outremonde-catalog.mjs. The map
  * draws those of the world of 65 rooms (spikes, bounce pads, moving platforms, doors); the others are told on the room's page. */

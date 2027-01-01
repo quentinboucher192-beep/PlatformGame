@@ -2503,6 +2503,8 @@
     "hurt",
     "idle",
     "telegraph",
+    "teleport_in",
+    "teleport_out",
     "walk"
    ],
    "animations/chapelet.json": [

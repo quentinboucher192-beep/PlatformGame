@@ -279,7 +279,8 @@ def _rendre(K, avant):
 BOSS = (("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3), ("champion", 4),
         ("seigneur", 4), ("seigneur", 5))
 SALLES_BOSS = ("r-2_355", "r1_358", "r-9_367", "r-4_375", "r2_380", "r-6_383", "r-2_385", "r-9_392", "r-2_396", "r-5_400",
-               "r-9_407", "r7_410")
+               "r-9_407", "r7_410", "r2_400", "r9_398", "r3_407", "r7_407", "r3_408", "r9_412")  # in build order, the first 9 that
+# take their arena get the bosses: the others refuse it (no room for it, or the catalogue's rules) or come after
 _boss = {}  # (type, variante) -> the room that holds it
 _comme_livree = set()  # the rooms of SALLES_BOSS being laid as they were delivered (batir)
 

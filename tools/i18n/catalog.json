@@ -14827,6 +14827,12 @@
    ]
   },
   {
+   "fr": "Bestiaire définitif de cinq régions : les Sables creux, la Forge noyée, les Lacs du dessous, les Conduits et la Mer de nuages ont chacun leurs dix boss (champions et seigneurs des lieux, dans leurs arènes, comme les Racines) et une vingtaine de créatures, posés dans les salles.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Bestiaire personnel",
    "where": [
     "data/achievements/achievements.json"
@@ -50069,6 +50075,18 @@
    ]
   },
   {
+   "fr": "Forge noyée : dans les salles sous la lave, le haut de chaque puits qui monte du sol a sa bulle d'air, et aucun courant ne laisse plus Nova dans une poche d'air sans retour : vingt salles, où un courant contre elle durait plus que la réserve de la combinaison, en perdent un ou plusieurs.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Forge noyée : la Roulebande est trois fois plus présente.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Forge noyée : une salle que la lave recouvrait par erreur est réparée, et des bassins de magma sont maintenant bordés de roche à leurs deux bouts.",
    "where": [
     "data/news/changelog.json"
@@ -59114,6 +59132,12 @@
    ]
   },
   {
+   "fr": "Interface : le compte des formes reste lisible sur un décor clair, et les cases de pouvoirs vides sont plus sombres.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Interface et icônes",
    "where": [
     "game/content/AssetCatalog.cpp"
@@ -62001,6 +62025,12 @@
    ]
   },
   {
+   "fr": "L'Embrasée s'éteint comme un soir. Le cœur de cristal qu'elle gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages_3.json"
+   ]
+  },
+  {
    "fr": "L'EMBRASÉE, GRUE DU COUCHANT",
    "where": [
     "data/enemies/embrasee.json"
@@ -64547,6 +64577,12 @@
    ]
   },
   {
+   "fr": "La coquille de l'Ammonite-Reine se referme pour de bon. La nacre s'éteint.",
+   "where": [
+    "data/outremonde/lacs_3.json"
+   ]
+  },
+  {
    "fr": "La coquille éclate : le sol s'effondre !",
    "where": [
     "data/enemies/singularis.json"
@@ -64787,6 +64823,12 @@
    "fr": "La Cyclonelle plonge deux fois : garde tes sauts !",
    "where": [
     "data/enemies/cyclonelle.json"
+   ]
+  },
+  {
+   "fr": "La Cyclonelle se défait en un dernier tourbillon. Le cœur de cristal qu'elle gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages.json"
    ]
   },
   {
@@ -66118,6 +66160,12 @@
    ]
   },
   {
+   "fr": "La meule du Crabe-Meule se fend : il recule dans sa fissure et n'en ressort plus.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "La meule tourne",
    "where": [
     "data/enemies/crabe_meule.json"
@@ -66276,6 +66324,12 @@
    ]
   },
   {
+   "fr": "La Mère-Vase s'affaisse et redevient boue. Le fond du lac s'éclaircit.",
+   "where": [
+    "data/outremonde/lacs_2.json"
+   ]
+  },
+  {
    "fr": "La Mère-Vase se répand : monte sur les corniches, vite !",
    "where": [
     "data/enemies/mere_vase.json"
@@ -66297,6 +66351,12 @@
    "fr": "La Méduse-Cloche sonne : son venin court dans l'eau !",
    "where": [
     "data/enemies/meduse_cloche.json"
+   ]
+  },
+  {
+   "fr": "La Méduse-Cloche sonne une dernière fois, puis se défait en mille filaments pâles.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -66368,6 +66428,12 @@
    "fr": "La Nocturle",
    "where": [
     "data/enemies/nocturle.json"
+   ]
+  },
+  {
+   "fr": "La Nocturle s'efface dans l'aube. Le cœur de cristal qu'elle gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages_4.json"
    ]
   },
   {
@@ -67677,6 +67743,12 @@
    ]
   },
   {
+   "fr": "La Torpille noire s'éteint dans un dernier crépitement. L'eau redevient calme.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "LA TORPILLE NOIRE, RAIE DES EAUX MORTES",
    "where": [
     "data/enemies/torpille_noire.json"
@@ -68005,6 +68077,12 @@
    "fr": "Lac souterrain",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Lacs du dessous : dans les arènes au sol sec, la mare est tenue entre deux berges de calcaire ; là où le mur du fond s'ouvrait (un passage, une trappe), l'eau ne coule plus dans le vide.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -68977,6 +69055,12 @@
    "fr": "Le Brochet-Lame",
    "where": [
     "data/enemies/brochet_lame.json"
+   ]
+  },
+  {
+   "fr": "Le Brochet-Lame plonge une dernière fois et ne remonte pas.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -71046,6 +71130,12 @@
    ]
   },
   {
+   "fr": "Le Geysire crache un dernier filet de vapeur, puis la source se tait.",
+   "where": [
+    "data/outremonde/lacs_3.json"
+   ]
+  },
+  {
    "fr": "Le gigaboss",
    "where": [
     "ui/screens/RaidGameScene.cpp"
@@ -71400,6 +71490,12 @@
    "fr": "Le Grêleur",
    "where": [
     "data/enemies/greleur.json"
+   ]
+  },
+  {
+   "fr": "Le Grêleur fond en pluie froide. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages_2.json"
    ]
   },
   {
@@ -74025,6 +74121,12 @@
    ]
   },
   {
+   "fr": "Le Serpentarc se disperse en couleurs. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages_4.json"
+   ]
+  },
+  {
    "fr": "LE SERPENTARC, SERPENT D'ARC-EN-CIEL",
    "where": [
     "data/enemies/serpentarc.json"
@@ -74277,6 +74379,12 @@
    "fr": "Le Silure aveugle fouette la vase : elle déferle sur toi !",
    "where": [
     "data/enemies/silure_aveugle.json"
+   ]
+  },
+  {
+   "fr": "Le Silure aveugle s'enfonce dans la vase du fond. Ses barbillons ne bougent plus.",
+   "where": [
+    "data/outremonde/lacs_3.json"
    ]
   },
   {
@@ -74832,6 +74940,12 @@
    ]
   },
   {
+   "fr": "Le Tonnant s'effondre dans un dernier roulement. Le cœur de cristal qu'il gardait est à toi.",
+   "where": [
+    "data/outremonde/nuages_4.json"
+   ]
+  },
+  {
    "fr": "LE TONNANT, TAUREAU D'ORAGE",
    "where": [
     "data/enemies/tonnant.json"
@@ -74853,6 +74967,12 @@
    "fr": "Le Tourbillonneur",
    "where": [
     "data/enemies/tourbillonneur.json"
+   ]
+  },
+  {
+   "fr": "Le Tourbillonneur ralentit, tourne encore un peu et se disperse en bulles.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -76010,6 +76130,12 @@
   },
   {
    "fr": "Les boss gardent leurs blessures quand vous mourez dans leur arène : plus besoin de tout recommencer.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les boss sont plus durs dès leur première phase : plus d'attaques, des ruées au corps à corps, et le joueur perché est touché lui aussi.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -82298,6 +82424,24 @@
   },
   {
    "fr": "Mer de nuages : 56 salles de plus (quatre rangs), dont de grandes salles à plusieurs cases.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mer de nuages : la Crèvenue, l'Alourdine, la Fileuse, l'Orageon, la Zébrelle et le Tournevent doivent voir Nova pour l'attaquer ; leurs coups, qui naissent sur elle, ne traversent plus le sol depuis la salle du dessous (Nova perdait deux cœurs sans bouger sur une balise).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mer de nuages : le jeu y tourne bien plus vite (les trous noirs ne parcourent plus tout le niveau à chaque image).",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Mer de nuages : les salles des seigneurs du ciel, une faune volante, des mini-planètes, des points de grappin et de la gravité inversée.",
    "where": [
     "data/news/changelog.json"
    ]
@@ -136289,8 +136433,16 @@
   {
    "fr": "Une bête garde cette salle sous une carapace. Chaque levier la met à nu 30 secondes ; elle tombée, l'alcôve s'ouvre.",
    "where": [
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
+    "data/outremonde/forge_2.json",
+    "data/outremonde/forge_3.json",
+    "data/outremonde/forge_4.json",
     "data/outremonde/outremonde.json",
-    "data/outremonde/profondeurs.json"
+    "data/outremonde/profondeurs.json",
+    "data/outremonde/sables_2.json",
+    "data/outremonde/sables_3.json"
    ]
   },
   {

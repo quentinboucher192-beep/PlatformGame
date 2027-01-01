@@ -198,15 +198,18 @@ class K:
         voisines = [fiches[n] for n in self.way[r] if n in fiches]
         meme = [g for g in avant if g["type"] == nom]
         impose = nom == "halte"  # elle vient avec sa balise, on ne la tire pas : ni part, ni distance de variante
+        # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
+        # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
+        arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
             return "règle 1 (même type à 2 passages ou moins)"
         if not impose and any((fiches[n]["type"], fiches[n]["variante"]) == (nom, v) for n in self.proches(r, LOIN) if n in fiches):
             return "règle 2 (même variante à moins de %d passages)" % (LOIN + 1)
-        if nom not in SANS_SIGNATURE and "mecanique" in f and sum((g["variante"], g["mecanique"]) == (v, f["mecanique"]) for g in meme) >= 2:
+        if nom not in SANS_SIGNATURE and not arene and "mecanique" in f and sum((g["variante"], g["mecanique"]) == (v, f["mecanique"]) for g in meme) >= 2:
             return "règle 3 (signature déjà prise 2 fois)"
-        if not impose:
+        if not impose and not arene:
             # Les parts se jugent sur la région finie : d'ici là, 5 salles par type et 2 par variante passent toujours.
             part = FREQUENCE[FICHES[nom]["frequence"]] or len(dans) // 30  # « unique » : un repère pour 30 salles (règle 11)
             if len(meme) >= part or len(meme) + 1 > max(5, 0.12 * len(dans)):
