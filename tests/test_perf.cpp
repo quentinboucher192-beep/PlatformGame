@@ -1312,6 +1312,10 @@ TEST_CASE("ADMINISTRATION > Rapports: « Courbe en direct » fits at 1280 x 720 
     Application& app = rig.app;
     GameServices& g = *rig.g;
     // A session of two hours by hand: 60 then 144 images per second, hitches (one named), a stall at 10 minutes.
+    // 2.249: the monitor's clock set to its end, so the real frames drawn below follow it (in a process older than two
+    // hours, the runner's, they came hours later and the live curve showed only them).
+    const uint64_t nowNs = perf::nowNs();
+    perf::monitor().reset(nowNs - std::min<uint64_t>(nowNs, 7201ull * 1000000000ull));
     perf::FrameHistory& h = perf::monitor().history();
     h.reset();
     static const char* kLoad = "Chargement du niveau";

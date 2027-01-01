@@ -828,7 +828,8 @@ travers, mais ses attaques continuent.
   (`SALLES`) : neuf grandes salles 2 × 2 de la région, un bassin profond de 8 cases pour les boss de l'eau (ils se battent
   dedans et au-dessus), un sol sec et une mare contre le mur du fond pour les autres, un treillis de corniches de
   calcite, les portes fermées pendant le combat ; les éclats de la salle y sont reposés (autant), les recoins livrés
-  gardent leur place. À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
+  gardent leur place (2.249 : sur de la roche de calcaire, là où le sol de l'ancienne salle n'est plus, jusqu'au sol de
+  l'arène s'il est à trois cases ou moins, sinon une case). À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
   paraît près de l'entrée. Aucune règle nouvelle du moteur.
 * **Onze créatures de plus** (`tools/contentgen/outremonde_lacs_faune.py`) : au sol le Vasard (crachat de vase qui
   ralentit, s'enfonce et ressort près de Nova), l'Écrevine (pinces levées : bouclier de face), la Grenouve (bonds, langue
@@ -1707,6 +1708,44 @@ Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
 
+#### Les Cavernes de cristal, seconde vague : neuf boss, douze créatures et 800 salles (1er janvier)
+
+Neuf boss de plus (`tools/contentgen/outremonde_cristal_boss.py`, durcis par `outremonde_boss_durs.py` : ralentissement et
+étourdissement, coups de près, tirs rapides), chacun seul dans son arène sous une carapace que trois leviers à minuterie
+mettent à nu (`arene_de_bete` ; `CHAMPION`, `CHAMPIONS` et `SEIGNEURS["cristal"]` dans `outremonde_salles.py`) : les champions
+le Facetteur, la Miroitière (elle vole), la Géode-Mère et le Chandelier de quartz (il vole) ; les seigneurs des lieux la Dame
+des reflets, le Rayonneur, la Plasmère, le Druse-Roi et le Kaléidoscope (il vole). Leurs planches : le kit
+`om_kit_cristal2.py` (`Cristalline`, les rangs de la Forge aux couleurs des Cavernes) ; leurs tirs `eclat_prisme`,
+`eclat_amethyste` et `perle_plasma` (`outremonde_projectiles_cristal.py`).
+
+Le module de la région (`outremonde_cristal.py`) choisit leurs salles d'après l'arbre (`BOSS`, neuf tranches de profondeur,
+le bâti essayé et défait s'il ne tient pas, comme aux Sables) ; venue après toutes les autres régions, la région est dans
+`ARENES_PROPRES` (ni signature ni part ne comptent ses arènes, sinon la règle 3 les refuse toutes au passage final).
+Sa bande (`GRANDE = 760`, 870 salles à l'essai) a ses coffres et leurs clés (`G.progression_bande`), un étal de Lumen
+(« epicerie ») par ≈ 100 salles de la bande, les recoins et salles cachées à forme (`outremonde_secrets.py`) et le
+platforming durci (`outremonde_durcir.py`, `outremonde_mecaniques.py`).
+
+Douze créatures de plus (`tools/contentgen/outremonde_cristal_creatures.py`, vingt en tout), chacune une attaque de près et
+un tir, posées en seconde vague (`seconde_vague`, leurs propres tirages : la première vague ne bouge pas) :
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Quartzelle | sol | elle mord en courant, puis lâche ses élytres en éventail : se glisser entre les éclats |
+| Tailleroc | sol | il fonce pince en avant, puis lance l'améthyste par-dessus les druses : l'attendre sous le tir |
+| Lamelle | sol | elle tranche en passant, son éclat file droit : sauter |
+| Améthis | sol | ses pointes jaillissent du sol autour de Nova : quitter la place à l'annonce |
+| Irisard | sol | son rayon rebondit sur le sol : ne pas rester dans sa ligne |
+| Stalagmard | sol, lourd | il retombe de tout son poids et l'onde file au sol : sauter par-dessus |
+| Miroiton | sol, lourd | son trait de miroir passe à hauteur des genoux : le sauter |
+| Scintille | vol | étincelles en éventail, puis piqué : frapper quand elle remonte |
+| Luminelle | vol | sa perle de plasma suit Nova un moment : courir, puis revenir |
+| Facettin | vol | piqué ailes fermées, puis deux éclats : s'écarter du piqué |
+| Plasméduse | vol | son cœur éclate en anneau : s'éloigner pendant qu'elle gonfle |
+| Givrelle | vol | sa pluie d'aiguilles tombe sur Nova : ne pas rester dessous |
+
+Avant l'ouverture (la session principale) : passer « pret » à vrai pour `plan_facette` et `cristal` dans
+`data/outremonde/objets.json` (l'armure de la région, La Facette, n'est posée qu'ainsi).
+
 ## Vies et objets (étape 2)
 
 Ce que l'étape ajoute, tel que la maquette le décrit :
@@ -2205,13 +2244,14 @@ ses côtés ouverts et la Boussole des secrets. Les pierres prennent aussi le d�
 matière de la région quand aucune roche n'est proche. L'intérieur, qui se verrait de côté, est caché par une façade : un mur
 secret (2.174 : un `solid` `collision: false`, `secret: true`, dessiné comme la roche et transparent quand Nova est
 derrière) sur chaque chambre, de la roche du coffret, id `facade_<x>_<y>` (aucun `o<N>` ne glisse). La rigole de la Boule
-(`om_gouttiere`) porte aussi `camoufle` : elle n'est pas dessinée tant qu'aucune Boule n'y a roulé. Encore visible : la dalle
-du Ressort (ouverte au ciel, sans façade), une plateforme de la roche de la salle.
+(`om_gouttiere`) porte aussi `camoufle` : elle n'est pas dessinée tant qu'aucune Boule n'y a roulé. 2.249 : la dalle du
+Ressort a aussi sa façade (sa récompense, posée dessus et ouverte au ciel, se voyait de partout) : un bloc de roche en l'air,
+Nova traverse son dessus et se pose sur la dalle.
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
 chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
-plus 30 par région : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
+plus 60 par région (30 avant la 2.249) : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
 la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
 forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le
 secret, Mini quand elle peut l'être) et un cœur au fond. Les Racines n'ont que Mini : un seul mur. Une case sans entrée

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Une leçon de « L'épreuve du pouvoir » bâtie pour de bon, en petit niveau (tools/levelgen/outremonde_salles.py : LECONS).
 
-    python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json>
+    python3 tools/levelgen/outremonde_lecons_essai.py <pouvoir> <style> <niveau.json> [<pouvoir> <style> <niveau.json> …]
     python3 tools/levelgen/outremonde_lecons_essai.py --liste
 
 Il travaille sur une copie du générateur, dans un dossier temporaire : rien n'est écrit dans le dépôt, le monde livré n'est
@@ -11,6 +11,8 @@ découpée comme le fait la preuve (outremonde_preuve.Monde.niveau) : passages b
 le pouvoir de la leçon seul. À côté du niveau, <niveau.json>.reperes.json donne les lieux des preuves de la salle, en
 pixels du niveau : {nom de la preuve: {"depart": [x, y], "arrivee": [x, y]}} (les pieds de Nova).
 C'est le niveau que joue tests/test_outremonde_lecons.cpp. Code de sortie 1 si la salle n'a pas pu être bâtie.
+Plusieurs leçons d'un coup (2.249) : un monde d'essai par leçon, générés en même temps (une vingtaine de minutes en tout
+au lieu d'une par leçon). Pas un seul monde pour toutes : les règles 1 et 2 du tirage n'y posent qu'une ou deux épreuves.
 """
 import atexit, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -80,9 +82,12 @@ def batir(pouvoir, style, sortie):
                   if v.get("type") == "epreuve_du_pouvoir" and v.get("variante") == style and k not in livrees}
     if not salles:
         sys.exit("aucune salle n'a reçu la leçon « %s », style %d :\n%s" % (pouvoir, style, r.stdout[-1500:]))
-    s, fiche = sorted(salles.items())[0]
+    decouper(preuve, preuve.Monde(d), pouvoir, style, sortie, *sorted(salles.items())[0])
+
+
+def decouper(preuve, monde, pouvoir, style, sortie, s, fiche):
+    """La salle `s` de la leçon, découpée en petit niveau dans `sortie` (et ses repères à côté)."""
     bouche = next(p["arrivee"] for p in fiche["preuves"] if p["nom"].startswith(("la bouche depuis ", "le pied des murs depuis ")))
-    monde = preuve.Monde(d)
     niveau = monde.niveau(s, bouche, bouche, nom="lecon_%s_%d" % (pouvoir, style), pouvoirs=[pouvoir])
     niveau["objects"] = [o for o in niveau["objects"] if o["type"] != "exit"]  # le test regarde la zone de fin, pas une sortie
     X, Y = (v - preuve.M for v in monde.salle(s)["rect"][:2])
@@ -101,9 +106,17 @@ def main():
         for (p, v) in sorted(salles.LECONS):
             print("%s %d%s" % (p, v, "" if (p, v) in salles.TRACES_PROUVES else "  (pas encore prouvé : hors tirage)"))
         return
-    if len(sys.argv) != 4 or (sys.argv[1], int(sys.argv[2])) not in salles.LECONS:
+    a = sys.argv[1:]
+    if not a or len(a) % 3 or any(not a[i + 1].isdigit() or (a[i], int(a[i + 1])) not in salles.LECONS for i in range(0, len(a), 3)):
         sys.exit(__doc__)
-    batir(sys.argv[1], int(sys.argv[2]), os.path.abspath(sys.argv[3]))
+    if len(a) == 3:
+        return batir(a[0], int(a[1]), os.path.abspath(a[2]))
+    enfants = [subprocess.Popen([sys.executable, os.path.abspath(__file__), *a[i:i + 3]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                encoding="utf-8", errors="replace") for i in range(0, len(a), 3)]
+    sorties = [e.communicate()[0] for e in enfants]
+    for e, out in zip(enfants, sorties):
+        print(out, end="")
+    sys.exit(max(e.returncode for e in enfants))
 
 
 if __name__ == "__main__":
