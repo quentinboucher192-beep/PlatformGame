@@ -123,8 +123,9 @@ void enter(GameWorld& w, const Secret& s, int frames) {
 }
 }  // namespace
 
-TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what is behind; the form takes all of it") {
+TEST_SLICED("secrets: every nook of a form — Nova reaches its mouth, never what is behind; the form takes all of it") {
     int total = 0, walked = 0;
+    size_t fileAt = 0, nookAt = 0;  // the shares of --jobs: each file's ways for one process, each nook's walk for one
     for (const std::string& file : fichiers()) {
         std::string err;
         auto lv = outremonde::loadLevel(&err, file.c_str());
@@ -136,6 +137,10 @@ TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what 
         const std::vector<Secret> ss = secrets(l);
         total += static_cast<int>(ss.size());
         if (ss.empty()) continue;
+        const bool ways = cosmic::test::mine(fileAt++);
+        std::vector<bool> walk(ss.size());
+        for (size_t i = 0; i < ss.size(); ++i) walk[i] = cosmic::test::mine(nookAt++);
+        if (!ways && std::find(walk.begin(), walk.end(), true) == walk.end()) continue;
         // The way finder: from each mouth (and from the start of the file, when it has one) nothing behind is reached.
         const LevelObject* start = nullptr;
         for (const LevelObject& o : l.objects)
@@ -149,7 +154,7 @@ TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what 
                     behind.push_back({i, o.rect.center()});
                     targets.push_back(o.rect.center());
                 }
-        if (start) {
+        if (start && ways) {
             const std::vector<float> routes = routesFrom(l, content(), {start->rect.center().x, start->rect.bottom()}, targets);
             for (size_t i = 0; i < ss.size(); ++i) {
                 if (!ss[i].dans.empty()) continue;  // inside another nook: its mouth is behind that one's door
@@ -171,7 +176,9 @@ TEST_CASE("secrets: every nook of a form — Nova reaches its mouth, never what 
         GameWorld& w = env.make(l);
         Player& p = w.player();
         run(w, 30);
-        for (const Secret& s : ss) {
+        for (size_t i = 0; i < ss.size(); ++i) {
+            if (!walk[i]) continue;
+            const Secret& s = ss[i];
             CHECK(s.shards + s.hearts >= 1);
             const Forme f = outremonde::formeFromId(s.forme);
             CHECK(f != Forme::Count);
