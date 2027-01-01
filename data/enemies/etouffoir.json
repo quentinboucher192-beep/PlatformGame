@@ -1,0 +1,220 @@
+{
+  "format": "cosmic.enemy",
+  "id": "etouffoir",
+  "name": "L'Étouffoir",
+  "description": "Un papillon de suie éclos dans une cheminée froide : ses ailes lâchent une suie qui empoisonne, et il pique droit sur ce qui respire.",
+  "family": "miniboss",
+  "animation": "animations/etouffoir.json",
+  "size": [
+    56,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 61,
+  "contactDamage": 3,
+  "speed": 86,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_suie",
+      "name": "Piqué de suie",
+      "type": "dive",
+      "damage": 3,
+      "range": 320,
+      "telegraph": 0.55,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 500,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 220,
+      "poison": 6.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "coup_d_aile",
+      "name": "Coup d'aile",
+      "type": "melee",
+      "damage": 3,
+      "range": 60,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.1,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "nuee_de_suie",
+      "name": "Nuée de suie",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 520,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_nuee",
+      "attackAnim": "nuee",
+      "projectile": "spore_big",
+      "projectileSpeed": 300,
+      "gravity": 300,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.8,
+      "radius": 46,
+      "duration": 3.4,
+      "look": "ash",
+      "projectileRadius": 6,
+      "origin": [
+        0,
+        -6
+      ],
+      "knockback": 150,
+      "hitEffect": "slam_dust",
+      "poison": 6.0,
+      "burn": 2.0
+    },
+    {
+      "id": "pluie_de_suie",
+      "name": "Pluie de suie",
+      "type": "rain",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_nuee",
+      "attackAnim": "nuee",
+      "projectile": "spore",
+      "projectileSpeed": 240,
+      "count": 6,
+      "spread": 44,
+      "lead": 0.8,
+      "rainHeight": 110,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "hitEffect": "slam_dust",
+      "poison": 6.0
+    },
+    {
+      "id": "souffle_des_ailes",
+      "name": "Souffle des ailes",
+      "type": "gust",
+      "damage": 2,
+      "range": 220,
+      "telegraph": 0.63,
+      "active": 2.0,
+      "recover": 0.7,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_nuee",
+      "attackAnim": "nuee",
+      "pull": 130,
+      "duration": 2.0,
+      "burstInterval": 0.5,
+      "count": 2,
+      "spread": 14,
+      "projectileSpeed": 200,
+      "knockback": 160,
+      "projectile": "tortillon",
+      "projectileRadius": 5,
+      "hitEffect": "steam_puff"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#fbe6a2",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "L'ÉTOUFFOIR, PAPILLON DES CHEMINÉES",
+    "barColor": "#fbe6a2",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Suie froide",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pique_de_suie",
+          "coup_d_aile",
+          "nuee_de_suie"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#fbe6a2"
+      },
+      {
+        "name": "Feu de cheminée",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pique_de_suie",
+          "coup_d_aile",
+          "nuee_de_suie",
+          "pluie_de_suie",
+          "souffle_des_ailes"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Étouffoir secoue ses ailes : la suie tombe partout !",
+        "lightColor": "#ffb35a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}

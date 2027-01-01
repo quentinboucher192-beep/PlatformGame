@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "rouillard",
+  "name": "Rouillard",
+  "description": "Un rat de ferraille et de rouille, vif comme l'eau qui fuit : il bondit sur toi et mord (la rouille empoisonne), et lance des écailles de rouille.",
+  "family": "ground",
+  "animation": "animations/rouillard.json",
+  "size": [
+    18,
+    11
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 62,
+  "chaseSpeedMultiplier": 2.12,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 270,
+  "attackRange": 150,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecailles_du_rouillard",
+      "name": "Écailles de rouille",
+      "type": "spread",
+      "damage": 1,
+      "range": 162,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectile": "etincelle_fer",
+      "projectileSpeed": 344,
+      "count": 3,
+      "spread": 20,
+      "origin": [
+        12,
+        -7
+      ],
+      "projectileRadius": 4,
+      "knockback": 130,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/enemy_shoot.wav",
+      "lead": 0.85
+    },
+    {
+      "id": "ruee_rouillee",
+      "name": "Ruée rouillée",
+      "type": "lunge",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.4,
+      "active": 0.35,
+      "recover": 0.38,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph_ruee_rouillee",
+      "attackAnim": "ruee_rouillee",
+      "minRange": 0,
+      "lungeSpeed": 416,
+      "knockback": 190,
+      "poison": 4.0,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "outremonde": "conduits"
+}

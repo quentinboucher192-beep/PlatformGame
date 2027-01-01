@@ -14,6 +14,7 @@ namespace cosmic::test {
 struct TestCase {
     const char* name;
     std::function<void()> fn;
+    bool sliced = false;  // TEST_SLICED: run by every process of --jobs, each taking its share of the items (mine())
 };
 
 inline std::vector<TestCase>& registry() {
@@ -22,8 +23,18 @@ inline std::vector<TestCase>& registry() {
 }
 
 struct Registrar {
-    Registrar(const char* name, std::function<void()> fn) { registry().push_back({name, std::move(fn)}); }
+    Registrar(const char* name, std::function<void()> fn, bool sliced = false) { registry().push_back({name, std::move(fn), sliced}); }
 };
+
+/// The share of a TEST_SLICED this process takes (--shard k/N): item i is its own when i % count == index. A whole run has 0/1.
+struct Slice {
+    int index = 0, count = 1;
+};
+inline Slice& slice() {
+    static Slice s;
+    return s;
+}
+inline bool mine(size_t i) { return static_cast<int>(i % static_cast<size_t>(slice().count)) == slice().index; }
 
 struct Failure {
     std::string message;
@@ -41,6 +52,12 @@ inline int& checks() {
 #define TEST_CASE(name)                                                                              \
     static void COSMIC_CAT(test_fn_, __LINE__)();                                                    \
     static ::cosmic::test::Registrar COSMIC_CAT(test_reg_, __LINE__)(name, &COSMIC_CAT(test_fn_, __LINE__)); \
+    static void COSMIC_CAT(test_fn_, __LINE__)()
+
+/// A test too long for one process (it walks the whole world): each process of --jobs runs it over its share, mine(i).
+#define TEST_SLICED(name)                                                                                  \
+    static void COSMIC_CAT(test_fn_, __LINE__)();                                                          \
+    static ::cosmic::test::Registrar COSMIC_CAT(test_reg_, __LINE__)(name, &COSMIC_CAT(test_fn_, __LINE__), true); \
     static void COSMIC_CAT(test_fn_, __LINE__)()
 
 #define CHECK(cond)                                                                          \

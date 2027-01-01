@@ -10,7 +10,7 @@ CHAMPIONS, SEIGNEURS) donnent leur rang et leur récompense (« coeur » : un c�
   - les boss de l'eau (torpille_noire, brochet_lame, tourbillonneur, silure_aveugle, meduse_cloche) se battent au-dessus
     et au fond d'un bassin profond de 8 tuiles, de mur à mur entre les paliers des passages ;
   - les autres (crabe_meule, mere_vase, ammonite_reine, geysire) sur un sol sec de calcaire, avec une mare peu profonde
-    tenue contre le mur du fond.
+    vers le mur du fond, entre deux berges.
 Au-dessus, un treillis de corniches de calcite (une rangée toutes les 4 tuiles, chaque rangée décalée d'un demi-pas) : le
 combat se gagne par des sauts et le Dash, aucun pouvoir rare n'est demandé. Toutes les portes se ferment pendant le
 combat ; le boss attend au plus loin de la première. Les éclats de la salle d'avant sont reposés sur les corniches, autant
@@ -138,11 +138,12 @@ def arene(R, G):
                 R.take(x0, F - prof - 1, x1, F)
                 surfaces.append((x0, x1, F - prof))
         elif not eau and b - a >= 12 and a <= fond_x - step * 8 <= b:
-            # une mare peu profonde contre le mur du fond, tenue par le mur, une berge de calcaire et le sol
-            p0, p1 = (b - 6, b) if step > 0 else (a, a + 6)
-            b0, b1 = (p0 - 2, p0) if step > 0 else (p1, p1 + 2)
-            if R.free(min(p0, b0), F - 3, max(p1, b1), F):
-                bloc(b0, F - 3, b1, F)
+            # une mare peu profonde vers le mur du fond, tenue par deux berges de calcaire et le sol (le mur n'est pas
+            # toujours plein à cet endroit : un passage, une trappe)
+            p0, p1 = (b - 8, b - 2) if step > 0 else (a + 2, a + 8)
+            if R.free(p0 - 2, F - 3, p1 + 2, F):
+                bloc(p0 - 2, F - 3, p0, F)
+                bloc(p1, F - 3, p1 + 2, F)
                 L.liquid(p0, p1, F - 3, F, "water")
                 R.take(p0, F - 4, p1, F)
                 surfaces.append((p0, p1, F - 3))

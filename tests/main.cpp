@@ -124,7 +124,10 @@ int main(int argc, char** argv) {
     };
     int passed = 0, failed = 0, rank = 0;
     for (auto& t : cosmic::test::registry()) {
-        if (rank++ % std::max(1, shards) != shard || !wanted(t.name)) continue;
+        const bool turn = t.sliced || rank++ % std::max(1, shards) == shard;  // a sliced test in every process, its share each
+        if (!turn || !wanted(t.name)) continue;
+        cosmic::test::slice() = t.sliced ? cosmic::test::Slice{shard, std::max(1, shards)} : cosmic::test::Slice{};
+        const std::string name = std::string(t.name) + (t.sliced && shards > 1 ? " [" + std::to_string(shard) + "/" + std::to_string(shards) + "]" : "");
         const auto start = std::chrono::steady_clock::now();
         const auto took = [&start] {
             return " (" + std::to_string(std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start).count()) + " s)";
@@ -132,13 +135,13 @@ int main(int argc, char** argv) {
         try {
             t.fn();
             ++passed;
-            std::cout << "[ OK ] " << t.name << took() << std::endl;
+            std::cout << "[ OK ] " << name << took() << std::endl;
         } catch (const cosmic::test::Failure& f) {
             ++failed;
-            std::cout << "[FAIL] " << t.name << took() << "\n       " << f.message << std::endl;
+            std::cout << "[FAIL] " << name << took() << "\n       " << f.message << std::endl;
         } catch (const std::exception& e) {
             ++failed;
-            std::cout << "[FAIL] " << t.name << took() << " (exception: " << e.what() << ")" << std::endl;
+            std::cout << "[FAIL] " << name << took() << " (exception: " << e.what() << ")" << std::endl;
         }
     }
     std::cout << "\n" << passed << " passed, " << failed << " failed, " << cosmic::test::checks() << " checks\n";

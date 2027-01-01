@@ -13,6 +13,10 @@
    "name": "L'Aïeule-Racine"
   },
   {
+   "id": "ailette",
+   "name": "Ailette"
+  },
+  {
    "id": "akene",
    "name": "Akène"
   },
@@ -121,6 +125,10 @@
    "name": "Bouillonne"
   },
   {
+   "id": "boulonne",
+   "name": "Boulonne"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
   },
@@ -139,6 +147,10 @@
   {
    "id": "brochet_lame",
    "name": "Le Brochet-Lame"
+  },
+  {
+   "id": "broyeuse",
+   "name": "La Broyeuse"
   },
   {
    "id": "bruinelle",
@@ -221,12 +233,20 @@
    "name": "Charognette"
   },
   {
+   "id": "chaudronnier",
+   "name": "Le Chaudronnier"
+  },
+  {
    "id": "cinder_bloom",
    "name": "Fleur de cendre"
   },
   {
    "id": "cirrelle",
    "name": "Cirrelle"
+  },
+  {
+   "id": "clapette",
+   "name": "Clapette"
   },
   {
    "id": "clignotin",
@@ -609,6 +629,10 @@
    "name": "Étincelle du Phénix"
   },
   {
+   "id": "etouffoir",
+   "name": "L'Étouffoir"
+  },
+  {
    "id": "eventaille",
    "name": "Éventaille"
   },
@@ -713,6 +737,10 @@
    "name": "Fumerose"
   },
   {
+   "id": "fusiblette",
+   "name": "Fusiblette"
+  },
+  {
    "id": "gaffeline",
    "name": "Gaffeline"
   },
@@ -779,6 +807,10 @@
   {
    "id": "grand_gui",
    "name": "Le Grand Gui"
+  },
+  {
+   "id": "grand_piston",
+   "name": "Le Grand Piston"
   },
   {
    "id": "graviton",
@@ -909,6 +941,10 @@
    "name": "Ressort du Jardinier"
   },
   {
+   "id": "jointier",
+   "name": "Jointier"
+  },
+  {
    "id": "jumeclair",
    "name": "Jumeclair"
   },
@@ -1033,6 +1069,14 @@
    "name": "Magmaroth"
   },
   {
+   "id": "manchonne",
+   "name": "Manchonne"
+  },
+  {
+   "id": "manometre",
+   "name": "Le Manomètre"
+  },
+  {
    "id": "marcotte",
    "name": "Marcotte"
   },
@@ -1083,6 +1127,10 @@
   {
    "id": "murelle",
    "name": "Mûrelle"
+  },
+  {
+   "id": "murene_cuivre",
+   "name": "La Murène de cuivre"
   },
   {
    "id": "mycelia",
@@ -1253,6 +1301,10 @@
    "name": "Pulsine"
   },
   {
+   "id": "purgeoir",
+   "name": "Purgeoir"
+  },
+  {
    "id": "pyroclast",
    "name": "Pyroclast"
   },
@@ -1321,8 +1373,16 @@
    "name": "La Roncière"
   },
   {
+   "id": "rongefer",
+   "name": "Le Rongefer"
+  },
+  {
    "id": "rossolis",
    "name": "Rossolis"
+  },
+  {
+   "id": "rouillard",
+   "name": "Rouillard"
   },
   {
    "id": "roulebande",
@@ -1389,6 +1449,10 @@
    "name": "Singularis"
   },
   {
+   "id": "siphon",
+   "name": "Le Siphon"
+  },
+  {
    "id": "skullmaw",
    "name": "Skullmaw"
   },
@@ -1407,6 +1471,10 @@
   {
    "id": "souchard",
    "name": "Souchard"
+  },
+  {
+   "id": "soudeuse",
+   "name": "Soudeuse"
   },
   {
    "id": "souffleau",
@@ -1441,12 +1509,20 @@
    "name": "Strobile"
   },
   {
+   "id": "suintelle",
+   "name": "Suintelle"
+  },
+  {
    "id": "suivante",
    "name": "Suivante"
   },
   {
    "id": "syncope",
    "name": "Syncope"
+  },
+  {
+   "id": "tartrier",
+   "name": "Tartrier"
   },
   {
    "id": "tenaillon",
@@ -1547,6 +1623,14 @@
   {
    "id": "vanne",
    "name": "Vanne de pression"
+  },
+  {
+   "id": "vanne_mere",
+   "name": "La Vanne-Mère"
+  },
+  {
+   "id": "vaporine",
+   "name": "Vaporine"
   },
   {
    "id": "vasard",

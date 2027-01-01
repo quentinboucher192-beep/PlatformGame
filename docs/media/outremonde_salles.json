@@ -694,7 +694,7 @@
     "solid",
     "oneway"
    ],
-   "a_construire": "fait (2.232) : cinq bêtes des Racines (données, planches ×1 et ×4) et leur arène, celle du champion ; rien dans le moteur",
+   "a_construire": "fait (2.232) : cinq bêtes des Racines (données, planches ×1 et ×4) et leur arène, celle du champion ; rien dans le moteur ; 2.248 : cinq aux Conduits (Le Siphon, Le Grand Piston, Le Manomètre, Le Rongefer, La Broyeuse)",
    "variantes": [
     "La Roncière (2.232) : deux murs de ronces l'enferment avec Nova, une ronce court sous la terre ; un cœur et une clé d'argent.",
     "Le Grand Gui (2.232) : une boule de gui qui flotte, ses baies collent et son cœur attire ; une clé d'argent.",
@@ -703,7 +703,8 @@
     "Le Lucane (2.232) : il charge tête basse, s'envole et retombe, son vrombissement repousse ; un cœur et une clé d'argent."
    ],
    "regions": [
-    "Les Racines suspendues"
+    "Les Racines suspendues",
+    "Les Conduits"
    ],
    "recompense": "clé d'argent, ou réceptacle de cœur et clé d'argent",
    "duree_min": 4,
@@ -1987,7 +1988,8 @@
     "antre_du_gardien",
     "etal",
     "a_quatre_pattes",
-    "parcours_boule"
+    "parcours_boule",
+    "seigneur"
    ],
    "exclusifs": [
     "dedale_tuyaux",

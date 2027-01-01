@@ -1,0 +1,211 @@
+{
+  "format": "cosmic.enemy",
+  "id": "broyeuse",
+  "name": "La Broyeuse",
+  "description": "Une machine à broyer sur chenilles qui a mangé son mécanicien : elle aspire ce qui passe vers ses meules, l'enferme dans une ronde de copeaux et crache de la mitraille.",
+  "family": "miniboss",
+  "animation": "animations/broyeuse.json",
+  "size": [
+    60,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 74,
+  "contactDamage": 3,
+  "speed": 49,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "broyage",
+      "name": "Broyage",
+      "type": "melee",
+      "damage": 4,
+      "range": 60,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "grande_aspiration_broyeuse",
+      "name": "Aspiration des meules",
+      "type": "vortex",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 1.8,
+      "recover": 0.8,
+      "cooldown": 4.8,
+      "telegraphAnim": "telegraph_avale",
+      "attackAnim": "avale",
+      "minRange": 40,
+      "pull": 140,
+      "duration": 1.8,
+      "knockback": 230
+    },
+    {
+      "id": "mitraille",
+      "name": "Mitraille",
+      "type": "spread",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_crache",
+      "attackAnim": "crache",
+      "projectileSpeed": 340,
+      "count": 7,
+      "spread": 60,
+      "origin": [
+        30,
+        -18
+      ],
+      "knockback": 150,
+      "projectile": "bille",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/enemy_shoot.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "ronde_de_copeaux",
+      "name": "Ronde de copeaux",
+      "type": "orbit",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.675,
+      "active": 2.6,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_tourne",
+      "attackAnim": "tourne",
+      "count": 5,
+      "spread": 72,
+      "radius": 80,
+      "duration": 2.6,
+      "knockback": 170,
+      "projectile": "ecrou",
+      "projectileRadius": 5,
+      "sound": "sounds/inhale.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "cage_de_copeaux",
+      "name": "Cage de copeaux",
+      "type": "cage",
+      "damage": 2,
+      "range": 600,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_tourne",
+      "attackAnim": "tourne",
+      "duration": 3.2,
+      "radius": 110,
+      "height": 110,
+      "knockback": 200,
+      "projectileSpeed": 140,
+      "burstInterval": 0.4,
+      "projectile": "rivet",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc08a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "LA BROYEUSE, MEULES DU FOND",
+    "barColor": "#ffc08a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Meules lentes",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "broyage",
+          "grande_aspiration_broyeuse",
+          "mitraille"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc08a"
+      },
+      {
+        "name": "Meules folles",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "broyage",
+          "grande_aspiration_broyeuse",
+          "mitraille",
+          "ronde_de_copeaux",
+          "cage_de_copeaux"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Broyeuse s'emballe : les copeaux volent !",
+        "lightColor": "#e39a5c"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}
