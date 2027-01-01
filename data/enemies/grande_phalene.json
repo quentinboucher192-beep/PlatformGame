@@ -142,7 +142,7 @@
       "projectile": "ecaille",
       "count": 6,
       "spread": 130,
-      "radius": 64,
+      "radius": 80,
       "duration": 3.0,
       "projectileRadius": 5,
       "knockback": 160,

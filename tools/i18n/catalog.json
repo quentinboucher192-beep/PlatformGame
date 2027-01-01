@@ -102102,6 +102102,12 @@
    ]
   },
   {
+   "fr": "Pluie de venin",
+   "where": [
+    "data/enemies/scutigere.json"
+   ]
+  },
+  {
    "fr": "Pluie traquante",
    "where": [
     "data/enemies/echo_spore_queen.json",
