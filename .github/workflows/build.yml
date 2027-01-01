@@ -43,8 +43,12 @@ jobs:
         with:
           name: CosmicPlatformer-portable-windows
           path: build/stage
+      # 2.249: the test program itself, not ctest (which shows its lines only once it ends: a run cut by the job's 6 hours said
+      # nothing, three versions in a row): each test as it ends, with its time, the longest listed at the end. Stopped before the
+      # job's limit, so that the job fails, saying how far it got, rather than being cancelled (a cancelled job has no release).
       - name: Tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: build\bin\cosmic_tests.exe --jobs 4
+        timeout-minutes: 300
         env:
           SDL_VIDEODRIVER: offscreen
           SDL_AUDIODRIVER: dummy
@@ -122,7 +126,8 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
       - name: Tests
-        run: ctest --test-dir build --output-on-failure
+        run: build/bin/cosmic_tests --jobs 4  # as on Windows (2.249)
+        timeout-minutes: 300
         env:
           SDL_VIDEODRIVER: offscreen
           SDL_AUDIODRIVER: dummy

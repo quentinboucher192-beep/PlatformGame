@@ -48,6 +48,14 @@ ctest --test-dir build --output-on-failure
 ./build/bin/CosmicPlatformer
 ```
 
+## Les tests
+
+`ctest` lance `cosmic_tests --jobs 4` : la suite sur quatre processus, chacun prenant le test suivant que personne n'a encore
+pris (l'ordre du registre), avec son propre dossier temporaire. Chaque test dit son temps en finissant, et la fin liste les
+vingt plus longs. La CI lance le programme lui-même (pas `ctest`, qui ne montre rien avant la fin) et l'arrête au bout de
+5 heures, avant la limite de 6 heures du travail : un travail trop long échoue en disant où il en était, au lieu d'être
+annulé. Un filtre (une partie du nom, plusieurs séparées par « | ») : `cosmic_tests --jobs 4 "outremonde lecons|formes"`.
+
 ## Compilation croisée Windows depuis Linux (MinGW-w64)
 
 ```

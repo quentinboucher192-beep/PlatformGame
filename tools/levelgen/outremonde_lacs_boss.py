@@ -76,14 +76,33 @@ def _mers(R, sols):
 
 def _recoins(R, G):
     """Les recoins livrés de la salle (outremonde_secrets_livres.txt) et ses mécanismes livrés (outremonde_mecaniques_livres.txt) se reposent après elle, tels qu'ils étaient : leur
-    place (leur emprise, et deux tuiles autour comme outremonde_secrets.reserver) est prise avant que l'arène ne se dessine."""
+    place (leur emprise, et deux tuiles autour comme outremonde_secrets.reserver) est prise avant que l'arène ne se dessine.
+    2.249 : le sol de l'ancienne salle n'est plus dessiné ; sous un recoin plus haut que le sol de l'arène, de la roche (jusqu'au
+    sol s'il est à trois tuiles ou moins, sinon une tuile), son élan compris : sans elle, la Mini et l'Hélicoptère n'y trouvaient
+    plus leur chemin et le coffret de la Géante s'ouvrait par en dessous (Crabe-Meule, r3_102)."""
     import outremonde_secrets
-    for item in outremonde_secrets._charger().get("salles", {}).get(R.id, []):
+    items = outremonde_secrets._charger().get("salles", {}).get(R.id, [])
+    ox, oy = G.SEUIL[0] * G.CW * G.T, G.SEUIL[1] * G.CH * G.T
+    livres = [((a + ox) / G.T, (b + oy) / G.T, (a + ox + c) / G.T, (b + oy + d) / G.T)
+              for item in items for a, b, c, d in (o["rect"] for o in item["objets"])]
+    for item in items:
         x, F, w = item["place"]
         x0, y0, x1, y1 = outremonde_secrets.emprise(item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w,
                                                      item.get("double"))
         R.take(x0 - 2, y0 - 1, x1 + 2, max(y1, F + G.SEUIL[1] * G.CH) + 1)
-        ox, oy = G.SEUIL[0] * G.CW * G.T, G.SEUIL[1] * G.CH * G.T
+        sol = F + G.SEUIL[1] * G.CH
+        bas = R.F if R.F - sol <= 3 else sol + 1
+        if bas > sol:
+            R.take(x0, sol, x1, bas)
+        for y in range(sol, bas):  # the rock where nothing delivered already is
+            run = None
+            for c in range(x0, x1 + 1):
+                libre = c < x1 and not any(p < c + 1 and c < r and q < y + 1 and y < t for p, q, r, t in livres)
+                if libre and run is None:
+                    run = c
+                elif not libre and run is not None:
+                    G.L.solid(run, y, c, y + 1, CALCAIRE)
+                    run = None
         for o in item["objets"]:
             a, b, c, d = o["rect"]
             R.take((a + ox) / G.T - 1, (b + oy) / G.T - 1, (a + ox + c) / G.T + 1, (b + oy + d) / G.T + 1)

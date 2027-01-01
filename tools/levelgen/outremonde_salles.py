@@ -5056,7 +5056,7 @@ ARENES_PROPRES = {"conduits", "archipel"}
 # 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
 # la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
 CHAMPION["ciel"] = "figure_proue"
-CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "cle", False, False),
+CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "coeur", False, False),
                      4: ("sainte_barbe", 30, 16, "coeur", False, False)}
 SEIGNEURS["ciel"] = {1: ("timonier", 28, 16, "coeur", False), 2: ("albatros", 30, 18, "cle", True),
                      3: ("noeud_coulant", 28, 16, "coeur", False), 4: ("lanterne_mere", 28, 18, "cle", False),
@@ -5069,6 +5069,16 @@ CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("
 SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
                         3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
                         5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les Cavernes de cristal à dix boss (tools/contentgen/outremonde_cristal_boss.py) ; leurs arènes sont posées par
+# le module de la région (outremonde_cristal.BOSS), dans les salles qu'il choisit. La Miroitière, le Chandelier et le
+# Kaléidoscope volent. Bâtie après les autres régions, ni signature ni part ne comptent ses arènes (ARENES_PROPRES).
+ARENES_PROPRES.add("cristal")
+CHAMPION["cristal"] = "facetteur"
+CHAMPIONS["cristal"] = {2: ("miroitiere", 30, 18, "coeur", True, True), 3: ("geode_mere", 30, 15, "coeur", False, False),
+                        4: ("chandelier", 30, 18, "coeur", True, True)}
+SEIGNEURS["cristal"] = {1: ("dame_reflets", 28, 16, "coeur", False), 2: ("rayonneur", 28, 16, "cle", False),
+                        3: ("plasmere", 30, 18, "coeur", False), 4: ("druse_roi", 30, 16, "cle", False),
+                        5: ("kaleidoscope", 30, 18, "coeur", True)}
 # 1er janvier : les Galeries de poussière à dix boss (tools/contentgen/outremonde_galeries_boss.py) ; leurs arènes sont posées
 # par le module de la région (outremonde_galeries.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
 CHAMPION["galeries"] = "mante_cendre"
@@ -5077,6 +5087,9 @@ CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: 
 SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
                          3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
                          5: ("mangelampe", 30, 16, "coeur", False)}
+# 1er janvier: Le Ciel des épaves chooses its arenas itself (outremonde_ciel.BOSS, from the tree): neither signature nor share
+# counts them (ARENES_PROPRES).
+ARENES_PROPRES.add("ciel")
 # 1er janvier : le Cœur de l'Outremonde (tools/contentgen/outremonde_coeur_boss.py ; posés par outremonde_coeur.BOSS) : Le Grand
 # Nœud, L'Artère vive (elle vole), La Chambre close, La Navette d'or (elle vole) ; La Grande Valve (sa crue de sang), Le Caillot
 # (il vole), Le Ventricule, La Redite-Mère (ses doubles), La Tresseuse.
