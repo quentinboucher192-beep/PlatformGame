@@ -162,7 +162,14 @@ TEST_SLICED("secrets: every nook of a form — Nova reaches its mouth, never wha
                     targets.push_back(o.rect.center());
                 }
         if (start && ways) {
-            const std::vector<float> routes = routesFrom(l, content(), {start->rect.center().x, start->rect.bottom()}, targets, opt);
+            // With the suit, and without it: the analyzer swims the lava she wears it in, no longer riding her mount on top of it
+            // (forge_2, a helico well at 3256, 189024): a way found either way is hers.
+            const Vec2 feet{start->rect.center().x, start->rect.bottom()};
+            std::vector<float> routes = routesFrom(l, content(), feet, targets);
+            if (!opt.extraPowers.empty()) {
+                const std::vector<float> suit = routesFrom(l, content(), feet, targets, opt);
+                for (size_t i = 0; i < routes.size(); ++i) routes[i] = std::min(routes[i], suit[i]);
+            }
             for (size_t i = 0; i < ss.size(); ++i) {
                 if (!ss[i].dans.empty()) continue;  // inside another nook: its mouth is behind that one's door
                 if (!std::isfinite(routes[i]))
