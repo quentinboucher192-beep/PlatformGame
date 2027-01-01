@@ -56605,6 +56605,12 @@
    ]
   },
   {
+   "fr": "Grêle de tresses",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
    "fr": "Grêle marquée",
    "where": [
     "data/enemies/crevenue.json"
@@ -103389,6 +103395,12 @@
     "data/enemies/echo_prime_sentinel.json",
     "data/enemies/graviton.json",
     "data/enemies/prime_sentinel.json"
+   ]
+  },
+  {
+   "fr": "Pluie de fils",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
