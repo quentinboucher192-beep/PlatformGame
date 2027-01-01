@@ -97799,6 +97799,12 @@
    ]
   },
   {
+   "fr": "Pince d'ambre",
+   "where": [
+    "data/enemies/scorpillon.json"
+   ]
+  },
+  {
    "fr": "Pince de fer",
    "where": [
     "data/enemies/coquefer.json"
@@ -97820,12 +97826,6 @@
    "fr": "Pinces closes",
    "where": [
     "data/enemies/crabe_meule.json"
-   ]
-  },
-  {
-   "fr": "Pincée",
-   "where": [
-    "data/enemies/scorpillon.json"
    ]
   },
   {
