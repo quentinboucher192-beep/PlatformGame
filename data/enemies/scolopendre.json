@@ -73,11 +73,11 @@
       "range": 460,
       "telegraph": 0.55,
       "active": 0.25,
-      "recover": 0.5,
-      "cooldown": 2.3,
+      "recover": 0.45,
+      "cooldown": 1.9,
       "telegraphAnim": "telegraph_eclats",
       "attackAnim": "eclats",
-      "minRange": 60,
+      "minRange": 0,
       "projectileSpeed": 400,
       "count": 5,
       "spread": 44,
@@ -170,7 +170,8 @@
         "attacks": [
           "morsure_de_verre",
           "ruee_des_cent_pattes",
-          "eclats_brulants"
+          "eclats_brulants",
+          "fouet_caudal"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

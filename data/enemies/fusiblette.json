@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fusiblette",
+  "name": "Fusiblette",
+  "description": "Un papillon au corps de fusible de verre : ses étincelles la suivent et paralysent, et elle se jette sur toi en crépitant.",
+  "family": "flying",
+  "animation": "animations/fusiblette.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 66,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 300,
+  "attackRange": 200,
+  "loseRange": 660,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "etincelles_folles",
+      "name": "Étincelles folles",
+      "type": "projectile",
+      "damage": 1,
+      "range": 212,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 140.0,
+      "homing": 2.6,
+      "count": 2,
+      "spread": 24,
+      "origin": [
+        8,
+        -6
+      ],
+      "knockback": 120,
+      "projectile": "etincelle_fer",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/enemy_shoot.wav",
+      "stun": 0.3
+    },
+    {
+      "id": "court_circuit",
+      "name": "Court-circuit",
+      "type": "lunge",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.45,
+      "active": 0.35,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_court_circuit",
+      "attackAnim": "court_circuit",
+      "minRange": 0,
+      "lungeSpeed": 429,
+      "knockback": 180,
+      "stun": 0.35,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

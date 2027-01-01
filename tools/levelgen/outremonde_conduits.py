@@ -24,8 +24,9 @@ import copy
 import json
 import os
 import random
+import sys
 
-from levelkit import ROOT
+from levelkit import ROOT, enemy_size
 
 import outremonde_formes
 
@@ -63,6 +64,34 @@ PROPRES = TYPES_ICI[:6]
 # The creatures of the Racines a type names, and those of the Conduits in their place (by the way they move).
 SOL = ("fuitard", "rivetin", "grenaillon", "cornevent")
 AIR = ("girovanne", "cymbalune")
+# 2.249: the twelve creatures more of the Conduits (tools/contentgen/outremonde_conduits_faune.py). They take the place of one
+# creature in two of the same way of moving (a draw of their own, by room and place: no creature moves, none is added).
+SOL_2 = ("clapette", "soudeuse", "boulonne", "tartrier", "rouillard", "jointier")
+AIR_2 = ("vaporine", "fusiblette", "suintelle", "ailette", "manchonne")
+FIXES_2 = ("purgeoir",)
+
+
+def _espece(R, kind, x, y):
+    """2.249: the species laid at (x, y) in R: one of SOL_2 in the place of one of SOL (AIR_2, FIXES_2 likewise), one time in two."""
+    nouvelles = SOL_2 if kind in SOL else AIR_2 if kind in AIR else FIXES_2 if kind == "lichevent" else ()
+    if not nouvelles:
+        return kind
+    rng = random.Random("outremonde conduits 2249 %s %s %s %s" % (R.id, kind, x, y))
+    return rng.choice(nouvelles) if rng.random() < 0.5 else kind
+
+
+def _pose_espece(pose, L, R, kind, x, y, *a, **k):
+    """Lays the species of _espece in the place of `kind`, in the box `kind` had (the same feet: the game lays a creature by its
+    feet, its size is its definition's): the passes after (the creatures of the discovery, the ambushes, garnir) find the room
+    as it was delivered."""
+    n = len(L.data["objects"])
+    out = pose(_espece(R, kind, x, y), x, y, *a, **k)
+    if len(L.data["objects"]) > n and L.data["objects"][n]["type"] == "enemy" and L.data["objects"][n]["props"]["enemy"] != kind:
+        o = L.data["objects"][n]
+        w, h = enemy_size(kind)
+        fx, fy = o["rect"][0] + o["rect"][2] / 2, o["rect"][1] + o["rect"][3]
+        o["rect"] = [float(fx - w / 2), float(fy - h), w, h]
+    return out
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
 _types = {}  # room -> the type of the catalogue it took (None: a room of iron)
@@ -202,7 +231,7 @@ def _conduite(K, R):
     rng = random.Random("outremonde conduits faune " + R.id)
 
     def sorte_de(sorte):
-        if sorte in SOL + AIR + ("avaloir", "lichevent"):
+        if sorte in SOL + AIR + SOL_2 + AIR_2 + FIXES_2 + ("avaloir", "lichevent"):
             return sorte
         if sorte in S.COMBAT_CONDUITS:
             return S.COMBAT_CONDUITS[sorte]
@@ -224,7 +253,7 @@ def _conduite(K, R):
         if sorte == "avaloir":
             sorte = "fuitard" if avaloirs else sorte
             avaloirs.append(sorte)
-        return pose(sorte, *a, **k)
+        return _pose_espece(pose, L, R, sorte, *a, **k)
     avant = K.ROCK, K.BRANCH, S._DEDALE_TUYAUX_METAL
     K.ROCK, K.BRANCH, S._DEDALE_TUYAUX_METAL = FER, TUYAU, FER
     L.enemy = enemy
@@ -237,10 +266,94 @@ def _rendre(K, avant):
     del K.L.enemy  # the class's own
 
 
+# 2.248: the nine bosses of the Conduits (tools/contentgen/outremonde_conduits_boss.py): the champion (La Vanne-Mère, at last
+# in the place of the stand-in), three more champions and five lords of the place, each in its arena (outremonde_salles.py,
+# CHAMPION, CHAMPIONS, SEIGNEURS, « conduits »). The region was delivered before them, and what is delivered never moves: their
+# rooms are plain rooms of one cell as delivered (no type of the catalogue took them), where no nook and no mechanism was
+# delivered (outremonde_secrets_livres.txt, outremonde_mecaniques_livres.txt), spread from the top of the region to its bottom.
+# Built in the order of BOSS as the rooms of SALLES_BOSS come (a room the rules or its arena refuse stays as it was), in the
+# world's own building only (outremonde_secrets.cachees has run; the rooms laid « à blanc » before, outremonde.py a_blanc, are as
+# delivered). Each is first laid as it was delivered, then taken back (batir, _comme_livree): it keeps for its neighbours the
+# kind it had (GENRES: theirs is drawn unlike it) and its shards in their places (their names are their places: the saves
+# name them). The rules of the catalogue of the other rooms do not see them (_sans_boss): no room draws another type for them.
+BOSS = (("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3), ("champion", 4),
+        ("seigneur", 4), ("seigneur", 5))
+SALLES_BOSS = ("r-2_355", "r1_358", "r-9_367", "r-4_375", "r2_380", "r-6_383", "r-2_385", "r-9_392", "r-2_396", "r-5_400",
+               "r-9_407", "r7_410")
+_boss = {}  # (type, variante) -> the room that holds it
+_comme_livree = set()  # the rooms of SALLES_BOSS being laid as they were delivered (batir)
+
+
+def _sans_boss(K):
+    """The rules of the catalogue (K.interdit) judge a room without the arenas of the bosses around it (they are judged with all)."""
+    if getattr(K, "_conduits_boss", False):
+        return
+    interdit = K.interdit
+
+    def sans(R, f):
+        tenues = {r for r in _boss.values() if r != R.id and K.rooms[r].fiche}
+        if not tenues:
+            return interdit(R, f)
+        gardees = {r: K.rooms[r].fiche for r in tenues}
+        for r in tenues:
+            K.rooms[r].fiche = None
+        try:
+            return interdit(R, f)
+        finally:
+            for r, fiche in gardees.items():
+                K.rooms[r].fiche = fiche
+    K.interdit, K._conduits_boss = sans, True
+
+
+def _essai(K, R, nom, v):
+    """Builds the type `nom`, variant v, in R with the Conduits' iron; False (all as before) if the catalogue refuses it."""
+    import outremonde_salles as S
+    L, t = K.L, S.TYPES[nom]
+    raison = K.interdit(R, {"type": nom, "variante": v})
+    if raison:
+        K.refus[nom, raison] += 1
+        return False
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    K.essai = nom, v
+    garde = _conduite(K, R)
+    try:
+        if nom == "butin_piege":
+            S.combat_aux_conduits(K, R, t.batir, nom, v)
+        else:
+            t.batir(K, R, v)
+        if not R.fiche:
+            raise S.Impossible("pas de fiche")
+    except S.Impossible as e:
+        _rendre(K, garde)
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        K.refus[nom, str(e)] += 1
+        return False
+    _rendre(K, garde)
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    return True
+
+
 def _typer(R, G):
     """A type of the catalogue for this room, by a draw of its own; None, all as before, if none fits."""
     import outremonde_salles as S
     L, K = G.L, G.K
+    _sans_boss(K)
+    if R.id in _comme_livree:  # a plain room as delivered (SALLES_BOSS: no type took it)
+        return None
+    if R.id in SALLES_BOSS and hasattr(G, "_cachees_compte"):  # 2.248: the boss of this room (laid again: the same), else the first of BOSS to come
+        for b in sorted((b for b in BOSS if _boss.get(b, R.id) == R.id), key=lambda b: (_boss.get(b) != R.id, BOSS.index(b))):
+            if _essai(K, R, *b):
+                if b not in _boss:
+                    print("conduits : %s %d dans %s (%d/%d)" % (b[0], b[1], R.id, len(_boss) + 1, len(BOSS)))
+                _boss[b] = R.id
+                return b[0]
+            if _boss.get(b) == R.id:
+                sys.exit("conduits : %s %d ne se rebâtit pas dans %s. Rien n'a été écrit." % (b[0], b[1], R.id))
+        return None
     cases = dict(zip(("large", "haute"), R.cases))
     hasard = lambda *q: random.Random("outremonde conduits type " + " ".join(map(str, (R.id, *q)))).random()
     noms = [n for n in TYPES_ICI if n in S.TYPES and n in S.PREVUS[ID] and cases.get(S.TYPES[n].forme, 2) >= 2]
@@ -357,6 +470,31 @@ GENRE = {"tuyauterie": _piliers, "soufflerie": _soufflerie, "tapis": _tapis, "va
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
+    if R.id not in SALLES_BOSS or not hasattr(G, "_cachees_compte"):
+        return _batir(R, G)
+    # 2.248: a room of SALLES_BOSS in the world's own building: laid first as delivered, what it holds noted, then taken back.
+    L = G.L
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    _comme_livree.add(R.id)
+    try:
+        _batir(R, G)
+    finally:
+        _comme_livree.discard(R.id)
+    eclats = [copy.deepcopy(o) for o in objets[n0:] if o["type"] == "shard"]
+    genre = _genre.get(R.id)
+    (L._next, L._ev, R.__dict__), etat = avant
+    del objets[n0:], evenements[e0:]
+    random.setstate(etat)
+    _batir(R, G)
+    if _types.get(R.id):  # its arena: its shards where they were, the kind it was for its neighbours
+        for o in eclats:
+            L.obj("shard", o["rect"], o["layer"], o.get("props"))
+        _genre[R.id] = genre
+
+
+def _batir(R, G):
     R.conduits_sols = []
     plan = _plan(G)
     rng = _rng(R)
@@ -420,7 +558,7 @@ def peupler(R, G, m):
     def pose(kind, x, y, patrol):
         if R.balise is not None and abs(x - R.balise) < patrol + 18:
             return False
-        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
+        _pose_espece(L.enemy, L, R, kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
         pris.append((x, y))
         return True
     poses = 0

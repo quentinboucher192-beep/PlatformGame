@@ -1,0 +1,118 @@
+{
+  "format": "cosmic.enemy",
+  "id": "purgeoir",
+  "name": "Purgeoir",
+  "description": "Une vanne de purge plantée dans le sol : elle ouvre ses trois buses et lâche un éventail de gouttes brûlantes, ou un jet droit vers le haut. Elle ne bouge jamais.",
+  "family": "turret",
+  "animation": "animations/purgeoir.json",
+  "size": [
+    14,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 315,
+  "attackRange": 188,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eventail_brulant",
+      "name": "Éventail brûlant",
+      "type": "spread",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 324,
+      "count": 5,
+      "spread": 28,
+      "origin": [
+        0,
+        -20
+      ],
+      "knockback": 140,
+      "projectile": "ember",
+      "projectileRadius": 4,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/enemy_shoot.wav",
+      "burn": 1.8,
+      "lead": 0.85
+    },
+    {
+      "id": "purge_du_purgeoir",
+      "name": "Jet de purge",
+      "type": "laser",
+      "damage": 1,
+      "range": 88,
+      "telegraph": 0.6,
+      "active": 0.6,
+      "recover": 0.52,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_purge",
+      "attackAnim": "purge",
+      "laserLength": 80,
+      "sweepDegrees": -90,
+      "origin": [
+        0,
+        -21
+      ],
+      "beamWidth": 10,
+      "knockback": 170,
+      "color": "#cfe0ff",
+      "beamTexture": "frost",
+      "burn": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.5
+  },
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 36
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/explosion.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

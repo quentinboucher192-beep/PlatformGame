@@ -1,0 +1,204 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grand_piston",
+  "name": "Le Grand Piston",
+  "description": "Une presse hydraulique qui s'est mise à marcher : son piston écrase tout ce qui passe dessous, et chaque coup envoie une onde le long du sol.",
+  "family": "miniboss",
+  "animation": "animations/grand_piston.json",
+  "size": [
+    48,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 74,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_piston",
+      "name": "Coup de piston",
+      "type": "melee",
+      "damage": 4,
+      "range": 62,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "onde_hydraulique",
+      "name": "Onde hydraulique",
+      "type": "slam",
+      "damage": 3,
+      "range": 160,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_frappe",
+      "attackAnim": "frappe",
+      "projectileSpeed": 320,
+      "knockback": 250,
+      "stun": 0.7,
+      "weight": 2.0
+    },
+    {
+      "id": "ecrasement",
+      "name": "Écrasement",
+      "type": "leap",
+      "damage": 4,
+      "range": 540,
+      "telegraph": 0.585,
+      "active": 1.4,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 60,
+      "projectileSpeed": 260,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 290,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "soupapes_de_decharge",
+      "name": "Soupapes de décharge",
+      "type": "eruption",
+      "damage": 3,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_frappe",
+      "attackAnim": "frappe",
+      "projectileSpeed": 300,
+      "gravity": 430,
+      "count": 4,
+      "spread": 40,
+      "lead": 0.8,
+      "knockback": 190,
+      "projectile": "colonne",
+      "projectileRadius": 6,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "steam_burst",
+      "hitEffect": "steam_puff",
+      "burn": 2.0
+    },
+    {
+      "id": "charge_de_bielle",
+      "name": "Charge de bielle",
+      "type": "charge",
+      "damage": 3,
+      "range": 460,
+      "telegraph": 0.585,
+      "active": 0.8,
+      "recover": 1.2,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_charge",
+      "attackAnim": "charge",
+      "minRange": 80,
+      "lungeSpeed": 320,
+      "knockback": 270,
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "weight": 2.0,
+      "stun": 0.7
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc08a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "LE GRAND PISTON, PRESSE QUI MARCHE",
+    "barColor": "#ffc08a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Basse pression",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_piston",
+          "onde_hydraulique",
+          "ecrasement"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#6fc4ff"
+      },
+      {
+        "name": "Haute pression",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_piston",
+          "onde_hydraulique",
+          "ecrasement",
+          "soupapes_de_decharge",
+          "charge_de_bielle"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grand Piston siffle : la pression monte !",
+        "lightColor": "#ffc08a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}

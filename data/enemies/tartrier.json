@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tartrier",
+  "name": "Tartrier",
+  "description": "Une limace de tartre et de boue qui bouche les conduits : elle crache des glaires acides qui empoisonnent et laisse une bave verte.",
+  "family": "ground",
+  "animation": "animations/tartrier.json",
+  "size": [
+    20,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 24,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 270,
+  "attackRange": 182,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 68,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "glaire_acide",
+      "name": "Glaire acide",
+      "type": "spread",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 20,
+      "projectileSpeed": 344,
+      "count": 3,
+      "spread": 16,
+      "origin": [
+        14,
+        -5
+      ],
+      "knockback": 140,
+      "projectile": "acid_glob",
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "poison": 4.0,
+      "lead": 0.85
+    },
+    {
+      "id": "bave_du_tartrier",
+      "name": "Bave du tartrier",
+      "type": "melee",
+      "damage": 1,
+      "range": 24,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_bave",
+      "attackAnim": "bave",
+      "knockback": 160,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/slime_split.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

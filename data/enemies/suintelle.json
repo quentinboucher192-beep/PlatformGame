@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "suintelle",
+  "name": "Suintelle",
+  "description": "Une chauve-souris de cuir mouillé et de zinc de gouttière : elle lâche une pluie de gouttes d'égout qui empoisonnent et rase le sol sur toi.",
+  "family": "flying",
+  "animation": "animations/suintelle.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 300,
+  "attackRange": 162,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 68,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pluie_d_egout",
+      "name": "Pluie d'égout",
+      "type": "rain",
+      "damage": 1,
+      "range": 162,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.46,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 270,
+      "count": 4,
+      "spread": 30,
+      "lead": 0.26,
+      "rainHeight": 56,
+      "knockback": 130,
+      "projectile": "goutte",
+      "projectileRadius": 4,
+      "hitEffect": "steam_puff",
+      "sound": "sounds/spore_spit.wav",
+      "poison": 4.0
+    },
+    {
+      "id": "rase_motte",
+      "name": "Rase-motte",
+      "type": "dive",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_rase_motte",
+      "attackAnim": "rase_motte",
+      "lungeSpeed": 494,
+      "count": 1,
+      "radius": 56,
+      "lead": 0.5,
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/bat_screech.wav"
+  },
+  "outremonde": "conduits"
+}

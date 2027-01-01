@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "boulonne",
+  "name": "Boulonne",
+  "description": "Une tête de boulon qui a poussé des pattes : elle se roule dans son écrou et dévale le tuyau droit sur toi, puis mord de son filetage.",
+  "family": "ground",
+  "animation": "animations/boulonne.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 255,
+  "attackRange": 146,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "roule_boulon",
+      "name": "Roule-boulon",
+      "type": "charge",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.6,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 28,
+      "lungeSpeed": 338,
+      "knockback": 220,
+      "stun": 0.3,
+      "lead": 0.5
+    },
+    {
+      "id": "morsure_filetee",
+      "name": "Morsure filetée",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.35,
+      "active": 0.15,
+      "recover": 0.38,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph_morsure_filetee",
+      "attackAnim": "morsure_filetee",
+      "knockback": 180
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}
