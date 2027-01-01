@@ -28,8 +28,10 @@ Mesure : tests/test_creature_bench.cpp (COSMIC_CREATURE_BENCH=1), chiffres dans 
 vives »."""
 
 OUVERTES = {"racines", "conduits", "sables", "forge", "lacs", "nuages"}
+OUVERTES |= {"cristal"}  # 1er janvier : les Cavernes de cristal, prêtes à ouvrir (leurs vingt créatures)
 OUVERTES.add("cite")  # la Cité des engrenages, prête à ouvrir : ses vingt créatures aussi vives
 SANS_BOND = {"cupule", "tuteur", "perlaguet", "belladone", "virevolte"}
+SANS_BOND |= {"refletin"}  # 1er janvier : l'écho de Nova refait son chemin, il ne choisit aucune attaque
 
 DROITS = {"projectile", "spread", "spiral"}
 GRAVES = {"projectile", "spread", "spiral"}

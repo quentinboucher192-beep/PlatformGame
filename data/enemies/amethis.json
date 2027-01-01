@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "amethis",
+  "name": "Améthis",
+  "description": "Un escargot dont la coquille est une géode d'améthyste. Il frappe de sa coquille, et ses pointes en jaillissent du sol autour de toi.",
+  "family": "ground",
+  "animation": "animations/amethis.json",
+  "size": [
+    28,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 255,
+  "attackRange": 250,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_coquille",
+      "name": "Coup de coquille",
+      "type": "melee",
+      "damage": 3,
+      "range": 30,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/story_stone.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "pointes_d_amethyste",
+      "name": "Pointes d'améthyste",
+      "type": "eruption",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "gravity": 320,
+      "count": 3,
+      "spread": 28,
+      "lead": 0.6,
+      "knockback": 180,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "crystal_shatter",
+      "projectile": "eclat_amethyste",
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a2f2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

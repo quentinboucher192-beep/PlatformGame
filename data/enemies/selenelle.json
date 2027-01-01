@@ -1,0 +1,115 @@
+{
+  "format": "cosmic.enemy",
+  "id": "selenelle",
+  "name": "Sélénelle",
+  "description": "Une fée taillée dans la pierre de lune : son trait de lumière, court et vif, te paralyse, et ses éclats visent où tu vas.",
+  "family": "flying",
+  "animation": "animations/selenelle.json",
+  "size": [
+    16,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 2,
+  "speed": 73,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 345,
+  "attackRange": 325,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 102,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "trait_de_lune",
+      "name": "Trait de lune",
+      "type": "laser",
+      "damage": 2,
+      "range": 212,
+      "telegraph": 0.7,
+      "active": 0.5,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 170,
+      "sweepDegrees": 30,
+      "beamTexture": "frost",
+      "beamWidth": 6,
+      "color": "#86d8d2",
+      "origin": [
+        6,
+        -12
+      ],
+      "knockback": 140,
+      "sound": "sounds/laser_fire.wav",
+      "stun": 0.45
+    },
+    {
+      "id": "eclats_vises",
+      "name": "Éclats visés",
+      "type": "projectile",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        6,
+        -12
+      ],
+      "projectile": "eclat_lune",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shield_block.wav",
+      "stun": 0.45,
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

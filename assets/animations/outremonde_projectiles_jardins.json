@@ -6,6 +6,11 @@
   "clips": {
     "goutte_montante": {"row": 0, "count": 4, "fps": 14, "loop": true},
     "petale": {"row": 1, "count": 4, "fps": 14, "loop": true},
-    "graine_lourde": {"row": 2, "count": 4, "fps": 14, "loop": true}
+    "graine_lourde": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "epine_vive": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "pollen_dore": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "fil_de_soie": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "baie_acide": {"row": 6, "count": 4, "fps": 14, "loop": true},
+    "corbeau_paille": {"row": 7, "count": 4, "fps": 14, "loop": true}
   }
 }

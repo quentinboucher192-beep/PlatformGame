@@ -1,0 +1,211 @@
+{
+  "format": "cosmic.enemy",
+  "id": "brise_mats",
+  "name": "Le Brise-Mâts",
+  "description": "Le géant de la tempête qui a brisé la flotte et l'a jetée dans le ciel : il frappe d'un tronçon de mât, charge comme un grain, et les mâts tombent du ciel sur son passage.",
+  "family": "miniboss",
+  "animation": "animations/brise_mats.json",
+  "size": [
+    52,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 96,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_mat",
+      "name": "Coup de mât",
+      "type": "lunge",
+      "damage": 4,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 320,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "onde_de_pont",
+      "name": "Onde de pont",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "projectileSpeed": 340,
+      "radius": 420,
+      "spread": 44,
+      "knockback": 220,
+      "sound": "sounds/story_stone.wav",
+      "stun": 0.6,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "mats_qui_tombent",
+      "name": "Mâts qui tombent",
+      "type": "skyfall",
+      "damage": 3,
+      "range": 1800,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_mats",
+      "attackAnim": "mats",
+      "count": 2,
+      "duration": 0.9,
+      "radius": 30,
+      "projectileSpeed": 340,
+      "projectileRadius": 10,
+      "burstInterval": 0.4,
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav"
+    },
+    {
+      "id": "ruee_de_tempete",
+      "name": "Ruée de tempête",
+      "type": "charge",
+      "damage": 4,
+      "range": 440,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 0.8,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 360,
+      "knockback": 300,
+      "sound": "sounds/inhale.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "grele_de_clous",
+      "name": "Grêle de clous",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_grele",
+      "attackAnim": "grele",
+      "projectileSpeed": 320,
+      "gravity": 900,
+      "count": 7,
+      "spread": 46,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "knockback": 140,
+      "warningEffect": "shockwave_dust",
+      "projectile": "clou_rouille",
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#8a94a8",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LE BRISE-MÂTS, GÉANT DE LA TEMPÊTE",
+    "barColor": "#8a94a8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Grain",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_mat",
+          "onde_de_pont",
+          "mats_qui_tombent"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#8a94a8"
+      },
+      {
+        "name": "Tempête",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_mat",
+          "onde_de_pont",
+          "mats_qui_tombent",
+          "ruee_de_tempete",
+          "grele_de_clous"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Brise-Mâts hurle : les mâts tombent, les clous pleuvent !",
+        "lightColor": "#e4fff8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "givrelle",
+  "name": "Givrelle",
+  "description": "Une libellule aux ailes de givre cristallisé. Elle frappe de la queue en passant, puis lâche sa pluie d'aiguilles de givre sur ta tête.",
+  "family": "flying",
+  "animation": "animations/givrelle.json",
+  "size": [
+    32,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 88,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 330,
+  "attackRange": 300,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 85,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_queue",
+      "name": "Coup de queue",
+      "type": "dive",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.6,
+      "knockback": 170,
+      "sound": "sounds/dash.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "aiguilles_de_givre",
+      "name": "Aiguilles de givre",
+      "type": "rain",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "gravity": 900,
+      "count": 4,
+      "spread": 30,
+      "lead": 0.6,
+      "rainHeight": 90,
+      "knockback": 130,
+      "warningEffect": "eruption_warning_ice",
+      "projectile": "eclat_prisme",
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

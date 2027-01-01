@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "luminelle",
+  "name": "Luminelle",
+  "description": "Un papillon de nuit aux ailes de lumière pâle. Il éblouit de près d'un battement, et de loin sa perle de plasma te suit un moment.",
+  "family": "flying",
+  "animation": "animations/luminelle.json",
+  "size": [
+    28,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 77,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 330,
+  "attackRange": 325,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "battement_eblouissant",
+      "name": "Battement éblouissant",
+      "type": "dive",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 546,
+      "count": 1,
+      "radius": 50,
+      "lead": 0.5,
+      "knockback": 150,
+      "stun": 0.4,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "perle_suiveuse",
+      "name": "Perle suiveuse",
+      "type": "projectile",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.46,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 140.0,
+      "homing": 2.0,
+      "count": 1,
+      "origin": [
+        0,
+        -4
+      ],
+      "burn": 1.2,
+      "projectile": "perle_plasma",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#f24fc8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

@@ -1,0 +1,218 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grand_cometaire",
+  "name": "Le Grand Cométaire",
+  "description": "Une comète qui a pris pied sur une lune et n'en est plus repartie : crinière de glace, sabots de feu. Il galope en laissant du givre, et les comètes tombent là où il t'a vu.",
+  "family": "miniboss",
+  "animation": "animations/grand_cometaire.json",
+  "size": [
+    56,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 97,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "sabot_de_feu",
+      "name": "Sabot de feu",
+      "type": "melee",
+      "damage": 4,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav",
+      "burn": 2.2,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "cometes_verrouillees",
+      "name": "Comètes verrouillées",
+      "type": "missile",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_cometes",
+      "attackAnim": "cometes",
+      "count": 3,
+      "burstInterval": 0.7,
+      "stagger": 0.3,
+      "duration": 0.8,
+      "radius": 30,
+      "knockback": 240,
+      "sound": "sounds/fireball.wav",
+      "burn": 2.2
+    },
+    {
+      "id": "galop_de_glace",
+      "name": "Galop de glace",
+      "type": "charge",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.585,
+      "active": 0.8,
+      "recover": 0.7,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_galop",
+      "attackAnim": "galop",
+      "minRange": 80,
+      "lungeSpeed": 400,
+      "knockback": 300,
+      "sound": "sounds/dash.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2,
+      "weight": 2.0
+    },
+    {
+      "id": "chute_de_comete",
+      "name": "Chute de comète",
+      "type": "skyfall",
+      "damage": 3,
+      "range": 1800,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_cometes",
+      "attackAnim": "cometes",
+      "count": 1,
+      "duration": 0.9,
+      "radius": 30,
+      "projectileSpeed": 340,
+      "projectileRadius": 10,
+      "burstInterval": 0.4,
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6
+    },
+    {
+      "id": "crins_de_glace",
+      "name": "Crins de glace",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_galop",
+      "attackAnim": "galop",
+      "projectileSpeed": 400,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.6,
+      "origin": [
+        22,
+        -30
+      ],
+      "knockback": 130,
+      "projectile": "comete",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE GRAND COMÉTAIRE, CRINIÈRE DE L'ARCHIPEL",
+    "barColor": "#7fe8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Queue de glace",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "sabot_de_feu",
+          "cometes_verrouillees",
+          "galop_de_glace"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7fe8ff"
+      },
+      {
+        "name": "Tête de feu",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "sabot_de_feu",
+          "cometes_verrouillees",
+          "galop_de_glace",
+          "chute_de_comete",
+          "crins_de_glace"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grand Cométaire s'embrase : le ciel tombe en comètes !",
+        "lightColor": "#f0a04a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}

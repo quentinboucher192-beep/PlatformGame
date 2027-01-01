@@ -1409,6 +1409,33 @@ coup (comme les champions des Racines) : tout son corps se frappe.
   rangées 83 à 88 sous les Lacs), avec son propre fichier ; fermée, elle n'en a pas ; à l'ouverture, elle reprend sa rangée 101.
   Preuves (`outremonde_preuve.py tout`) : 36 salles sur 36, 295 preuves sur 295.
 
+### L'Archipel des lunes : dix boss, vingt créatures, 800 salles (1er janvier)
+
+Prête à ouvrir, laissée fermée (`OUVERTE = False`) : la session qui livre l'ouvre, régénère et gèle.
+* **Neuf boss de plus** (`tools/contentgen/outremonde_archipel_boss.py`, tables `CHAMPION`, `CHAMPIONS`, `SEIGNEURS` « archipel »
+  de `tools/levelgen/outremonde_salles.py`), `bossKind` champion, deux phases, passés par `outremonde_boss_durs.py` comme les
+  autres : quatre champions — Le Bouc-Météore (charge, cratère, pluie de météores), La Mante d'éclipse (vole ; pas de l'ombre,
+  piqué, spirale qui brûle), La Carapace-Lune (roulade, gravité qui attire, poussière qui empoisonne), L'Albatros d'orbite
+  (vole ; piqué, coup d'ailes, lunes en orbite) — et cinq seigneurs des lieux — La Mère des marées (marée d'opale qui monte,
+  filaments qui paralysent), Le Veilleur d'éclipse (vole ; regard qui balaie, cage de lumière, reflets), Le Grand Cométaire
+  (comètes verrouillées, galop de glace, chute de comète), L'Avaleur d'astres (aspiration, nuée qui empoisonne, bond du
+  fond), Le Roi-Sélénite (presses, cratères en feu, rayon qui rebondit). Chacun porte poison, brûlure, ralentissement ou
+  paralysie, vient au corps à corps et tire vite (280 à 420 px/s). Leurs arènes (`arene_de_bete`, carapace et trois leviers)
+  sont posées par `outremonde_archipel.py` (`BOSS`) : neuf tranches de la région par profondeur, chacun dans la première salle
+  d'une case de sa tranche où son arène tient — choisies par l'arbre, jamais par une place (la région bouge à l'ouverture).
+* **Douze créatures de plus** (`tools/contentgen/outremonde_archipel_faune.py`) : Orbitelle, Bolidon, Marégrise, Sélénelle,
+  Nébulin, Fusétoile, Crochelune (elles volent) ; Régolard, Gravilune, Astroche, Phasmelune, Volcanule (le sol ; le Volcanule ne
+  bouge pas). Une attaque de près, une de loin, un effet néfaste chacune. Les créatures de l'Archipel passent aussi par
+  `outremonde_creatures_vives.py` (ajoutée par `tools/contentgen/outremonde_archipel.py`).
+* **Les planches** : `tools/assetgen/characters/outremonde_<id>.py`, classe `Lunaire` du kit `om_kit_archipel.py` (l'assistant
+  `rangs` de la Forge, aux couleurs de l'Archipel). Le ×4 : `--scale 4 --out DOSSIER`.
+* **800 salles** : `GRANDE = 760` dans `outremonde_archipel.py` (une bande sous sa grille, `archipel_2`, `archipel_3`…). Trois
+  genres de plus pour la bande et la grille : `filins` (un pilier de régolithe et sa tyrolienne au-dessus d'un cratère),
+  `geysers` (des colonnes d'air qui montent vers des corniches hautes), `eclipse` (la salle dans l'ombre, des corniches qui
+  s'effacent sous les pieds). La progression de la bande (`G.progression_bande`) : un coffre et sa clé pour ≈ 50 salles ; une
+  boutique de Lumen (`om_marchand` « epicerie ») pour ≈ 100 salles, à côté d'une balise. Les recoins et les salles cachées des
+  formes, les mécanismes et le platforming durci viennent des passes communes.
+
 ### Le trou noir (simulation 47)
 
 Les salles de la Mer de nuages n'ont pas de sol : au bas de chacune, à la place de la mer d'orage, un **trou noir**

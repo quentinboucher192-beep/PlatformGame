@@ -99,10 +99,14 @@ import outremonde_nuages_faune  # noqa: E402  (1er janvier : douze créatures de
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
 import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
 import outremonde_conduits_boss  # noqa: E402  (2.248 : les neuf boss de plus des Conduits, leur module)
+import outremonde_jardins_boss  # noqa: E402  (1er janvier : les neuf boss de plus des Jardins à l'envers, leur module)
 import outremonde_conduits_faune  # noqa: E402  (2.249 : les douze créatures de plus des Conduits, leur module)
 import outremonde_forge_boss  # noqa: E402  (les quatre champions et les cinq seigneurs de la Forge noyée)
 import outremonde_forge_creatures  # noqa: E402  (ses onze créatures ordinaires de la seconde vague)
+import outremonde_cristal_boss  # noqa: E402  (1er janvier : les quatre champions et les cinq seigneurs des Cavernes de cristal)
+import outremonde_cristal_creatures  # noqa: E402  (1er janvier : ses douze créatures ordinaires de la seconde vague)
 import outremonde_sables_boss  # noqa: E402  (1er janvier : les neuf autres boss des Sables creux)
+import outremonde_ciel_boss  # noqa: E402  (1er janvier : les neuf autres boss du Ciel des épaves)
 import outremonde_sables_creatures  # noqa: E402  (1er janvier : douze créatures de plus aux Sables creux)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
@@ -3088,8 +3092,9 @@ def main():
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + outremonde_conduits_faune.faune() + [ver_conduits()] + outremonde_conduits_boss.boss()),
                             ("sables", sables() + outremonde_sables_creatures.toutes() + [reine_sables()] + outremonde_sables_boss.tous()), ("forge", forge() + outremonde_forge_creatures.tous() + [fondeur()] + outremonde_forge_boss.tous()),
                             ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + outremonde_cite_faune.creatures() + outremonde_cite_boss.en_jeu() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
-                            ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
+                            ("ciel", ciel() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
+                            ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
+                            ("jardins", jardins() + [jardinier_renverse()]),
                             ("galeries", galeries() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
@@ -3119,6 +3124,21 @@ def main():
     ecrire_archipel()
     # Simulation 57 : les champions des Racines sans générateur, durcis depuis leur fiche gardée.
     outremonde_boss_durs.ecrire_sans_generateur(DATA)
+    # 1er janvier : les Jardins à l'envers, leurs neuf boss de plus et leurs créatures nouvelles (leurs modules à eux).
+    ecrire_region("jardins", outremonde_jardins_boss.tous())
+
+
+def ecrire_region(region, natives):
+    """Des fiches d'une région écrites à part (leur module), passées comme celles de la boucle de main."""
+    for d in natives:
+        d["outremonde"] = region
+        cri_de_region(d, region)
+        durcir(d, region)
+        outremonde_boss_durs.durcir(d)
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])), "région", region)
 
 
 def ecrire_archipel():

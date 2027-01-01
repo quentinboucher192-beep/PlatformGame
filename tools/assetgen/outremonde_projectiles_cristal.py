@@ -7,6 +7,10 @@ touches the border.
   eclat_prisme  a shard of quartz, a long diamond pointing forward, one white edge on top; it turns on its long axis (its lit facet
                 passes from the top to the bottom) and leaves a short glint behind. Thrown by Le Prisme (Éclats de facette, Pluie
                 d'éclats) and by the Clignotin's blink.
+  eclat_amethyste  a chip of amethyst thrown in an arc (1er janvier: the Géode-Mère, the Druse-Roi, the Tailleroc, the Améthis):
+                a short thick point of violet facets, its light facet on top, that tumbles end over end.
+  perle_plasma  a pearl of plasma (the Miroitière, the Rayonneur, the Plasmère, the Luminelle): a pink ball, its white core, a
+                ring of plasma that swells and shrinks round it.
 
 Run from the repository root:
 
@@ -28,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outremonde_projectiles import FPS, H, W  # noqa: E402  (it adds characters/ to the path)
 import outremonde_common as om  # noqa: E402
 from outremonde_common import Canvas, finish, np  # noqa: E402
-from om_kit_cristal import Pm, Tm, Toile, dessine  # noqa: E402  (adds the colours of the caves to the kit)
+from om_kit_cristal import Em, Pm, Tm, Toile, dessine  # noqa: E402  (adds the colours of the caves to the kit)
 
 NAME = "outremonde_projectiles_cristal"
 MID = (8.5, 8.5)                    # the middle of the 16x16 frame, between pixels 8 and 9... of a pixel grid counted from its corners
@@ -57,7 +61,41 @@ def eclat_prisme():
     return frames
 
 
-CLIPS = [("eclat_prisme", eclat_prisme)]
+def eclat_amethyste():
+    """A chip 9 pixels long, two facets, tumbling a quarter turn a frame round the middle."""
+    frames = []
+    for i in range(4):
+        rot = lambda q, a=90 * i: (MID[0] + (q[0] - MID[0]) * _c(a) - (q[1] - MID[1]) * _s(a),  # noqa: E731
+                                   MID[1] + (q[0] - MID[0]) * _s(a) + (q[1] - MID[1]) * _c(a))
+        top = [rot(q) for q in ((4, 9), (8, 5), (13, 8))]
+        bot = [rot(q) for q in ((4, 9), (13, 8), (9, 12))]
+        marks = [Pm("#6440a6", top + [bot[2]], "éclat"), Pm("#c9a2f2", top, "éclat : haut"), Pm("#9468d6", bot, "éclat : bas"),
+                 Tm(1, "#f0dcff", [top[0], top[1]], "éclat : fil")]
+        frames.append(frame(marks))
+    return frames
+
+
+def perle_plasma():
+    """A ball 7 pixels across, its white core; a ring that swells from 4 to 6 pixels and back."""
+    frames = []
+    for i in range(4):
+        r = (3.5, 4.0, 4.5, 4.0)[i]
+        marks = [Em("#a8288c", MID[0] - r, MID[1] - r, MID[0] + r, MID[1] + r, "halo"),
+                 Em("#f24fc8", 5, 5, 11, 11, "perle"), Em("#ff9be6", 6, 6, 9, 9, "perle : clair"),
+                 Em("#fff0fb", 7, 7, 8, 8, "perle : coeur")]
+        frames.append(frame(marks))
+    return frames
+
+
+def _c(a):
+    return math.cos(math.radians(a))
+
+
+def _s(a):
+    return math.sin(math.radians(a))
+
+
+CLIPS = [("eclat_prisme", eclat_prisme), ("eclat_amethyste", eclat_amethyste), ("perle_plasma", perle_plasma)]
 
 
 def sheet():
