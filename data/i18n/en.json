@@ -26422,7 +26422,7 @@
     "Coup de barbillons": "Barbel Lash",
     "Coup de cloche": "Bell Toll",
     "Coup de meule": "Millstone Blow",
-    "Coup de queue": "Tail Strike",
+    "Coup de queue": "Tail Lash",
     "Coup de remous": "Eddy Blow",
     "Courant contraire": "Countercurrent",
     "Crachat de boue": "Mud Spit",
@@ -26681,7 +26681,6 @@
     "Comételle": "Cometail",
     "Coup de bec": "Peck",
     "Coup de cornes": "Horn Strike",
-    "Coup de queue": "Tail Lash",
     "Double comète": "Double Comet",
     "Doubles d'éclipse": "Eclipse Doubles",
     "Fil de papier": "Paper String",
@@ -26781,6 +26780,7 @@
     "L'Embrasée s'éteint comme un soir. Le cœur de cristal qu'elle gardait est à toi.": "The Embercrane fades out like an evening. The crystal heart it guarded is yours.",
     "Le Tonnant s'effondre dans un dernier roulement. Le cœur de cristal qu'il gardait est à toi.": "The Thunderer collapses in one last rumble. The crystal heart it guarded is yours.",
     "La Nocturle s'efface dans l'aube. Le cœur de cristal qu'elle gardait est à toi.": "The Noctowl fades into the dawn. The crystal heart it guarded is yours.",
-    "Le Serpentarc se disperse en couleurs. Le cœur de cristal qu'il gardait est à toi.": "The Rainbow Serpent scatters into colours. The crystal heart it guarded is yours."
+    "Le Serpentarc se disperse en couleurs. Le cœur de cristal qu'il gardait est à toi.": "The Rainbow Serpent scatters into colours. The crystal heart it guarded is yours.",
+    "Volée de nacre": "Nacre Volley"
   }
 }

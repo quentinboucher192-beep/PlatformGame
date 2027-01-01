@@ -141025,6 +141025,12 @@
    ]
   },
   {
+   "fr": "Volée de nacre",
+   "where": [
+    "data/enemies/ammonite_reine.json"
+   ]
+  },
+  {
    "fr": "Volée de pages",
    "where": [
     "data/enemies/bibliothecaire.json"
