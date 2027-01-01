@@ -293,8 +293,13 @@ TEST_CASE("vif 2: the value of each species of the Outremonde is frozen (a setti
         {"grainier", 110},  {"scarabelle", 200}, {"mirageole", 170}, {"cliquette", 150},   {"entonnelle", 190},   {"lezardune", 180},
         {"scorpillon", 160}, {"charognette", 170}, {"chapardune", 190}, {"ecaillon", 230},  {"vitrelle", 190},     {"miroitine", 200},
         {"bousier", 2500},  {"scolopendre", 2500}, {"charognard", 2500}, {"ceraste", 2500}, {"trombe", 2500},    {"fourmilion", 2500},
-        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500}};
-    CHECK(valeurs.size() == 111);
+        {"obelisque", 2500}, {"fulgurine", 2500}, {"scorpion_ambre", 2500},
+        // the twelve creatures more of the Cœur de l'Outremonde, its four champions and five lords (1er janvier)
+        {"tressin", 150}, {"grumelle", 150}, {"battoir", 210}, {"ganglion", 160}, {"fuselle", 170}, {"cordelle", 170},
+        {"saignee", 200}, {"plaquette", 170}, {"globuline", 160}, {"effilure", 170}, {"batteline", 180}, {"bouclette", 170},
+        {"grand_noeud", 2500}, {"artere_vive", 2500}, {"chambre_close", 2500}, {"navette_or", 2500}, {"grande_valve", 2500}, {"caillot", 2500},
+        {"ventricule", 2500}, {"redite_mere", 2500}, {"tresseuse", 2500}};
+    CHECK(valeurs.size() == 132);
     // 2.236: the mounts of L'Outremonde, 200 each (tamed, one pays nothing: vif 7), once their world is there.
     for (const char* id : {"cerfrene", "grimpaud", "cirrelle", "ondoyelle"})
         if (const EnemyDefinition* d = content().enemy(id)) CHECK(d->scoreValue == 200);

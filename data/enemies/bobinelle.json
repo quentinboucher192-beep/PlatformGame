@@ -41,7 +41,8 @@
       "minRange": 26,
       "lungeSpeed": 286,
       "knockback": 200,
-      "sound": "sounds/dash.wav"
+      "sound": "sounds/dash.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

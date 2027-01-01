@@ -5036,6 +5036,15 @@ SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier
                       5: ("grue_noyee", 30, 16, "coeur", False)}
 SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
                       4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
+# 1er janvier : le Cœur de l'Outremonde (tools/contentgen/outremonde_coeur_boss.py ; posés par outremonde_coeur.BOSS) : Le Grand
+# Nœud, L'Artère vive (elle vole), La Chambre close, La Navette d'or (elle vole) ; La Grande Valve (sa crue de sang), Le Caillot
+# (il vole), Le Ventricule, La Redite-Mère (ses doubles), La Tresseuse.
+CHAMPION["coeur"] = "grand_noeud"
+CHAMPIONS["coeur"] = {2: ("artere_vive", 30, 18, "coeur", True, False), 3: ("chambre_close", 26, 18, "coeur", False, False),
+                      4: ("navette_or", 30, 18, "coeur", True, True)}
+SEIGNEURS["coeur"] = {1: ("grande_valve", 30, 18, "coeur", False), 2: ("caillot", 30, 18, "cle", True),
+                      3: ("ventricule", 28, 18, "coeur", False), 4: ("redite_mere", 28, 16, "cle", False),
+                      5: ("tresseuse", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
