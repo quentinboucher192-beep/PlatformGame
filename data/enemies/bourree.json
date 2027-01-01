@@ -1,0 +1,78 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bourree",
+  "name": "Bourrée",
+  "description": "Une tabatière de laiton qui a sauté de la poche de son maître : elle bondit de pavé en pavé et retombe en claquant son couvercle, en une onde qui te fige.",
+  "family": "ground",
+  "animation": "animations/bourree.json",
+  "size": [
+    22,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 300,
+  "attackRange": 120,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 320,
+  "attacks": [
+    {
+      "id": "retombee",
+      "name": "Retombée",
+      "type": "slam",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 1.4,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 396,
+      "knockback": 170,
+      "stun": 0.4,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

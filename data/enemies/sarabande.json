@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 234,
       "knockback": 200,
-      "sound": "sounds/lever.wav"
+      "sound": "sounds/lever.wav",
+      "lead": 0.5
     },
     {
       "id": "elle_revient",
@@ -57,7 +58,8 @@
       "weight": 0.01,
       "lungeSpeed": 234,
       "knockback": 200,
-      "sound": "sounds/lever.wav"
+      "sound": "sounds/lever.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

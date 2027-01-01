@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tarentelle",
+  "name": "Tarentelle",
+  "description": "Une bobine des filatures qui plane au bout de son fil : elle t'enroule vers son cœur, et son cœur mord. Cours contre elle.",
+  "family": "flying",
+  "animation": "animations/tarentelle.json",
+  "size": [
+    22,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 37,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 330,
+  "attackRange": 300,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 102,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclat_d_aimant",
+      "name": "Bout de fil",
+      "type": "projectile",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.12,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "dent_de_compte",
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.85,
+      "origin": [
+        0,
+        6
+      ],
+      "knockback": 130,
+      "stun": 0.3,
+      "sound": "sounds/lever.wav",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "charge_spark",
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "pullAura": {
+    "radius": 110,
+    "strength": 60,
+    "coreRadius": 14,
+    "coreDamage": 1
+  },
+  "outremonde": "cite"
+}

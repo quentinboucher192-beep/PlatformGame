@@ -120,6 +120,33 @@
       "poison": 6.0
     },
     {
+      "id": "pluie_de_venin",
+      "name": "Pluie de venin",
+      "type": "rain",
+      "damage": 2,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_venin",
+      "attackAnim": "venin",
+      "count": 6,
+      "spread": 44,
+      "stagger": 0.1,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "projectileSpeed": 340,
+      "knockback": 130,
+      "warningEffect": "shockwave_dust",
+      "poison": 3.0,
+      "projectile": "venin",
+      "gravity": 900,
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/poison_hit.wav"
+    },
+    {
       "id": "bond_de_scutigere",
       "name": "Bond de scutigère",
       "type": "leap",
@@ -189,7 +216,8 @@
           "morsure_venimeuse",
           "ruee_des_pattes",
           "gerbe_de_venin",
-          "balayage_des_pattes"
+          "balayage_des_pattes",
+          "pluie_de_venin"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -205,6 +233,7 @@
           "ruee_des_pattes",
           "gerbe_de_venin",
           "balayage_des_pattes",
+          "pluie_de_venin",
           "bond_de_scutigere"
         ],
         "speedMultiplier": 1.35,

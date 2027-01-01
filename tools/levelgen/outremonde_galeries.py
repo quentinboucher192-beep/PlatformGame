@@ -536,15 +536,15 @@ def peupler(R, G, m):
     calmes = [tuple(c) for c in R.calmes]
     poses = []
 
-    def libre(x, y, w, h):
+    def libre(x, y, w, h, ecart=4):
         rect = (x * T - w / 2, y * T - h, w, h)
         if any(rect[0] < a + c and a < rect[0] + rect[2] and rect[1] < b + e and b < rect[1] + rect[3] for a, b, c, e in durs + calmes):
             return False
-        return all(abs(x - px) >= 4 or abs(y - py) >= 4 for px, py in poses)
+        return all(abs(x - px) >= ecart or abs(y - py) >= ecart for px, py in poses)
 
-    def pose(kind, x, y, patrol):
+    def pose(kind, x, y, patrol, ecart=4):
         w, h = enemy_size(kind)
-        if not libre(x, y, w, h):
+        if not libre(x, y, w, h, ecart):
             return False
         L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
         poses.append((x, y))
@@ -555,7 +555,11 @@ def peupler(R, G, m):
             if not any(pose(kind, x + dx, y, 0) for dx in (0, -1, 1, -2, 2, -3, 3)):
                 # its beam taken (a passage's calm place, a nook): on the floor, the spot nearest the beam
                 spots = sorted(G.floor_spots(R, 3), key=lambda s: abs(s + 1.5 - x))
-                any(pose(kind, s + 1.5, F, 0) for s in spots)
+                if not any(pose(kind, s + 1.5, F, 0) for s in spots):
+                    # a crowded little room: the same, two tiles apart only, then any floor tile of the room
+                    if not any(pose(kind, s + 1.5, F, 0, 2) for s in spots):
+                        tuiles = sorted((t for t in range(R.X0 + 1, R.x1 - 1) if R.free(t, F - 2, t + 1, F)), key=lambda t: abs(t + 0.5 - x))
+                        any(pose(kind, t + 0.5, F, 0, 2) for t in tuiles)
         assert len(poses) == len(R.galeries_lecon) == 3, "%s : la leçon du Leurre n'a que %d bêtes" % (R.id, len(poses))
         return len(poses)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 9) + rng.randint(0, 1)

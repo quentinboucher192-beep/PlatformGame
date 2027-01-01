@@ -39,7 +39,7 @@
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 390,
-      "lead": 0,
+      "lead": 0.5,
       "knockback": 160,
       "sound": "sounds/lever.wav"
     }
