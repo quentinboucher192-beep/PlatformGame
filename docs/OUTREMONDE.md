@@ -1504,6 +1504,19 @@ Prête à ouvrir, laissée fermée (`OUVERTE = False`) : la session qui livre l'
   s'effacent sous les pieds). La progression de la bande (`G.progression_bande`) : un coffre et sa clé pour ≈ 50 salles ; une
   boutique de Lumen (`om_marchand` « epicerie ») pour ≈ 100 salles, à côté d'une balise. Les recoins et les salles cachées des
   formes, les mécanismes et le platforming durci viennent des passes communes.
+* **Les arènes d'un module au passage final** : `ARENES_PROPRES` (`outremonde_salles.py`) nomme les régions dont un module pose
+  lui-même les arènes (les Conduits, l'Archipel ; les Jardins ont leur ligne à côté) : les règles 3 et 4 du tirage, comptées sur
+  le monde entier, ne les jugent pas. Sans cela, le monde se bâtit deux fois (à blanc, puis pour de bon) et au second passage
+  les signatures des arènes du catalogue étaient déjà prises deux fois : les neuf boss disparaissaient sans bruit
+  (`OM_ARCHIPEL_BOSS=1` dit chaque refus). Un champion au-delà du premier garde un cœur (une autre récompense annonce une tablette).
+* **Preuves** (`--ouvrir archipel`, monde d'essai, 1er janvier) : 913 salles (dont 30 cachées), dix boss posés, huit boutiques.
+  L'accès (`outremonde_preuve.py tout --acces-seul`) sur les 913 : les 30 salles cachées n'ont pas de passage (une forme y
+  mène) ; 24 « BOUCHÉ » sont des chambres de recoin sous une façade (`facade_…`, sans collision) que `mures` ne connaît pas ;
+  les 10 fragments « hors d'atteinte » tournent autour d'une mini-planète (l'accès ne connaît pas la gravité) : le solveur les
+  prend tous (6 à 241 s). Les neuf arènes au solveur (boss battu, alcôve, leviers, ressortir, les « sans ») : 93 preuves sur
+  96, sept arènes entières. Pas trouvées en 12 à 15 minutes : la Mère des marées battue (r-5_431, depuis E0 et B0 ; son onde
+  ramenée de 420 à 240 px, sa marée à 40 px de haut, 1 de dégâts toutes les 9 s, sans changer le verdict) et, chez le
+  Roi-Sélénite (r7_472), la traversée E0 → H0 (H0 → E0 et le boss battu passent). « Pas trouvé » ne prouve pas l'impossible.
 
 ### Le trou noir (simulation 47)
 
@@ -1694,6 +1707,44 @@ ouvrent une porte d'énergie devant une niche d'éclats. L'outil des preuves les
 Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal` ; tant que les régions au-dessus
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
+
+#### Les Cavernes de cristal, seconde vague : neuf boss, douze créatures et 800 salles (1er janvier)
+
+Neuf boss de plus (`tools/contentgen/outremonde_cristal_boss.py`, durcis par `outremonde_boss_durs.py` : ralentissement et
+étourdissement, coups de près, tirs rapides), chacun seul dans son arène sous une carapace que trois leviers à minuterie
+mettent à nu (`arene_de_bete` ; `CHAMPION`, `CHAMPIONS` et `SEIGNEURS["cristal"]` dans `outremonde_salles.py`) : les champions
+le Facetteur, la Miroitière (elle vole), la Géode-Mère et le Chandelier de quartz (il vole) ; les seigneurs des lieux la Dame
+des reflets, le Rayonneur, la Plasmère, le Druse-Roi et le Kaléidoscope (il vole). Leurs planches : le kit
+`om_kit_cristal2.py` (`Cristalline`, les rangs de la Forge aux couleurs des Cavernes) ; leurs tirs `eclat_prisme`,
+`eclat_amethyste` et `perle_plasma` (`outremonde_projectiles_cristal.py`).
+
+Le module de la région (`outremonde_cristal.py`) choisit leurs salles d'après l'arbre (`BOSS`, neuf tranches de profondeur,
+le bâti essayé et défait s'il ne tient pas, comme aux Sables) ; venue après toutes les autres régions, la région est dans
+`ARENES_PROPRES` (ni signature ni part ne comptent ses arènes, sinon la règle 3 les refuse toutes au passage final).
+Sa bande (`GRANDE = 760`, 870 salles à l'essai) a ses coffres et leurs clés (`G.progression_bande`), un étal de Lumen
+(« epicerie ») par ≈ 100 salles de la bande, les recoins et salles cachées à forme (`outremonde_secrets.py`) et le
+platforming durci (`outremonde_durcir.py`, `outremonde_mecaniques.py`).
+
+Douze créatures de plus (`tools/contentgen/outremonde_cristal_creatures.py`, vingt en tout), chacune une attaque de près et
+un tir, posées en seconde vague (`seconde_vague`, leurs propres tirages : la première vague ne bouge pas) :
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Quartzelle | sol | elle mord en courant, puis lâche ses élytres en éventail : se glisser entre les éclats |
+| Tailleroc | sol | il fonce pince en avant, puis lance l'améthyste par-dessus les druses : l'attendre sous le tir |
+| Lamelle | sol | elle tranche en passant, son éclat file droit : sauter |
+| Améthis | sol | ses pointes jaillissent du sol autour de Nova : quitter la place à l'annonce |
+| Irisard | sol | son rayon rebondit sur le sol : ne pas rester dans sa ligne |
+| Stalagmard | sol, lourd | il retombe de tout son poids et l'onde file au sol : sauter par-dessus |
+| Miroiton | sol, lourd | son trait de miroir passe à hauteur des genoux : le sauter |
+| Scintille | vol | étincelles en éventail, puis piqué : frapper quand elle remonte |
+| Luminelle | vol | sa perle de plasma suit Nova un moment : courir, puis revenir |
+| Facettin | vol | piqué ailes fermées, puis deux éclats : s'écarter du piqué |
+| Plasméduse | vol | son cœur éclate en anneau : s'éloigner pendant qu'elle gonfle |
+| Givrelle | vol | sa pluie d'aiguilles tombe sur Nova : ne pas rester dessous |
+
+Avant l'ouverture (la session principale) : passer « pret » à vrai pour `plan_facette` et `cristal` dans
+`data/outremonde/objets.json` (l'armure de la région, La Facette, n'est posée qu'ainsi).
 
 ## Vies et objets (étape 2)
 
