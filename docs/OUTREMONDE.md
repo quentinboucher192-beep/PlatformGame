@@ -1694,6 +1694,44 @@ Essai avant l'ouverture : `python3 tools/levelgen/outremonde.py --ouvrir cristal
 d'elle n'existent pas, l'essai pose les Cavernes juste sous la dernière rangée du monde (comme celui du Cœur), et leur
 fichier suit le dernier fichier du monde.
 
+#### Les Cavernes de cristal, seconde vague : neuf boss, douze créatures et 800 salles (1er janvier)
+
+Neuf boss de plus (`tools/contentgen/outremonde_cristal_boss.py`, durcis par `outremonde_boss_durs.py` : ralentissement et
+étourdissement, coups de près, tirs rapides), chacun seul dans son arène sous une carapace que trois leviers à minuterie
+mettent à nu (`arene_de_bete` ; `CHAMPION`, `CHAMPIONS` et `SEIGNEURS["cristal"]` dans `outremonde_salles.py`) : les champions
+le Facetteur, la Miroitière (elle vole), la Géode-Mère et le Chandelier de quartz (il vole) ; les seigneurs des lieux la Dame
+des reflets, le Rayonneur, la Plasmère, le Druse-Roi et le Kaléidoscope (il vole). Leurs planches : le kit
+`om_kit_cristal2.py` (`Cristalline`, les rangs de la Forge aux couleurs des Cavernes) ; leurs tirs `eclat_prisme`,
+`eclat_amethyste` et `perle_plasma` (`outremonde_projectiles_cristal.py`).
+
+Le module de la région (`outremonde_cristal.py`) choisit leurs salles d'après l'arbre (`BOSS`, neuf tranches de profondeur,
+le bâti essayé et défait s'il ne tient pas, comme aux Sables) ; venue après toutes les autres régions, la région est dans
+`ARENES_PROPRES` (ni signature ni part ne comptent ses arènes, sinon la règle 3 les refuse toutes au passage final).
+Sa bande (`GRANDE = 760`, 870 salles à l'essai) a ses coffres et leurs clés (`G.progression_bande`), un étal de Lumen
+(« epicerie ») par ≈ 100 salles de la bande, les recoins et salles cachées à forme (`outremonde_secrets.py`) et le
+platforming durci (`outremonde_durcir.py`, `outremonde_mecaniques.py`).
+
+Douze créatures de plus (`tools/contentgen/outremonde_cristal_creatures.py`, vingt en tout), chacune une attaque de près et
+un tir, posées en seconde vague (`seconde_vague`, leurs propres tirages : la première vague ne bouge pas) :
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Quartzelle | sol | elle mord en courant, puis lâche ses élytres en éventail : se glisser entre les éclats |
+| Tailleroc | sol | il fonce pince en avant, puis lance l'améthyste par-dessus les druses : l'attendre sous le tir |
+| Lamelle | sol | elle tranche en passant, son éclat file droit : sauter |
+| Améthis | sol | ses pointes jaillissent du sol autour de Nova : quitter la place à l'annonce |
+| Irisard | sol | son rayon rebondit sur le sol : ne pas rester dans sa ligne |
+| Stalagmard | sol, lourd | il retombe de tout son poids et l'onde file au sol : sauter par-dessus |
+| Miroiton | sol, lourd | son trait de miroir passe à hauteur des genoux : le sauter |
+| Scintille | vol | étincelles en éventail, puis piqué : frapper quand elle remonte |
+| Luminelle | vol | sa perle de plasma suit Nova un moment : courir, puis revenir |
+| Facettin | vol | piqué ailes fermées, puis deux éclats : s'écarter du piqué |
+| Plasméduse | vol | son cœur éclate en anneau : s'éloigner pendant qu'elle gonfle |
+| Givrelle | vol | sa pluie d'aiguilles tombe sur Nova : ne pas rester dessous |
+
+Avant l'ouverture (la session principale) : passer « pret » à vrai pour `plan_facette` et `cristal` dans
+`data/outremonde/objets.json` (l'armure de la région, La Facette, n'est posée qu'ainsi).
+
 ## Vies et objets (étape 2)
 
 Ce que l'étape ajoute, tel que la maquette le décrit :
