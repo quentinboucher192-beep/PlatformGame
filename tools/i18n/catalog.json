@@ -15942,6 +15942,12 @@
    ]
   },
   {
+   "fr": "Bouillonne",
+   "where": [
+    "data/enemies/bouillonne.json"
+   ]
+  },
+  {
    "fr": "Boule",
    "where": [
     "game/outremonde/Formes.cpp",
@@ -16211,6 +16217,12 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Braisillon",
+   "where": [
+    "data/enemies/braisillon.json"
    ]
   },
   {
@@ -18496,6 +18508,7 @@
   {
    "fr": "Carapace roulante",
    "where": [
+    "data/enemies/coquefer.json",
     "data/enemies/monolithe.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
@@ -20797,6 +20810,12 @@
    "fr": "Cendres de dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Cendreuse",
+   "where": [
+    "data/enemies/cendreuse.json"
    ]
   },
   {
@@ -29478,6 +29497,12 @@
    ]
   },
   {
+   "fr": "Coquefer",
+   "where": [
+    "data/enemies/coquefer.json"
+   ]
+  },
+  {
    "fr": "coquille",
    "where": [
     "data/enemies/singularis.json"
@@ -30377,6 +30402,12 @@
    "fr": "Coup d'aile",
    "where": [
     "data/enemies/cirrelle.json"
+   ]
+  },
+  {
+   "fr": "Coup d'enclume",
+   "where": [
+    "data/enemies/enclumot.json"
    ]
   },
   {
@@ -31659,9 +31690,27 @@
    ]
   },
   {
+   "fr": "Crachat de bulle",
+   "where": [
+    "data/enemies/bouillonne.json"
+   ]
+  },
+  {
    "fr": "Crachat de comète",
    "where": [
     "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Crachat de fonte",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
+   "fr": "Crachat de mâchefer",
+   "where": [
+    "data/enemies/machelot.json"
    ]
   },
   {
@@ -31687,6 +31736,7 @@
   {
    "fr": "Crachat de scorie",
    "where": [
+    "data/enemies/nagefonte.json",
     "data/enemies/scorielle.json"
    ]
   },
@@ -31957,6 +32007,12 @@
    ]
   },
   {
+   "fr": "Croc",
+   "where": [
+    "data/enemies/crochetier.json"
+   ]
+  },
+  {
    "fr": "Croc de levage",
    "where": [
     "data/enemies/croquepalan.json"
@@ -31966,6 +32022,12 @@
    "fr": "Crochet jeté",
    "where": [
     "data/enemies/gaffeline.json"
+   ]
+  },
+  {
+   "fr": "Crochetier",
+   "where": [
+    "data/enemies/crochetier.json"
    ]
   },
   {
@@ -43215,6 +43277,12 @@
    ]
   },
   {
+   "fr": "Enclumot",
+   "where": [
+    "data/enemies/enclumot.json"
+   ]
+  },
+  {
    "fr": "ENCORE UN TOUR",
    "where": [
     "data/raids/asterion_tour.json"
@@ -49170,6 +49238,12 @@
    "fr": "Fond uni → transparent",
    "where": [
     "ui/studio/StudioImport.cpp"
+   ]
+  },
+  {
+   "fr": "Fondelle",
+   "where": [
+    "data/enemies/fondelle.json"
    ]
   },
   {
@@ -59003,6 +59077,12 @@
    ]
   },
   {
+   "fr": "Jaillissement",
+   "where": [
+    "data/enemies/tuyaulin.json"
+   ]
+  },
+  {
    "fr": "Jamais",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -59261,6 +59341,12 @@
    "where": [
     "data/enemies/ondoyelle.json",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Jet de braise",
+   "where": [
+    "data/enemies/tuyaulin.json"
    ]
   },
   {
@@ -82992,9 +83078,21 @@
    ]
   },
   {
+   "fr": "Morsure brûlante",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
    "fr": "Morsure de belladone",
    "where": [
     "data/enemies/belladone.json"
+   ]
+  },
+  {
+   "fr": "Morsure de fonte",
+   "where": [
+    "data/enemies/nagefonte.json"
    ]
   },
   {
@@ -83628,6 +83726,12 @@
    ]
   },
   {
+   "fr": "Mâchelot",
+   "where": [
+    "data/enemies/machelot.json"
+   ]
+  },
+  {
    "fr": "Mâchoire",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -83637,6 +83741,12 @@
    "fr": "mâchoire",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Mâchée",
+   "where": [
+    "data/enemies/machelot.json"
    ]
   },
   {
@@ -84167,6 +84277,12 @@
    "fr": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Nagefonte",
+   "where": [
+    "data/enemies/nagefonte.json"
    ]
   },
   {
@@ -88534,6 +88650,12 @@
    "fr": "Onde (barrière d'énergie)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Onde d'enclume",
+   "where": [
+    "data/enemies/enclumot.json"
    ]
   },
   {
@@ -95793,6 +95915,12 @@
    ]
   },
   {
+   "fr": "Pince de fer",
+   "where": [
+    "data/enemies/coquefer.json"
+   ]
+  },
+  {
    "fr": "Pincement",
    "where": [
     "data/enemies/radicelle.json"
@@ -95858,6 +95986,12 @@
    "fr": "Piqué d'éclair",
    "where": [
     "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "Piqué de braise",
+   "where": [
+    "data/enemies/braisillon.json"
    ]
   },
   {
@@ -110550,9 +110684,21 @@
    ]
   },
   {
+   "fr": "Rivelame",
+   "where": [
+    "data/enemies/rivelame.json"
+   ]
+  },
+  {
    "fr": "Rivetin",
    "where": [
     "data/enemies/rivetin.json"
+   ]
+  },
+  {
+   "fr": "Rivets",
+   "where": [
+    "data/enemies/rivelame.json"
    ]
   },
   {
@@ -111255,6 +111401,12 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Ruée de rivets",
+   "where": [
+    "data/enemies/rivelame.json"
    ]
   },
   {
@@ -119582,6 +119734,12 @@
    "fr": "Souffle d'étoile",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Souffle de cendre",
+   "where": [
+    "data/enemies/cendreuse.json"
    ]
   },
   {
@@ -129247,6 +129405,7 @@
   {
    "fr": "Treuil",
    "where": [
+    "data/enemies/crochetier.json",
     "data/enemies/grue_noyee.json"
    ]
   },
@@ -130096,6 +130255,12 @@
    "fr": "Tuyau relié (id)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyaulin",
+   "where": [
+    "data/enemies/tuyaulin.json"
    ]
   },
   {
@@ -131314,6 +131479,12 @@
    ]
   },
   {
+   "fr": "Un crabe sous une carapace de fonte rivetée. Il pince fort, puis se ferme et roule sur toi : frappe-le quand il se rouvre.",
+   "where": [
+    "data/enemies/coquefer.json"
+   ]
+  },
+  {
    "fr": "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
    "where": [
     "data/enemies/tonnebond.json"
@@ -131353,6 +131524,12 @@
    "fr": "Un cristal épais : chaque coup le fend un peu plus.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Un crochet de levage pendu à sa chaîne, qui vole sans poulie. Il tire vers lui tout ce qui passe, puis plonge, crochet en avant.",
+   "where": [
+    "data/enemies/crochetier.json"
    ]
   },
   {
@@ -132270,6 +132447,12 @@
    ]
   },
   {
+   "fr": "Un papillon de braise aux ailes de cendre fine. Il vole en essaim au ras de la lave et lâche ses étincelles en éventail, puis pique.",
+   "where": [
+    "data/enemies/braisillon.json"
+   ]
+  },
+  {
    "fr": "Un papillon de poussière de lune. Il sème de petites lunes qui s'arrêtent dans le vide, attendent, puis éclatent : ne saute pas à travers.",
    "where": [
     "data/enemies/lunule.json"
@@ -133050,6 +133233,12 @@
    ]
   },
   {
+   "fr": "Un tuyau de soufflerie qui a pris racine dans la scorie. Il crache sa braise en rafales et fait jaillir la fonte sous tes pieds.",
+   "where": [
+    "data/enemies/tuyaulin.json"
+   ]
+  },
+  {
    "fr": "Un tuyau menait à une réserve sous la dalle !",
    "where": [
     "data/levels/pyralis_04.json"
@@ -133095,6 +133284,12 @@
    "fr": "Un vif versé : {0} / {1}.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Un voile de cendre chaude qui a gardé la forme d'une robe. Son nuage alourdit chaque pas ; son souffle te pousse vers la lave.",
+   "where": [
+    "data/enemies/cendreuse.json"
    ]
   },
   {
@@ -133293,6 +133488,12 @@
    ]
   },
   {
+   "fr": "Une anguille de fonte qui nage dans la lave comme dans l'eau. Elle mord en passant, puis crache sa scorie de loin.",
+   "where": [
+    "data/enemies/nagefonte.json"
+   ]
+  },
+  {
    "fr": "Une araignée de la nuit entre les lunes, l'abdomen fait d'une petite lune. Elle file les orbites de l'Archipel et y tient trois lunes au bout de ses fils.",
    "where": [
     "data/enemies/fileuse_orbites.json"
@@ -133483,6 +133684,12 @@
    "fr": "Une brume de spores roses qui flotte en boule : par moments elle devient intangible, et lance ses spores en spirale autour d'elle.",
    "where": [
     "data/enemies/brumille.json"
+   ]
+  },
+  {
+   "fr": "Une bulle de lave qui ne crève jamais : elle monte du fond, gonfle, éclate en gouttes tout autour d'elle et se reforme aussitôt. Sous la surface, elle te suit.",
+   "where": [
+    "data/enemies/bouillonne.json"
    ]
   },
   {
@@ -134258,6 +134465,12 @@
    ]
   },
   {
+   "fr": "Une limace de fonte encore molle, qui coule sur le sol plus qu'elle ne rampe. Elle mord brûlant et crache des gouttes qui retombent où tu vas.",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
    "fr": "Une liste déplacée à la molette ou à la barre reste où on l'a laissée : elle ne revient plus d'elle-même sur l'élément sélectionné (elle le suit encore quand on change de sélection au clavier ou à la manette).",
    "where": [
     "data/news/changelog.json"
@@ -134382,6 +134595,12 @@
    "fr": "Une mouche dont les ailes sont deux prismes. Elle plie la lumière et la renvoie contre les murs.",
    "where": [
     "data/enemies/prismouche.json"
+   ]
+  },
+  {
+   "fr": "Une mâchoire de mâchefer sur deux pattes courtes. Elle bondit mâchoire ouverte, et ce qu'elle serre reste étourdi ; de loin, elle recrache ses scories.",
+   "where": [
+    "data/enemies/machelot.json"
    ]
   },
   {
@@ -134581,6 +134800,12 @@
    ]
   },
   {
+   "fr": "Une petite enclume à pattes, lourde comme un homme. Elle frappe le sol de tout son poids et l'onde file jusqu'à toi.",
+   "where": [
+    "data/enemies/enclumot.json"
+   ]
+  },
+  {
    "fr": "Une petite lune en éclipse. Quand l'éclipse est totale, rien ne la touche et elle ne touche rien : attends que la couronne revienne.",
    "where": [
     "data/enemies/eclipsine.json"
@@ -134728,6 +134953,12 @@
    "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
    "where": [
     "data/enemies/fumerose.json"
+   ]
+  },
+  {
+   "fr": "Une roue de rivets brûlants qui roule d'une île à l'autre. Elle fonce droit sur toi, puis se cabre et projette ses rivets.",
+   "where": [
+    "data/enemies/rivelame.json"
    ]
   },
   {
@@ -138960,6 +139191,12 @@
    ]
   },
   {
+   "fr": "Voile de cendre",
+   "where": [
+    "data/enemies/cendreuse.json"
+   ]
+  },
+  {
    "fr": "Voile psychique ({0}) : rien ne le blesse. À son flash, {1} miroirs tenus lui renvoient son regard et l'aveuglent.",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -139355,6 +139592,12 @@
    "where": [
     "data/enemies/jardinier.json",
     "data/enemies/ronciere.json"
+   ]
+  },
+  {
+   "fr": "Volée de braises",
+   "where": [
+    "data/enemies/braisillon.json"
    ]
   },
   {
@@ -152614,6 +152857,12 @@
    "fr": "Éclat stellaire",
    "where": [
     "data/enemies/eclat_stellaire.json"
+   ]
+  },
+  {
+   "fr": "Éclatement",
+   "where": [
+    "data/enemies/bouillonne.json"
    ]
   },
   {

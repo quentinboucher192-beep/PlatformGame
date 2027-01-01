@@ -5003,6 +5003,14 @@ def arene_de_bete(K, R, nom, large, haut, fiche, gain, vol, basses, haute, avant
 # puits, de la crue (on attend sur les branches qu'elle redescende), des doubles et du bond.
 SEIGNEURS = {"racines": {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui", 30, 18, "cle", True), 3: ("pleure_seve", 30, 18, "coeur", False),
                          4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)}}  # 2.248 : par région
+# La Forge noyée : ses quatre champions et ses cinq seigneurs des lieux (tools/contentgen/outremonde_forge_boss.py). La région
+# a son module (outremonde_forge.py, ARENES) : il bâtit leurs arènes avec arene_de_bete, dans ses salles à lui.
+CHAMPION["forge"] = "marteleur"
+CHAMPIONS["forge"] = {2: ("soufflerie", 30, 18, "coeur", True, True), 3: ("laminoir", 30, 15, "cle", False, False),
+                      4: ("crassiere", 30, 16, "coeur", False, False)}
+SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier", 28, 16, "cle", False),
+                      3: ("cloche_noyee", 28, 18, "coeur", False), 4: ("creuset_roi", 28, 16, "cle", False),
+                      5: ("grue_noyee", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

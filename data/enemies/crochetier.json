@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "crochetier",
+  "name": "Crochetier",
+  "description": "Un crochet de levage pendu à sa chaîne, qui vole sans poulie. Il tire vers lui tout ce qui passe, puis plonge, crochet en avant.",
+  "family": "flying",
+  "animation": "animations/crochetier.json",
+  "size": [
+    20,
+    30
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 77,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 0.6,
+  "detectionRange": 300,
+  "attackRange": 160,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "croc",
+      "name": "Croc",
+      "type": "dive",
+      "damage": 3,
+      "range": 110,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 200,
+      "stun": 0.3,
+      "sound": "sounds/lever.wav"
+    },
+    {
+      "id": "treuil",
+      "name": "Treuil",
+      "type": "vortex",
+      "damage": 1,
+      "range": 170,
+      "telegraph": 0.8,
+      "active": 1.6,
+      "recover": 0.52,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_treuil",
+      "attackAnim": "treuil",
+      "minRange": 36,
+      "pull": 105,
+      "duration": 1.6,
+      "knockback": 220,
+      "sound": "sounds/lever.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

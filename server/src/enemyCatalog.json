@@ -101,8 +101,16 @@
    "name": "Bombardier"
   },
   {
+   "id": "bouillonne",
+   "name": "Bouillonne"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
+  },
+  {
+   "id": "braisillon",
+   "name": "Braisillon"
   },
   {
    "id": "bruinelle",
@@ -139,6 +147,10 @@
   {
    "id": "canonnet",
    "name": "Canonnet"
+  },
+  {
+   "id": "cendreuse",
+   "name": "Cendreuse"
   },
   {
    "id": "cerfrene",
@@ -201,6 +213,10 @@
    "name": "Le Coprin"
   },
   {
+   "id": "coquefer",
+   "name": "Coquefer"
+  },
+  {
    "id": "cornevent",
    "name": "Cornevent"
   },
@@ -243,6 +259,10 @@
   {
    "id": "crissel",
    "name": "Crissel"
+  },
+  {
+   "id": "crochetier",
+   "name": "Crochetier"
   },
   {
    "id": "croquepalan",
@@ -485,6 +505,10 @@
    "name": "Tisseuse ardente"
   },
   {
+   "id": "enclumot",
+   "name": "Enclumot"
+  },
+  {
    "id": "enlisard",
    "name": "Enlisard"
   },
@@ -523,6 +547,10 @@
   {
    "id": "fire_wisp",
    "name": "Feu follet ardent"
+  },
+  {
+   "id": "fondelle",
+   "name": "Fondelle"
   },
   {
    "id": "fondeur",
@@ -853,6 +881,10 @@
    "name": "Lunule"
   },
   {
+   "id": "machelot",
+   "name": "Mâchelot"
+  },
+  {
    "id": "magma_gloop",
    "name": "Gloop de magma"
   },
@@ -907,6 +939,10 @@
   {
    "id": "mycelia_tendre",
    "name": "Mycélia la Câline"
+  },
+  {
+   "id": "nagefonte",
+   "name": "Nagefonte"
   },
   {
    "id": "navetine",
@@ -1087,6 +1123,10 @@
   {
    "id": "rigodon",
    "name": "Rigodon"
+  },
+  {
+   "id": "rivelame",
+   "name": "Rivelame"
   },
   {
    "id": "rivetin",
@@ -1271,6 +1311,10 @@
   {
    "id": "tuteur",
    "name": "Tuteur"
+  },
+  {
+   "id": "tuyaulin",
+   "name": "Tuyaulin"
   },
   {
    "id": "valvule",
