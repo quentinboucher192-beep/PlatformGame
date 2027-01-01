@@ -30673,6 +30673,12 @@
    ]
   },
   {
+   "fr": "Coup de pinces",
+   "where": [
+    "data/enemies/ecrevine.json"
+   ]
+  },
+  {
    "fr": "Coup de plaque",
    "where": [
     "data/enemies/ecaillon.json"
@@ -63785,6 +63791,12 @@
    ]
   },
   {
+   "fr": "La coquille de l'Ammonite-Reine se referme pour de bon. La nacre s'éteint.",
+   "where": [
+    "data/outremonde/lacs_3.json"
+   ]
+  },
+  {
    "fr": "La coquille éclate : le sol s'effondre !",
    "where": [
     "data/enemies/singularis.json"
@@ -65254,6 +65266,12 @@
    ]
   },
   {
+   "fr": "La meule du Crabe-Meule se fend : il recule dans sa fissure et n'en ressort plus.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "La meule tourne",
    "where": [
     "data/enemies/crabe_meule.json"
@@ -65394,6 +65412,12 @@
    ]
   },
   {
+   "fr": "La Mère-Vase s'affaisse et redevient boue. Le fond du lac s'éclaircit.",
+   "where": [
+    "data/outremonde/lacs_2.json"
+   ]
+  },
+  {
    "fr": "La Mère-Vase se répand : monte sur les corniches, vite !",
    "where": [
     "data/enemies/mere_vase.json"
@@ -65415,6 +65439,12 @@
    "fr": "La Méduse-Cloche sonne : son venin court dans l'eau !",
    "where": [
     "data/enemies/meduse_cloche.json"
+   ]
+  },
+  {
+   "fr": "La Méduse-Cloche sonne une dernière fois, puis se défait en mille filaments pâles.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -66735,6 +66765,12 @@
    ]
   },
   {
+   "fr": "La Torpille noire s'éteint dans un dernier crépitement. L'eau redevient calme.",
+   "where": [
+    "data/outremonde/lacs.json"
+   ]
+  },
+  {
    "fr": "LA TORPILLE NOIRE, RAIE DES EAUX MORTES",
    "where": [
     "data/enemies/torpille_noire.json"
@@ -67993,6 +68029,12 @@
    "fr": "Le Brochet-Lame",
    "where": [
     "data/enemies/brochet_lame.json"
+   ]
+  },
+  {
+   "fr": "Le Brochet-Lame plonge une dernière fois et ne remonte pas.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -69998,6 +70040,12 @@
    "fr": "Le geste de Nova",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Le Geysire crache un dernier filet de vapeur, puis la source se tait.",
+   "where": [
+    "data/outremonde/lacs_3.json"
    ]
   },
   {
@@ -73091,6 +73139,12 @@
    ]
   },
   {
+   "fr": "Le Silure aveugle s'enfonce dans la vase du fond. Ses barbillons ne bougent plus.",
+   "where": [
+    "data/outremonde/lacs_3.json"
+   ]
+  },
+  {
    "fr": "LE SILURE AVEUGLE, CELUI QUI SENT TOUT",
    "where": [
     "data/enemies/silure_aveugle.json"
@@ -73598,6 +73652,12 @@
    "fr": "Le Tourbillonneur",
    "where": [
     "data/enemies/tourbillonneur.json"
+   ]
+  },
+  {
+   "fr": "Le Tourbillonneur ralentit, tourne encore un peu et se disperse en bulles.",
+   "where": [
+    "data/outremonde/lacs_2.json"
    ]
   },
   {
@@ -96352,12 +96412,6 @@
    "fr": "Piloter Nova : touches de déplacement ou stick gauche · clic : y voler · glisser : tourner la vue",
    "where": [
     "ui/screens/AchievementsScene.cpp"
-   ]
-  },
-  {
-   "fr": "Pince",
-   "where": [
-    "data/enemies/ecrevine.json"
    ]
   },
   {

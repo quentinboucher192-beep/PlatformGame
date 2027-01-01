@@ -787,6 +787,27 @@ travers, mais ses attaques continuent.
   garde apparaît près de la porte à sa défaite.
 * Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
   (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
+* **Les boss des Lacs (neuf de plus)** : quatre champions — la Torpille noire (raie électrique, décharge qui paralyse,
+  ruée qui laisse la foudre dans l'eau), le Crabe-Meule (pince qui broie et paralyse, ruée de côté, gravats de tuf), la
+  Méduse-Cloche (filaments et pluie urticante qui empoisonnent, étreinte qui attire), le Brochet-Lame (morsure, dents de
+  verre en éventail, traversées en piqué) — et cinq seigneurs des lieux : la Mère-Vase (vase qui empoisonne, marée de
+  vase), le Tourbillonneur (aspiration, remous qui paralyse, écailles en spirale), l'Ammonite reine (tentacules qui
+  ralentissent, roulade de coquille, encre), la Geysire (ébouillantage et colonnes qui brûlent) et le Silure aveugle
+  (gueule qui empoisonne, saut hors de l'eau, vague de boue). Définis dans `tools/contentgen/outremonde_lacs_boss.py`,
+  durcis comme les autres (`outremonde_boss_durs`) ; leurs arènes dans `tools/levelgen/outremonde_lacs_boss.py`
+  (`SALLES`) : neuf grandes salles 2 × 2 de la région, un bassin profond de 8 cases pour les boss de l'eau (ils se battent
+  dedans et au-dessus), un sol sec et une mare contre le mur du fond pour les autres, un treillis de corniches de
+  calcite, les portes fermées pendant le combat ; les éclats de la salle y sont reposés (autant), les recoins livrés
+  gardent leur place. À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
+  paraît près de l'entrée. Aucune règle nouvelle du moteur.
+* **Onze créatures de plus** (`tools/contentgen/outremonde_lacs_faune.py`) : au sol le Vasard (crachat de vase qui
+  ralentit, s'enfonce et ressort près de Nova), l'Écrevine (pinces levées : bouclier de face), la Grenouve (bonds, langue
+  qui colle), la Limnette (deux plaques de tuf, crachat qui empoisonne), la Bouillonne (jets bouillants qui brûlent) ;
+  dans l'eau et l'air l'Alevine (piqué, rage), la Médusette (par moments intouchable, aiguilles qui empoisonnent), la
+  Lampriole (vole un pouvoir), l'Anguillette (étincelle qui paralyse), la Nacrelle (éventail de nacre, libère deux
+  Alevines) et la Leurrine (déguisée en éclat). Elles prennent, dans les salles ordinaires, la place d'une créature déjà
+  tirée de la même allure, sur les mêmes pieds (`nouvelles`) ; Tirecoques et Tufarques y gagnent aussi des places où
+  leurs règles tiennent, et les abysses reçoivent des Plombelines de plus et des nageuses (`abysse`).
 
 ### La Cité des engrenages
 

@@ -2541,7 +2541,7 @@
    "attacks": [
     {
      "id": "pince_d_ecrevine",
-     "name": "Pince",
+     "name": "Coup de pinces",
      "type": "melee",
      "damage": 2,
      "range": 30,
