@@ -1,0 +1,84 @@
+{
+  "format": "cosmic.enemy",
+  "id": "croche",
+  "name": "Croche",
+  "description": "Un crochet de grue resté au bout de sa chaîne : il fond sur toi en piqué. Abattu, il lâche les deux Soupirs qu'il portait.",
+  "family": "flying",
+  "animation": "animations/croche.json",
+  "size": [
+    14,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 66,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 330,
+  "attackRange": 130,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_croche",
+      "name": "Piqué",
+      "type": "dive",
+      "damage": 2,
+      "range": 130,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 520,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 170,
+      "sound": "sounds/story_chain.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "deathSpawn": {
+    "id": "soupir",
+    "count": 2
+  },
+  "outremonde": "cite"
+}

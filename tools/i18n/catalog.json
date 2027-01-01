@@ -3516,6 +3516,12 @@
    ]
   },
   {
+   "fr": "Accélérando",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
    "fr": "Accélérateur",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -4847,6 +4853,12 @@
    ]
   },
   {
+   "fr": "Aigrettes",
+   "where": [
+    "data/enemies/chardonnet.json"
+   ]
+  },
+  {
    "fr": "Aiguille",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -5827,6 +5839,12 @@
    ]
   },
   {
+   "fr": "Andante",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
    "fr": "Andorre",
    "where": [
     "data/online/countries.json",
@@ -6070,6 +6088,12 @@
    "fr": "Anneau de plasma",
    "where": [
     "data/enemies/plasmeduse.json"
+   ]
+  },
+  {
+   "fr": "Anneau de sang",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -7875,6 +7899,18 @@
    ]
   },
   {
+   "fr": "Arrosage montant",
+   "where": [
+    "data/enemies/arrosette.json"
+   ]
+  },
+  {
+   "fr": "Arrosette",
+   "where": [
+    "data/enemies/arrosette.json"
+   ]
+  },
+  {
    "fr": "Arrosoir renversé",
    "where": [
     "data/enemies/jardinier_renverse.json"
@@ -8298,6 +8334,7 @@
   {
    "fr": "Aspiration",
    "where": [
+    "data/enemies/caillot.json",
     "data/enemies/plasmere.json",
     "data/enemies/tourbillonneur.json",
     "data/enemies/tournevent.json",
@@ -8315,6 +8352,12 @@
    "fr": "Aspiration du gouffre",
    "where": [
     "data/enemies/voidworm.json"
+   ]
+  },
+  {
+   "fr": "Aspiration du ressort",
+   "where": [
+    "data/enemies/remontoir.json"
    ]
   },
   {
@@ -13970,6 +14013,12 @@
    ]
   },
   {
+   "fr": "Baguette d'acier",
+   "where": [
+    "data/enemies/gavotte.json"
+   ]
+  },
+  {
    "fr": "Bahamas",
    "where": [
     "data/online/countries.json",
@@ -13993,6 +14042,12 @@
    "fr": "Baies gluantes",
    "where": [
     "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Baies lâchées",
+   "where": [
+    "data/enemies/vrillette.json"
    ]
   },
   {
@@ -14068,6 +14123,12 @@
    "fr": "Balayage (°)",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
+   ]
+  },
+  {
+   "fr": "Balayage de palettes",
+   "where": [
+    "data/enemies/metronome.json"
    ]
   },
   {
@@ -14594,6 +14655,12 @@
    ]
   },
   {
+   "fr": "Batteline",
+   "where": [
+    "data/enemies/batteline.json"
+   ]
+  },
+  {
    "fr": "Battement",
    "where": [
     "data/enemies/coeur_lui_meme.json",
@@ -14610,6 +14677,12 @@
    "fr": "Battement d'anneau",
    "where": [
     "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
+   "fr": "Battement sourd",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -14640,6 +14713,12 @@
    "fr": "Battez-le pour le voir en entier",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Battoir",
+   "where": [
+    "data/enemies/battoir.json"
    ]
   },
   {
@@ -14793,9 +14872,21 @@
    ]
   },
   {
+   "fr": "Bave collante",
+   "where": [
+    "data/enemies/bavelle.json"
+   ]
+  },
+  {
    "fr": "Bave du tartrier",
    "where": [
     "data/enemies/tartrier.json"
+   ]
+  },
+  {
+   "fr": "Bavelle",
+   "where": [
+    "data/enemies/bavelle.json"
    ]
   },
   {
@@ -15531,11 +15622,17 @@
     "data/enemies/impatiente.json",
     "data/enemies/lava_stalker.json",
     "data/enemies/lingotin.json",
+    "data/enemies/menuet.json",
+    "data/enemies/nouette.json",
+    "data/enemies/octrave.json",
+    "data/enemies/ostinet.json",
     "data/enemies/portejarre.json",
     "data/enemies/radicelle.json",
+    "data/enemies/redite.json",
     "data/enemies/roulebande.json",
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
+    "data/enemies/ventricule.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
   },
@@ -15555,6 +15652,12 @@
    "fr": "Bond de gerboise",
    "where": [
     "data/enemies/chapardune.json"
+   ]
+  },
+  {
+   "fr": "Bond de l'araignée",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -16216,6 +16319,12 @@
    ]
   },
   {
+   "fr": "Bouclette",
+   "where": [
+    "data/enemies/bouclette.json"
+   ]
+  },
+  {
    "fr": "Bouclier",
    "where": [
     "data/powers/shield.json",
@@ -16252,6 +16361,12 @@
    "fr": "bouclier contre le rayon",
    "where": [
     "game/raid/RaidBots.cpp"
+   ]
+  },
+  {
+   "fr": "Bouffée",
+   "where": [
+    "data/enemies/soupir.json"
    ]
   },
   {
@@ -16449,6 +16564,12 @@
    ]
   },
   {
+   "fr": "Bourrée",
+   "where": [
+    "data/enemies/bourree.json"
+   ]
+  },
+  {
    "fr": "Boussole des secrets",
    "where": [
     "data/outremonde/objets.json"
@@ -16464,6 +16585,12 @@
    "fr": "Boussolin",
    "where": [
     "data/enemies/boussolin.json"
+   ]
+  },
+  {
+   "fr": "Bout de fil",
+   "where": [
+    "data/enemies/tarentelle.json"
    ]
   },
   {
@@ -18112,6 +18239,12 @@
    ]
   },
   {
+   "fr": "Cage d'échappement",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "Cage de chaînes",
    "where": [
     "data/enemies/cloche_noyee.json"
@@ -18121,6 +18254,12 @@
    "fr": "Cage de copeaux",
    "where": [
     "data/enemies/broyeuse.json"
+   ]
+  },
+  {
+   "fr": "Cage de fils",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -18211,6 +18350,12 @@
    "fr": "Caillots brûlants",
    "where": [
     "data/enemies/heartbreaker.json"
+   ]
+  },
+  {
+   "fr": "Caillots lancés",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -18720,6 +18865,7 @@
   {
    "fr": "Canon",
    "where": [
+    "data/enemies/canon.json",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -22490,6 +22636,12 @@
    ]
   },
   {
+   "fr": "Chaconne",
+   "where": [
+    "data/enemies/chaconne.json"
+   ]
+  },
+  {
    "fr": "Chacun a le sien et ses propres touches (profils J1, J2, J3, gardés d'une partie à l'autre) ; le clavier et la souris vont ensemble, à un seul joueur. Une manette débranchée en partie met tout en pause, chrono compris.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
@@ -22553,6 +22705,12 @@
    "fr": "Chaleur du Titan",
    "where": [
     "game/gameplay/Hud.cpp"
+   ]
+  },
+  {
+   "fr": "Chambre close",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -23341,6 +23499,12 @@
    "fr": "Chardonne",
    "where": [
     "data/enemies/chardonne.json"
+   ]
+  },
+  {
+   "fr": "Chardonnet",
+   "where": [
+    "data/enemies/chardonnet.json"
    ]
   },
   {
@@ -24979,9 +25143,27 @@
    ]
   },
   {
+   "fr": "Chute de grumeau",
+   "where": [
+    "data/enemies/grumelle.json"
+   ]
+  },
+  {
    "fr": "Chute de gueuse",
    "where": [
     "data/enemies/gueusard.json"
+   ]
+  },
+  {
+   "fr": "Chute de herse",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
+   "fr": "Chute de la chambre",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -25040,7 +25222,8 @@
   {
    "fr": "Chute du lustre",
    "where": [
-    "data/enemies/chandelier.json"
+    "data/enemies/chandelier.json",
+    "data/enemies/lustre.json"
    ]
   },
   {
@@ -25463,6 +25646,12 @@
    "fr": "Clapotis de la surface",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Claque de valve",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -26557,6 +26746,12 @@
    ]
   },
   {
+   "fr": "Cocciflore",
+   "where": [
+    "data/enemies/cocciflore.json"
+   ]
+  },
+  {
    "fr": "Coche au moins un droit.",
    "where": [
     "server/site/keys.js"
@@ -26577,7 +26772,8 @@
   {
    "fr": "Cocon",
    "where": [
-    "data/enemies/bombyx.json"
+    "data/enemies/bombyx.json",
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -30272,6 +30468,12 @@
    ]
   },
   {
+   "fr": "Cordelle",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "corne droite",
    "where": [
     "data/enemies/skullmaw.json"
@@ -31183,6 +31385,12 @@
    ]
   },
   {
+   "fr": "Coup d'anse",
+   "where": [
+    "data/enemies/arrosette.json"
+   ]
+  },
+  {
    "fr": "Coup d'argent",
    "where": [
     "data/enemies/lepisme.json"
@@ -31207,6 +31415,12 @@
    ]
   },
   {
+   "fr": "Coup d'étrave",
+   "where": [
+    "data/enemies/chaconne.json"
+   ]
+  },
+  {
    "fr": "Coup d'éventail",
    "where": [
     "data/enemies/eventaille.json"
@@ -31215,7 +31429,8 @@
   {
    "fr": "Coup de balancier",
    "where": [
-    "data/enemies/fondeur.json"
+    "data/enemies/fondeur.json",
+    "data/enemies/metronome.json"
    ]
   },
   {
@@ -31233,7 +31448,8 @@
   {
    "fr": "Coup de barre",
    "where": [
-    "data/enemies/cabestan.json"
+    "data/enemies/cabestan.json",
+    "data/enemies/manege.json"
    ]
   },
   {
@@ -31245,14 +31461,22 @@
   {
    "fr": "Coup de battant",
    "where": [
+    "data/enemies/beffroi.json",
     "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
+   "fr": "Coup de battoir",
+   "where": [
+    "data/enemies/battoir.json"
    ]
   },
   {
    "fr": "Coup de bec",
    "where": [
     "data/enemies/albatros_orbite.json",
-    "data/enemies/brisaile.json"
+    "data/enemies/brisaile.json",
+    "data/enemies/menuet.json"
    ]
   },
   {
@@ -31262,9 +31486,21 @@
    ]
   },
   {
+   "fr": "Coup de boîtier",
+   "where": [
+    "data/enemies/courante.json"
+   ]
+  },
+  {
    "fr": "Coup de brides",
    "where": [
     "data/enemies/jointier.json"
+   ]
+  },
+  {
+   "fr": "Coup de bulle",
+   "where": [
+    "data/enemies/globuline.json"
    ]
   },
   {
@@ -31283,6 +31519,12 @@
    "fr": "Coup de bélier",
    "where": [
     "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
+   "fr": "Coup de caillot",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -31371,7 +31613,8 @@
   {
    "fr": "Coup de cymbale",
    "where": [
-    "data/enemies/cymbalune.json"
+    "data/enemies/cymbalune.json",
+    "data/enemies/gavotte.json"
    ]
   },
   {
@@ -31432,6 +31675,12 @@
    "fr": "Coup de hache",
    "where": [
     "data/enemies/sabordeur.json"
+   ]
+  },
+  {
+   "fr": "Coup de hampe",
+   "where": [
+    "data/enemies/reverbere_noir.json"
    ]
   },
   {
@@ -31572,6 +31821,12 @@
    ]
   },
   {
+   "fr": "Coup de poids",
+   "where": [
+    "data/enemies/passacaille.json"
+   ]
+  },
+  {
    "fr": "Coup de poing",
    "where": [
     "data/enemies/colosse_givre.json",
@@ -31579,8 +31834,15 @@
    ]
   },
   {
+   "fr": "Coup de pointe",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "Coup de queue",
    "where": [
+    "data/enemies/artere_vive.json",
     "data/enemies/ecrevine.json",
     "data/enemies/givrelle.json",
     "data/enemies/lezardune.json",
@@ -31673,6 +31935,12 @@
    ]
   },
   {
+   "fr": "Coup de spire",
+   "where": [
+    "data/enemies/gigue.json"
+   ]
+  },
+  {
    "fr": "Coup de sécateur",
    "where": [
     "data/enemies/jardinier_renverse.json"
@@ -31706,6 +31974,12 @@
    "fr": "Coup de tonnerre",
    "where": [
     "data/enemies/tonnebond.json"
+   ]
+  },
+  {
+   "fr": "Coup de tresse",
+   "where": [
+    "data/enemies/tressin.json"
    ]
   },
   {
@@ -31922,6 +32196,12 @@
    ]
   },
   {
+   "fr": "Courante",
+   "where": [
+    "data/enemies/courante.json"
+   ]
+  },
+  {
    "fr": "Courbe",
    "where": [
     "ui/screens/AdminTasMap.cpp",
@@ -32108,6 +32388,12 @@
    "fr": "Couronne de givre",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Couronne de graines",
+   "where": [
+    "data/enemies/graineuse.json"
    ]
   },
   {
@@ -32876,6 +33162,12 @@
    ]
   },
   {
+   "fr": "Crachat montant",
+   "where": [
+    "data/enemies/bavelle.json"
+   ]
+  },
+  {
    "fr": "Crachats",
    "where": [
     "data/enemies/astrarque.json",
@@ -32905,6 +33197,12 @@
    "fr": "Crans par tour (0 = continu)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Crapaudine",
+   "where": [
+    "data/enemies/crapaudine.json"
    ]
   },
   {
@@ -33172,9 +33470,21 @@
    ]
   },
   {
+   "fr": "Croc d'ancre",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "Croc de levage",
    "where": [
     "data/enemies/croquepalan.json"
+   ]
+  },
+  {
+   "fr": "Croche",
+   "where": [
+    "data/enemies/croche.json"
    ]
   },
   {
@@ -33297,6 +33607,12 @@
    "fr": "Crue d'égout",
    "where": [
     "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "Crue de sang",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -34084,6 +34400,12 @@
    "fr": "Cuisse-piston",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
+   ]
+  },
+  {
+   "fr": "Culbute",
+   "where": [
+    "data/enemies/cocciflore.json"
    ]
   },
   {
@@ -35300,6 +35622,12 @@
    "fr": "Dard de scorpillon",
    "where": [
     "data/enemies/scorpillon.json"
+   ]
+  },
+  {
+   "fr": "Dard tiré",
+   "where": [
+    "data/enemies/frelonne.json"
    ]
   },
   {
@@ -37544,6 +37872,12 @@
    ]
   },
   {
+   "fr": "Diastole",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Didacticiel",
    "where": [
     "ui/screens/FilmCatalog.cpp",
@@ -38676,7 +39010,8 @@
   {
    "fr": "Double frappe",
    "where": [
-    "data/enemies/monolithe.json"
+    "data/enemies/monolithe.json",
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -38689,6 +39024,12 @@
    "fr": "Double méandre",
    "where": [
     "data/enemies/meandrine.json"
+   ]
+  },
+  {
+   "fr": "Double onde",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -42123,6 +42464,13 @@
    ]
   },
   {
+   "fr": "Détente",
+   "where": [
+    "data/enemies/cordelle.json",
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
    "fr": "Détruire l'abdomen chasse ses parasites : plus de renforts.",
    "where": [
     "data/raids/asterion.json"
@@ -42453,6 +42801,12 @@
    "fr": "Effeuillage",
    "where": [
     "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "Effilure",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -45510,6 +45864,7 @@
   {
    "fr": "Enroulement",
    "where": [
+    "data/enemies/bouclette.json",
     "data/enemies/manchonne.json"
    ]
   },
@@ -48562,6 +48917,12 @@
    ]
   },
   {
+   "fr": "Fente mordante",
+   "where": [
+    "data/enemies/graineuse.json"
+   ]
+  },
+  {
    "fr": "Fenêtre",
    "where": [
     "data/raids/asterion_sheets.json",
@@ -48944,6 +49305,12 @@
    "fr": "Feuilles collantes",
    "where": [
     "data/enemies/rossolis.json"
+   ]
+  },
+  {
+   "fr": "Feuilles épineuses",
+   "where": [
+    "data/enemies/chardonnet.json"
    ]
   },
   {
@@ -49855,15 +50222,33 @@
    ]
   },
   {
+   "fr": "Fil balayeur",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "Fil balayé",
    "where": [
     "data/enemies/bombyx.json"
    ]
   },
   {
+   "fr": "Fil craché",
+   "where": [
+    "data/enemies/tressin.json"
+   ]
+  },
+  {
    "fr": "Fil d'argent",
    "where": [
     "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "Fil de mémoire",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -50002,6 +50387,18 @@
    "fr": "Fils croisés",
    "where": [
     "data/enemies/veuve_suie.json"
+   ]
+  },
+  {
+   "fr": "Fils d'or",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "Fils en spirale",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -50380,6 +50777,12 @@
    ]
   },
   {
+   "fr": "Flamme de gaz",
+   "where": [
+    "data/enemies/reverbere_noir.json"
+   ]
+  },
+  {
    "fr": "Flamme de soudure",
    "where": [
     "data/enemies/soudeuse.json"
@@ -50414,6 +50817,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Flans en éventail",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -51365,6 +51774,12 @@
    ]
   },
   {
+   "fr": "Fouet",
+   "where": [
+    "data/enemies/effilure.json"
+   ]
+  },
+  {
    "fr": "Fouet caudal",
    "where": [
     "data/enemies/scolopendre.json"
@@ -51389,6 +51804,12 @@
    ]
   },
   {
+   "fr": "Fouet de vrille",
+   "where": [
+    "data/enemies/vrillette.json"
+   ]
+  },
+  {
    "fr": "Fouet des abysses",
    "where": [
     "data/enemies/kraken.json"
@@ -51398,6 +51819,12 @@
    "fr": "Fouet tendu",
    "where": [
     "data/enemies/cuscute.json"
+   ]
+  },
+  {
+   "fr": "Fouets de tresse",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -51612,6 +52039,12 @@
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Frappe du balancier",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -51832,6 +52265,12 @@
    ]
   },
   {
+   "fr": "Frelonne",
+   "where": [
+    "data/enemies/frelonne.json"
+   ]
+  },
+  {
    "fr": "Friandise stellaire",
    "where": [
     "data/outremonde/objets.json"
@@ -51928,6 +52367,12 @@
    ]
   },
   {
+   "fr": "Fugue",
+   "where": [
+    "data/enemies/fugue.json"
+   ]
+  },
+  {
    "fr": "Fuient",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
@@ -52009,6 +52454,18 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Fuseau fou",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
+   "fr": "Fuselle",
+   "where": [
+    "data/enemies/fuselle.json"
    ]
   },
   {
@@ -52535,6 +52992,12 @@
    ]
   },
   {
+   "fr": "Ganglion",
+   "where": [
+    "data/enemies/ganglion.json"
+   ]
+  },
+  {
    "fr": "Garde de face",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -52956,6 +53419,12 @@
    "where": [
     "editors/level_editor/LevelEditorPanels.cpp",
     "engine/input/InputTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Gavotte",
+   "where": [
+    "data/enemies/gavotte.json"
    ]
   },
   {
@@ -53991,6 +54460,12 @@
    ]
   },
   {
+   "fr": "Gigue",
+   "where": [
+    "data/enemies/gigue.json"
+   ]
+  },
+  {
    "fr": "Girovanne",
    "where": [
     "data/enemies/girovanne.json"
@@ -54205,6 +54680,7 @@
   {
    "fr": "Glas",
    "where": [
+    "data/enemies/beffroi.json",
     "data/enemies/cloche_noyee.json"
    ]
   },
@@ -54467,6 +54943,12 @@
    ]
   },
   {
+   "fr": "Globuline",
+   "where": [
+    "data/enemies/globuline.json"
+   ]
+  },
+  {
    "fr": "Gloop",
    "where": [
     "data/enemies/gloop.json"
@@ -54494,6 +54976,12 @@
    "fr": "Glowmite",
    "where": [
     "data/enemies/glowmite.json"
+   ]
+  },
+  {
+   "fr": "Glu crachée",
+   "where": [
+    "data/enemies/grumelle.json"
    ]
   },
   {
@@ -54631,15 +55119,33 @@
    ]
   },
   {
+   "fr": "Goutte en cloche",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "Goutte lancée",
    "where": [
     "data/enemies/goudronnier.json"
    ]
   },
   {
+   "fr": "Gouttes",
+   "where": [
+    "data/enemies/batteline.json"
+   ]
+  },
+  {
    "fr": "Gouttes de cœur",
    "where": [
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Gouttes en spirale",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -54730,6 +55236,12 @@
    "fr": "Graines minées",
    "where": [
     "data/enemies/jardinier_renverse.json"
+   ]
+  },
+  {
+   "fr": "Graineuse",
+   "where": [
+    "data/enemies/graineuse.json"
    ]
   },
   {
@@ -55224,6 +55736,12 @@
    ]
   },
   {
+   "fr": "Griffes de bronze",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
    "fr": "Griffes de Dreadfang",
    "where": [
     "data/achievements/achievements.json",
@@ -55247,6 +55765,12 @@
    "fr": "Griffes déchaînées",
    "where": [
     "data/enemies/dreadfang.json"
+   ]
+  },
+  {
+   "fr": "Griffes en pelle",
+   "where": [
+    "data/enemies/taupine.json"
    ]
   },
   {
@@ -56007,6 +56531,18 @@
    ]
   },
   {
+   "fr": "Grumeaux",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Grumelle",
+   "where": [
+    "data/enemies/grumelle.json"
+   ]
+  },
+  {
    "fr": "Grèce",
    "where": [
     "data/online/countries.json",
@@ -56136,6 +56672,7 @@
   {
    "fr": "Gueule ouverte",
    "where": [
+    "data/enemies/grande_valve.json",
     "data/raids/asterion_sheets.json"
    ]
   },
@@ -56876,6 +57413,12 @@
    ]
   },
   {
+   "fr": "Herses tombantes",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "Heure",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -57591,6 +58134,18 @@
    "fr": "Huit par huit, tous les clans frappèrent le cœur d'Asterion, au même instant.",
    "where": [
     "data/raids/asterion_victoire.json"
+   ]
+  },
+  {
+   "fr": "Huit tresses serrées sur une pierre chair, grosses comme des troncs : ce qu'il attrape, il le serre jusqu'au sang, et il roule sur tout ce qui reste au sol.",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "Huitième nœud",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -61334,6 +61889,12 @@
    ]
   },
   {
+   "fr": "Jet de sang",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
    "fr": "Jet de sève",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -61375,6 +61936,12 @@
    "fr": "Jets de fonte",
    "where": [
     "data/enemies/coulee_mere.json"
+   ]
+  },
+  {
+   "fr": "Jets de gaz",
+   "where": [
+    "data/enemies/reverbere_noir.json"
    ]
   },
   {
@@ -62683,6 +63250,12 @@
    ]
   },
   {
+   "fr": "L'ancre de la grande horloge bat encore, sans plus rien à retenir : elle passe d'un cran à l'autre sans traverser l'espace entre les deux, accroche de son croc et jette ses palettes d'acier.",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "l'animation",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -62841,6 +63414,24 @@
    "where": [
     "game/raid/bots/BossTactic.cpp",
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "L'Artère vive",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "L'Artère vive s'emballe : le sang tourne autour d'elle !",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "L'ARTÈRE VIVE, FLEUVE DU CŒUR",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -64399,6 +64990,12 @@
    ]
   },
   {
+   "fr": "L'opéra en ruine",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
    "fr": "L'orage des fonds",
    "where": [
     "data/enemies/torpille_noire.json"
@@ -64624,9 +65221,27 @@
    ]
   },
   {
+   "fr": "L'Échappement",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "l'Échappement",
    "where": [
     "game/raid/InnommeRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "L'Échappement s'emballe : ses palettes t'enferment !",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
+   "fr": "L'ÉCHAPPEMENT, L'ANCRE QUI BAT SEULE",
+   "where": [
+    "data/enemies/echappement.json"
    ]
   },
   {
@@ -64898,6 +65513,12 @@
    "fr": "l'état exact de cette course",
    "where": [
     "ui/screens/TrainingMarksPanel.cpp"
+   ]
+  },
+  {
+   "fr": "L'éteignoir de la chapelle, qui a filé de son clou : il disparaît, reparaît plus loin et lance ses éclats d'acier.",
+   "where": [
+    "data/enemies/fugue.json"
    ]
   },
   {
@@ -65545,6 +66166,18 @@
    ]
   },
   {
+   "fr": "La Chambre close",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
+   "fr": "LA CHAMBRE CLOSE, OÙ LE CŒUR SE FERME",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "La chambre de phase !",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -65554,6 +66187,12 @@
    "fr": "La chambre forte de la tour !",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "La Chambre se ferme sur toi : ses fils tissent la cage !",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -65723,6 +66362,12 @@
    "where": [
     "server/site/atelier.js",
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "La clé qui remontait la grande horloge vole seule : elle tourne sur elle-même en semant des dents, fond sur toi d'un coup de détente, te retient de son ressort et crache en spirale les dents de la roue qu'elle remontait. Tout ce qu'elle touche ralentit.",
+   "where": [
+    "data/enemies/remontoir.json"
    ]
   },
   {
@@ -66282,6 +66927,12 @@
    ]
   },
   {
+   "fr": "La fausse monnaie",
+   "where": [
+    "data/enemies/balancier.json"
+   ]
+  },
+  {
    "fr": "La fenêtre de l'Horloger",
    "where": [
     "data/raids/essais/innomme/zone_1.json",
@@ -66702,6 +67353,12 @@
    ]
   },
   {
+   "fr": "La fête foraine",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
    "fr": "La galerie de la Collection utilise la même recherche des lieux.",
    "where": [
     "data/news/changelog.json"
@@ -66882,6 +67539,24 @@
    ]
   },
   {
+   "fr": "La Grande Valve",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "La Grande Valve s'ouvre en grand : le sang monte !",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "LA GRANDE VALVE, PORTE DU SANG",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
    "fr": "La gravité d'un secteur s'inverse · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -66897,6 +67572,12 @@
    "fr": "La grille de gauche reste ouverte huit secondes : file, ou bats-toi.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "La grille de la porte de ville s'est détachée de ses chaînes : elle tombe de tout son poids, charge, et ses pointes rongées de vert-de-gris empoisonnent ce qu'elles griffent.",
+   "where": [
+    "data/enemies/herse.json"
    ]
   },
   {
@@ -67002,9 +67683,27 @@
    ]
   },
   {
+   "fr": "La Herse",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
+   "fr": "La Herse arrache ses chaînes : les grilles tombent de partout !",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "La herse est close. Son levier est là-haut, sur la tourelle : triple saut, puis Interagir.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "LA HERSE, GRILLE DE LA PORTE DE VILLE",
+   "where": [
+    "data/enemies/herse.json"
    ]
   },
   {
@@ -67911,6 +68610,30 @@
    ]
   },
   {
+   "fr": "La Navette d'or",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "La Navette d'or file : la trame se referme sur toi !",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "LA NAVETTE D'OR, QUI TISSE LE MONDE CACHÉ",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "La navette du grand métier du Cœur, longue comme une barque et dorée : elle passe dans la trame, ressort juste derrière toi et pique, ses fils collent et ses perles pleuvent.",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "La niche du fondeur !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -68356,6 +69079,12 @@
    ]
   },
   {
+   "fr": "La porte close",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "La porte de l'arène du gardien.",
    "where": [
     "server/site/outremonde.js"
@@ -68431,6 +69160,12 @@
    "fr": "La presse : frappez le sol, deux fois.",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "La presse à frapper la monnaie de la ville : ses deux boules de fonte font tourner sa vis, et sa frappe écrase tout ce qui passe dessous. Elle crache ses flans de laiton à toute volée.",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -68529,6 +69264,24 @@
    "fr": "LA RECHERCHE EN CE MOMENT",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "La Redite-Mère",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "La Redite-Mère se souvient de tout : laquelle est la vraie ?",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "LA REDITE-MÈRE, MÉMOIRE DES PAS",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -69421,6 +70174,24 @@
    ]
   },
   {
+   "fr": "La Tresseuse",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
+   "fr": "La Tresseuse tire ses huit fils : le cocon se ferme !",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
+   "fr": "LA TRESSEUSE, QUI NOUE LES HUIT FILS",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "La troisième loi",
    "where": [
     "data/enemies/innomme.json"
@@ -69472,6 +70243,12 @@
    "fr": "La tête serpent crache son venin !",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "La valve qui ferme le Cœur, trois lèvres de pierre chair sur un gouffre : ses lèvres mordent, et quand elle s'ouvre, la salle se remplit d'un sang noir. Grimpe et attends qu'il redescende.",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -69544,6 +70321,12 @@
    "fr": "La Veilleuse",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "La veilleuse",
+   "where": [
+    "data/enemies/reverbere_noir.json"
    ]
   },
   {
@@ -69631,9 +70414,21 @@
    ]
   },
   {
+   "fr": "La ville assiégée",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "La vipère à cornes des grandes dunes : elle plonge dans le sable et ressort sous tes pieds, et son venin vole plus vite que toi.",
    "where": [
     "data/enemies/ceraste.json"
+   ]
+  },
+  {
+   "fr": "La vis serrée",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -70047,6 +70842,7 @@
   {
    "fr": "Langue collante",
    "where": [
+    "data/enemies/crapaudine.json",
     "data/enemies/grenouve.json"
    ]
   },
@@ -70397,9 +71193,21 @@
    ]
   },
   {
+   "fr": "Le Balancier",
+   "where": [
+    "data/enemies/balancier.json"
+   ]
+  },
+  {
    "fr": "Le balancier",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Le Balancier frappe le plafond : les flans pleuvent !",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -70412,6 +71220,12 @@
    "fr": "Le balancier qui bat dans la cage de laiton du Jardinier, à nu quand son ressort se bloque. Brisé, il lui arrache une part de sa vie.",
    "where": [
     "data/enemies/jardinier_balancier.json"
+   ]
+  },
+  {
+   "fr": "LE BALANCIER, PRESSE DE LA MONNAIE",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -70436,6 +71250,24 @@
    "fr": "Le Bastion Gelé... Le dernier gardien des Anciens y veille sur le relais. Courage, Nova.",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le Beffroi",
+   "where": [
+    "data/enemies/beffroi.json"
+   ]
+  },
+  {
+   "fr": "Le Beffroi sonne le tocsin : les cloches tombent du ciel !",
+   "where": [
+    "data/enemies/beffroi.json"
+   ]
+  },
+  {
+   "fr": "LE BEFFROI, CLOCHER QUI MARCHE",
+   "where": [
+    "data/enemies/beffroi.json"
    ]
   },
   {
@@ -70930,6 +71762,24 @@
    ]
   },
   {
+   "fr": "Le Caillot",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Le Caillot gonfle : tout colle à lui !",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "LE CAILLOT, CE QUI BOUCHE LE CŒUR",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
    "fr": "Le calendrier des défis du jour, de la semaine et du mois : niveau, règles, objectif, paliers et récompenses.",
    "where": [
     "ui/screens/AdminNav.cpp"
@@ -70945,6 +71795,12 @@
    "fr": "Le canal Raid n'est pas disponible pour l'instant.",
    "where": [
     "server/src/raidChat.ts"
+   ]
+  },
+  {
+   "fr": "Le carrousel de la place a quitté son axe : il roule sur son plancher, frappe de ses barres de laiton rougies par le frottement et crache ses rivets brûlants tout autour de lui.",
+   "where": [
+    "data/enemies/manege.json"
    ]
   },
   {
@@ -71236,6 +72092,12 @@
    "fr": "Le classement du défi vient de Cosmic Online, indisponible ici. Le défi se joue quand même : vos résultats restent sur ce PC.",
    "where": [
     "ui/screens/ChallengesScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le clocher de la place a quitté son toit : il marche sur ses quatre pieds de fonte, frappe de son battant et sonne un glas qui assourdit. Sous sa cloche, son cœur double bat à toute volée.",
+   "where": [
+    "data/enemies/beffroi.json"
    ]
   },
   {
@@ -72153,6 +73015,12 @@
    "fr": "Le Dash, prêté pour cet essai : fonce, même en l'air, et brise les murs de cristal.",
    "where": [
     "data/outremonde/antichambre.json"
+   ]
+  },
+  {
+   "fr": "Le dernier bec de gaz encore allumé de la ville : il frappe de sa hampe de fonte, balaie la rue du rayon de sa lanterne et souffle une flamme de gaz qui brûle. Sous les pavés, ses conduites crachent le feu.",
+   "where": [
+    "data/enemies/reverbere_noir.json"
    ]
   },
   {
@@ -73231,6 +74099,12 @@
    ]
   },
   {
+   "fr": "Le grand feu",
+   "where": [
+    "data/enemies/reverbere_noir.json"
+   ]
+  },
+  {
    "fr": "Le Grand Gui",
    "where": [
     "data/enemies/grand_gui.json"
@@ -73246,6 +74120,30 @@
    "fr": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
    "where": [
     "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Le grand lustre de l'opéra s'est décroché : il plane sous les voûtes, griffe de ses bras de bronze rongés, et ses pampilles tombent en pluie de vert-de-gris. Le poison colle longtemps.",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Nœud",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Nœud se desserre : ses tresses fouettent !",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "LE GRAND NŒUD, GARDE DU CŒUR",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -73994,6 +74892,24 @@
    ]
   },
   {
+   "fr": "Le Lustre",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
+   "fr": "Le Lustre se balance : son vert-de-gris retombe en nuage !",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
+   "fr": "LE LUSTRE, BRONZE RONGÉ DE VERT-DE-GRIS",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
    "fr": "Le Léviathan pâle",
    "where": [
     "data/enemies/leviathan_pale.json",
@@ -74112,6 +75028,24 @@
    "fr": "LE MANOMÈTRE, L'AIGUILLE FOLLE",
    "where": [
     "data/enemies/manometre.json"
+   ]
+  },
+  {
+   "fr": "Le Manège",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
+   "fr": "Le Manège s'emballe : le plancher tourne sous tes pieds !",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
+   "fr": "LE MANÈGE, CARROUSEL ARRACHÉ À SA PLACE",
+   "where": [
+    "data/enemies/manege.json"
    ]
   },
   {
@@ -74484,6 +75418,24 @@
    ]
   },
   {
+   "fr": "Le Métronome",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
+   "fr": "Le Métronome accélère : sa mesure ne laisse plus de silence !",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
+   "fr": "LE MÉTRONOME, CELUI QUI DONNE LA MESURE",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
    "fr": "Le même parcours que l'ANY% : sans mort ni dégât, il vaut aussi pour cette catégorie. C'est le meilleur temps que notre recherche automatique a trouvé : un joueur, ou une meilleure recherche, peut le battre.",
    "where": [
     "ui/screens/TasSheetScene.cpp"
@@ -74841,6 +75793,12 @@
    "fr": "Le perchoir des vents !",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Le petit tambour d'une boîte à musique, descendu de son socle : sa cymbale levée arrête les coups de face, et il lance ses baguettes d'acier. Passe-lui dans le dos.",
+   "where": [
+    "data/enemies/gavotte.json"
    ]
   },
   {
@@ -75726,6 +76684,24 @@
    ]
   },
   {
+   "fr": "Le Remontoir",
+   "where": [
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
+   "fr": "Le Remontoir se tend jusqu'au dernier cran : son ressort t'attire !",
+   "where": [
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
+   "fr": "LE REMONTOIR, CLÉ DE LA GRANDE HORLOGE",
+   "where": [
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
    "fr": "Le Rempart gelé se protège de face : frappez-le de dos, en Frappe sismique ou au Tir chargé.",
    "where": [
     "data/levels/glacior_01.json"
@@ -75977,6 +76953,24 @@
    "fr": "Le récepteur n'ouvre la porte que quelques secondes : frappez-le, puis foncez (Dash) !",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "Le Réverbère noir",
+   "where": [
+    "data/enemies/reverbere_noir.json"
+   ]
+  },
+  {
+   "fr": "Le Réverbère noir ouvre tout son gaz : les pavés crachent le feu !",
+   "where": [
+    "data/enemies/reverbere_noir.json"
+   ]
+  },
+  {
+   "fr": "LE RÉVERBÈRE NOIR, DERNIER BEC DE GAZ",
+   "where": [
+    "data/enemies/reverbere_noir.json"
    ]
   },
   {
@@ -76510,6 +77504,12 @@
    ]
   },
   {
+   "fr": "Le sol saigne",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "Le sol se couvre de verglas : le Léviathan pâle frappe deux coups de suite ! Décide tôt, bouge peu.",
    "where": [
     "data/enemies/leviathan_pale.json"
@@ -76966,6 +77966,12 @@
    ]
   },
   {
+   "fr": "Le tocsin",
+   "where": [
+    "data/enemies/beffroi.json"
+   ]
+  },
+  {
    "fr": "Le Tonnant",
    "where": [
     "data/enemies/tonnant.json"
@@ -76999,6 +78005,12 @@
    "fr": "Le Torse est tombé : la cage du Cœur est brisée, la voie de ses ventricules s'ouvre",
    "where": [
     "data/raids/asterion/titan.json"
+   ]
+  },
+  {
+   "fr": "Le tour de piste",
+   "where": [
+    "data/enemies/manege.json"
    ]
   },
   {
@@ -77185,6 +78197,24 @@
    "fr": "Le ventre se retourne : l'acide va monter, grimpez sur les racines !",
    "where": [
     "data/raids/asterion/abdomen/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Le Ventricule",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
+   "fr": "Le Ventricule s'emballe : ba-boum, ba-boum !",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
+   "fr": "LE VENTRICULE, LE DOUBLE BATTEMENT",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -78206,6 +79236,12 @@
    "fr": "Les boss sont plus durs dès leur première phase : plus d'attaques, des ruées au corps à corps, et le joueur perché est touché lui aussi.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Les bougies éteintes",
+   "where": [
+    "data/enemies/lustre.json"
    ]
   },
   {
@@ -82421,6 +83457,12 @@
    ]
   },
   {
+   "fr": "Lucionne",
+   "where": [
+    "data/enemies/lucionne.json"
+   ]
+  },
+  {
    "fr": "Lues sur tous les écrans, avant tout le reste : une touche du clavier seulement, jamais une touche des menus. Alt+Entrée bascule aussi le plein écran.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -82438,6 +83480,12 @@
    "fr": "Lueur froide",
    "where": [
     "data/enemies/lampyre_mere.json"
+   ]
+  },
+  {
+   "fr": "Lueurs",
+   "where": [
+    "data/enemies/lucionne.json"
    ]
   },
   {
@@ -82664,6 +83712,12 @@
    "fr": "Lèvre gluante",
    "where": [
     "data/enemies/nepenthe.json"
+   ]
+  },
+  {
+   "fr": "Lèvres de la plaie",
+   "where": [
+    "data/enemies/saignee.json"
    ]
   },
   {
@@ -84532,6 +85586,12 @@
    "fr": "Menu principal, après une minute sans rien toucher (Paramètres › Jeu › « Bande-annonce à l'accueil après 1 min d'inactivité »)",
    "where": [
     "ui/screens/FilmCatalog.cpp"
+   ]
+  },
+  {
+   "fr": "Menuet",
+   "where": [
+    "data/enemies/menuet.json"
    ]
   },
   {
@@ -87114,10 +88174,12 @@
     "data/enemies/ember_weaver.json",
     "data/enemies/frost_mite.json",
     "data/enemies/frost_weaver.json",
+    "data/enemies/ganglion.json",
     "data/enemies/glowmite.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
     "data/enemies/plombeline.json",
+    "data/enemies/tresseuse.json",
     "data/enemies/weaver.json",
     "data/enemies/wyverne.json",
     "game/enemies/EnemyDefinition.h",
@@ -87155,6 +88217,12 @@
    "fr": "Morsure d'arc",
    "where": [
     "data/enemies/serpentarc.json"
+   ]
+  },
+  {
+   "fr": "Morsure d'artère",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -87239,6 +88307,12 @@
    "fr": "Morsure des abysses",
    "where": [
     "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Morsure des lèvres",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -87522,6 +88596,12 @@
    "fr": "Mots à connaître",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Motte courante",
+   "where": [
+    "data/enemies/taupine.json"
    ]
   },
   {
@@ -91627,6 +92707,7 @@
   {
    "fr": "Nuage",
    "where": [
+    "data/enemies/globuline.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -91675,9 +92756,21 @@
    ]
   },
   {
+   "fr": "Nuage de vert-de-gris",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
    "fr": "Nuage du morillon",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Nuage noir",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -92027,6 +93120,7 @@
   {
    "fr": "Nœud coulant",
    "where": [
+    "data/enemies/grand_noeud.json",
     "data/enemies/nouette.json"
    ]
   },
@@ -92044,8 +93138,15 @@
    ]
   },
   {
+   "fr": "Nœud qui se défait",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
    "fr": "Nœud serré",
    "where": [
+    "data/enemies/grand_noeud.json",
     "data/enemies/noeud_coulant.json"
    ]
   },
@@ -92972,6 +94073,12 @@
    "fr": "Onde de chaleur",
    "where": [
     "data/enemies/miroitine.json"
+   ]
+  },
+  {
+   "fr": "Onde de chambre",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -95646,6 +96753,7 @@
   {
    "fr": "Palettes",
    "where": [
+    "data/enemies/echappement.json",
     "ui/studio/Studio.cpp",
     "ui/studio/StudioImport.cpp"
    ]
@@ -95772,6 +96880,12 @@
    "fr": "Panneau du groupe",
    "where": [
     "saves/RaidHudLayout.cpp"
+   ]
+  },
+  {
+   "fr": "Papillombre",
+   "where": [
+    "data/enemies/papillombre.json"
    ]
   },
   {
@@ -97113,6 +98227,12 @@
    ]
   },
   {
+   "fr": "Pas de l'ancre",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "Pas de l'ombre",
    "where": [
     "data/enemies/echo_nyxara.json",
@@ -97800,7 +98920,8 @@
   {
    "fr": "Pas repris",
    "where": [
-    "data/enemies/redite.json"
+    "data/enemies/redite.json",
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -97975,6 +99096,12 @@
    "fr": "Passable",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
+   ]
+  },
+  {
+   "fr": "Passacaille",
+   "where": [
+    "data/enemies/passacaille.json"
    ]
   },
   {
@@ -98682,6 +99809,12 @@
    "fr": "Passe",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "Passe dans la trame",
+   "where": [
+    "data/enemies/navette_or.json"
    ]
   },
   {
@@ -99411,6 +100544,18 @@
    "fr": "Perles de marée",
    "where": [
     "data/enemies/mere_marees.json"
+   ]
+  },
+  {
+   "fr": "Perles lancées",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
+   "fr": "Perles qui suivent",
+   "where": [
+    "data/enemies/bouclette.json"
    ]
   },
   {
@@ -100475,7 +101620,9 @@
     "data/enemies/alevine.json",
     "data/enemies/ash_wing.json",
     "data/enemies/astrarque.json",
+    "data/enemies/batteline.json",
     "data/enemies/charognette.json",
+    "data/enemies/croche.json",
     "data/enemies/cryowyrm.json",
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_howling_wyrm.json",
@@ -100485,6 +101632,7 @@
     "data/enemies/ignivore.json",
     "data/enemies/nightwing.json",
     "data/enemies/pipistrelle.json",
+    "data/enemies/plaquette.json",
     "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -100545,6 +101693,12 @@
    ]
   },
   {
+   "fr": "Piqué de frelonne",
+   "where": [
+    "data/enemies/frelonne.json"
+   ]
+  },
+  {
    "fr": "Piqué de goéland",
    "where": [
     "data/enemies/goelandre.json"
@@ -100567,6 +101721,12 @@
    "fr": "Piqué de miroir",
    "where": [
     "data/enemies/miroitiere.json"
+   ]
+  },
+  {
+   "fr": "Piqué de navette",
+   "where": [
+    "data/enemies/navette_or.json"
    ]
   },
   {
@@ -100618,6 +101778,12 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Piqué plié",
+   "where": [
+    "data/enemies/papillombre.json"
    ]
   },
   {
@@ -101222,6 +102388,12 @@
    ]
   },
   {
+   "fr": "Plancher tournant",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
    "fr": "Plancher {0}",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
@@ -101696,6 +102868,12 @@
    ]
   },
   {
+   "fr": "Plaquette",
+   "where": [
+    "data/enemies/plaquette.json"
+   ]
+  },
+  {
    "fr": "Plaqué au sol",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -102163,6 +103341,12 @@
    ]
   },
   {
+   "fr": "Pluie de cloches",
+   "where": [
+    "data/enemies/beffroi.json"
+   ]
+  },
+  {
    "fr": "Pluie de comètes",
    "where": [
     "data/enemies/phenix.json"
@@ -102175,6 +103359,12 @@
     "data/enemies/echo_prime_sentinel.json",
     "data/enemies/graviton.json",
     "data/enemies/prime_sentinel.json"
+   ]
+  },
+  {
+   "fr": "Pluie de flans",
+   "where": [
+    "data/enemies/balancier.json"
    ]
   },
   {
@@ -102215,6 +103405,18 @@
     "data/enemies/bouc_meteore.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Pluie de pampilles",
+   "where": [
+    "data/enemies/lustre.json"
+   ]
+  },
+  {
+   "fr": "Pluie de perles",
+   "where": [
+    "data/enemies/navette_or.json"
    ]
   },
   {
@@ -102276,6 +103478,12 @@
    "where": [
     "data/enemies/etouffoir.json",
     "data/enemies/veuve_suie.json"
+   ]
+  },
+  {
+   "fr": "Pluie de venin",
+   "where": [
+    "data/enemies/scutigere.json"
    ]
   },
   {
@@ -103310,6 +104518,12 @@
    ]
   },
   {
+   "fr": "Pointes de vert-de-gris",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "Pointeur nul",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -103491,6 +104705,12 @@
    "fr": "Points suivants (x,y; x,y)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Pois lancés",
+   "where": [
+    "data/enemies/cocciflore.json"
    ]
   },
   {
@@ -104351,6 +105571,12 @@
    ]
   },
   {
+   "fr": "Poudre d'ailes",
+   "where": [
+    "data/enemies/papillombre.json"
+   ]
+  },
+  {
    "fr": "Poudre sèche",
    "where": [
     "data/enemies/sainte_barbe.json"
@@ -104383,7 +105609,26 @@
   {
    "fr": "Pouls",
    "where": [
+    "data/enemies/battoir.json",
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Pouls emballé",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "Pouls en anneau",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Pouls lent",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -105083,6 +106328,12 @@
    ]
   },
   {
+   "fr": "Premier nœud",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "Premier pas",
    "where": [
     "data/achievements/achievements.json"
@@ -105252,6 +106503,12 @@
    ]
   },
   {
+   "fr": "Presses",
+   "where": [
+    "data/enemies/balancier.json"
+   ]
+  },
+  {
    "fr": "Presses hydrauliques",
    "where": [
     "data/enemies/titan.json",
@@ -105285,6 +106542,12 @@
    "fr": "Pressoir : Interagir pour lancer sa réparation",
    "where": [
     "ui/online/HorlogerView.cpp"
+   ]
+  },
+  {
+   "fr": "Presto",
+   "where": [
+    "data/enemies/metronome.json"
    ]
   },
   {
@@ -110129,6 +111392,12 @@
    ]
   },
   {
+   "fr": "Rayon de lanterne",
+   "where": [
+    "data/enemies/reverbere_noir.json"
+   ]
+  },
+  {
    "fr": "Rayon de lueur",
    "where": [
     "data/enemies/lampyre_mere.json",
@@ -111353,6 +112622,12 @@
    "fr": "Redite",
    "where": [
     "data/enemies/redite.json"
+   ]
+  },
+  {
+   "fr": "Redites jumelles",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -112861,6 +114136,12 @@
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Remonté",
+   "where": [
+    "data/enemies/remontoir.json"
    ]
   },
   {
@@ -114604,6 +115885,12 @@
    ]
   },
   {
+   "fr": "Retombée",
+   "where": [
+    "data/enemies/bourree.json"
+   ]
+  },
+  {
    "fr": "Retombée de strates",
    "where": [
     "data/enemies/reine_sables.json"
@@ -114783,6 +116070,12 @@
    "fr": "Retour dans la partie",
    "where": [
     "ui/screens/CoopGameScene.cpp"
+   ]
+  },
+  {
+   "fr": "Retour en arrière",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -115647,6 +116940,12 @@
    ]
   },
   {
+   "fr": "Rivets de plaque",
+   "where": [
+    "data/enemies/chaconne.json"
+   ]
+  },
+  {
    "fr": "robe",
    "where": [
     "data/enemies/liche.json"
@@ -115723,6 +117022,12 @@
    "fr": "Ronceau",
    "where": [
     "data/enemies/ronceau.json"
+   ]
+  },
+  {
+   "fr": "Ronceline",
+   "where": [
+    "data/enemies/ronceline.json"
    ]
   },
   {
@@ -115819,6 +117124,12 @@
    ]
   },
   {
+   "fr": "Ronde de rivets",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
    "fr": "Ronde des comètes",
    "where": [
     "data/enemies/phenix.json"
@@ -115835,6 +117146,12 @@
    "where": [
     "data/enemies/chapelet.json",
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Ronde des perles",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -116137,6 +117454,18 @@
    ]
   },
   {
+   "fr": "Roulade du manège",
+   "where": [
+    "data/enemies/manege.json"
+   ]
+  },
+  {
+   "fr": "Roulade du nœud",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
    "fr": "Roulade furieuse",
    "where": [
     "data/enemies/bogue.json"
@@ -116170,6 +117499,12 @@
    "fr": "Roule-racines",
    "where": [
     "data/enemies/deracine.json"
+   ]
+  },
+  {
+   "fr": "Roule-ronce",
+   "where": [
+    "data/enemies/ronceline.json"
    ]
   },
   {
@@ -116483,6 +117818,12 @@
    ]
   },
   {
+   "fr": "Ruée de herse",
+   "where": [
+    "data/enemies/herse.json"
+   ]
+  },
+  {
    "fr": "Ruée de lave",
    "where": [
     "data/enemies/dragon_braise.json",
@@ -116542,6 +117883,12 @@
    ]
   },
   {
+   "fr": "Ruée du Cœur",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Ruée du fourneau",
    "where": [
     "data/enemies/forgeron_fourneau.json"
@@ -116554,9 +117901,21 @@
    ]
   },
   {
+   "fr": "Ruée du poids",
+   "where": [
+    "data/enemies/passacaille.json"
+   ]
+  },
+  {
    "fr": "Ruée du roi",
    "where": [
     "data/enemies/druse_roi.json"
+   ]
+  },
+  {
+   "fr": "Ruée du sang",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -119564,6 +120923,12 @@
    ]
   },
   {
+   "fr": "Saignée",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
    "fr": "Saint-Barthélemy",
    "where": [
     "data/online/countries.json",
@@ -119991,6 +121356,24 @@
    ]
   },
   {
+   "fr": "Sang jailli",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
+   "fr": "Sang noir",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Sang épais",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
    "fr": "Sanglots",
    "where": [
     "data/enemies/pleure_seve.json"
@@ -120369,6 +121752,12 @@
    ]
   },
   {
+   "fr": "Saut de mesure",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
    "fr": "Saut de rivet",
    "where": [
     "data/enemies/rivetin.json"
@@ -120378,6 +121767,12 @@
    "fr": "Saut de sel",
    "where": [
     "data/enemies/cliquette.json"
+   ]
+  },
+  {
+   "fr": "Saut du crapaud",
+   "where": [
+    "data/enemies/crapaudine.json"
    ]
   },
   {
@@ -121998,6 +123393,7 @@
   {
    "fr": "Serrage",
    "where": [
+    "data/enemies/grand_noeud.json",
     "data/enemies/jointier.json"
    ]
   },
@@ -125179,6 +126575,12 @@
    ]
   },
   {
+   "fr": "Soupir",
+   "where": [
+    "data/enemies/soupir.json"
+   ]
+  },
+  {
    "fr": "Source (id d'objet, pouvoir ou level)",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -125515,6 +126917,18 @@
    ]
   },
   {
+   "fr": "Souvenir pâle",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "Souvenirs",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Soyez bienveillants : les messages signalés sont relus par les modérateurs.",
    "where": [
     "server/site/communaute.js"
@@ -125678,6 +127092,12 @@
    ]
   },
   {
+   "fr": "Spirale de dents",
+   "where": [
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
    "fr": "Spirale de nacre",
    "where": [
     "data/enemies/ammonite_reine.json"
@@ -125793,6 +127213,7 @@
    "where": [
     "data/enemies/cinder_bloom.json",
     "data/enemies/frost_bloom.json",
+    "data/enemies/ganglion.json",
     "data/enemies/sporeflower.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
@@ -128122,6 +129543,12 @@
    ]
   },
   {
+   "fr": "Systole",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Système",
    "where": [
     "server/site/journal.js",
@@ -128762,6 +130189,18 @@
    ]
   },
   {
+   "fr": "Tac",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
+   "fr": "Tachycardie",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Tadjikistan",
    "where": [
     "data/online/countries.json",
@@ -129079,6 +130518,12 @@
    ]
   },
   {
+   "fr": "Tarentelle",
+   "where": [
+    "data/enemies/tarentelle.json"
+   ]
+  },
+  {
    "fr": "Tartrier",
    "where": [
     "data/enemies/tartrier.json"
@@ -129285,6 +130730,12 @@
    "fr": "Taupette",
    "where": [
     "data/enemies/taupette.json"
+   ]
+  },
+  {
+   "fr": "Taupine",
+   "where": [
+    "data/enemies/taupine.json"
    ]
   },
   {
@@ -131972,6 +133423,12 @@
    ]
   },
   {
+   "fr": "Tic",
+   "where": [
+    "data/enemies/echappement.json"
+   ]
+  },
+  {
    "fr": "Tic. Tac.",
    "where": [
     "data/raids/horloger_innomme_generique.json"
@@ -133252,6 +134709,7 @@
   {
    "fr": "Tour de clé",
    "where": [
+    "data/enemies/remontoir.json",
     "data/enemies/vanne_mere.json"
    ]
   },
@@ -133585,6 +135043,12 @@
    ]
   },
   {
+   "fr": "Tous les pas",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Tous les passages de la course en {0} s ont été cherchés.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -133670,6 +135134,12 @@
    "fr": "Tout annuler",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Tout ce que le Cœur se rappelle de ceux qui sont passés, noué en une seule silhouette de fils pâles : elle se dédouble, ressort derrière toi, et ses âmes te suivent.",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -134566,6 +136036,18 @@
    ]
   },
   {
+   "fr": "Trame lâche",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "Trame serrée",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "Tranche",
    "where": [
     "data/enemies/lamelle.json",
@@ -134961,6 +136443,12 @@
    "fr": "Tresse tendue",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tressin",
+   "where": [
+    "data/enemies/tressin.json"
    ]
   },
   {
@@ -136708,6 +138196,12 @@
    ]
   },
   {
+   "fr": "Un balancier de mesure haut comme une porte, sur sa pyramide de bois : il bat la mesure de toute la ville, et qui sort de sa mesure est ralenti. Son coup de balancier revient toujours au même temps.",
+   "where": [
+    "data/enemies/metronome.json"
+   ]
+  },
+  {
    "fr": "Un battement fort sur {0} lance une onde au sol",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -136793,9 +138287,21 @@
    ]
   },
   {
+   "fr": "Un bout de tresse tombé du Cœur, qui rampe comme un ver : il fouette de sa tête nouée (ses fils collent) et crache un fil de loin.",
+   "where": [
+    "data/enemies/tressin.json"
+   ]
+  },
+  {
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un boîtier de montre refermé qui vole sur deux pales d'acier : ses coups te démontent un pouvoir quelques secondes. Abats-le, il te revient.",
+   "where": [
+    "data/enemies/courante.json"
    ]
   },
   {
@@ -136878,6 +138384,12 @@
    ]
   },
   {
+   "fr": "Un caillot de sang gros comme une barrique, qui flotte dans le Cœur en bouchant tout : il aspire ce qui passe, et son nuage noir empoisonne.",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
    "fr": "un carré par jour · plus clair = plus de temps de jeu",
    "where": [
     "ui/screens/StatisticsScene.cpp",
@@ -136891,9 +138403,21 @@
    ]
   },
   {
+   "fr": "Un chardon planté dans la terre, sa tête violette hérissée : il lâche ses aigrettes en éventail, et ses feuilles épineuses piquent qui s'approche (le poison).",
+   "where": [
+    "data/enemies/chardonnet.json"
+   ]
+  },
+  {
    "fr": "Un chardon qui marche sur ses racines : il garde ses distances et tire une épine droite et rapide.",
    "where": [
     "data/enemies/chardonne.json"
+   ]
+  },
+  {
+   "fr": "Un chariot d'atelier cuirassé de plaques d'émail, qui roule sur ses petites roues : deux plaques à casser par devant, une poupe sans plaque où bat son cœur. Il tire les rivets de ses plaques.",
+   "where": [
+    "data/enemies/chaconne.json"
    ]
   },
   {
@@ -137160,6 +138684,12 @@
    ]
   },
   {
+   "fr": "Un crapaud couvert de mousse qui dort sous les feuilles : sa langue claque de loin (elle paralyse), et il saute sur toi pour retomber de tout son poids.",
+   "where": [
+    "data/enemies/crapaudine.json"
+   ]
+  },
+  {
    "fr": "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
    "where": [
     "data/enemies/tonnebond.json"
@@ -137199,6 +138729,12 @@
    "fr": "Un cristal épais : chaque coup le fend un peu plus.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Un crochet de grue resté au bout de sa chaîne : il fond sur toi en piqué. Abattu, il lâche les deux Soupirs qu'il portait.",
+   "where": [
+    "data/enemies/croche.json"
    ]
   },
   {
@@ -137292,6 +138828,12 @@
    "fr": "Un des leviers est enfermé derrière la première porte. Ouvre-la, va le tirer, puis finis dehors, dans le bon ordre.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Un disque de sang qui plane au-dessus du Cœur : il tire un éventail d'éclats et pique droit sur toi (le choc paralyse).",
+   "where": [
+    "data/enemies/plaquette.json"
    ]
   },
   {
@@ -137553,6 +139095,12 @@
    ]
   },
   {
+   "fr": "Un fuseau de tisserand qui roule sur lui-même, du fil d'or plein le ventre : il fonce droit sur toi et lance des perles.",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
    "fr": "Un fuseau qui flotte, quatre longs fils pour bras. Elle lance un éventail de fils qui collent et ralentissent.",
    "where": [
     "data/enemies/tisseline.json"
@@ -137701,6 +139249,12 @@
    "fr": "Un groupe ne réunit que vos amis.",
    "where": [
     "server/src/social.ts"
+   ]
+  },
+  {
+   "fr": "Un grumeau de sang caillé qui saute de dalle en dalle : elle retombe de tout son poids (le choc paralyse) et crache une glu qui colle.",
+   "where": [
+    "data/enemies/grumelle.json"
    ]
   },
   {
@@ -138115,6 +139669,12 @@
    ]
   },
   {
+   "fr": "Un nodule de pierre chair sur six pattes fines : il court vers toi, mord (le sang noué empoisonne) et crache une poignée de spores.",
+   "where": [
+    "data/enemies/ganglion.json"
+   ]
+  },
+  {
    "fr": "un nombre de reliques entre 0 et 999",
    "where": [
     "server/src/campaignUnlocks.ts"
@@ -138272,6 +139832,12 @@
    ]
   },
   {
+   "fr": "Un papillon de nuit aux ailes de feuilles mortes : sa poudre alourdit (tu ralentis) et il plonge sur toi, ailes fermées.",
+   "where": [
+    "data/enemies/papillombre.json"
+   ]
+  },
+  {
    "fr": "Un papillon de nuit aux ailes de lumière pâle. Il éblouit de près d'un battement, et de loin sa perle de plasma te suit un moment.",
    "where": [
     "data/enemies/luminelle.json"
@@ -138362,6 +139928,12 @@
    ]
   },
   {
+   "fr": "Un petit cœur de pierre chair sur deux pattes courtes : il frappe le sol à chaque battement (le choc paralyse), et son pouls part en anneau.",
+   "where": [
+    "data/enemies/battoir.json"
+   ]
+  },
+  {
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
@@ -138440,6 +140012,12 @@
    ]
   },
   {
+   "fr": "Un petit poids d'horloge monté sur son ressort, qui ne s'arrête plus de sauter : sur ses flancs il cogne, sur son ressort il te renvoie très haut.",
+   "where": [
+    "data/enemies/gigue.json"
+   ]
+  },
+  {
    "fr": "Un petit satellite vivant : trois éclats de lune lui tournent autour, puis il les lâche en éventail sur toi.",
    "where": [
     "data/enemies/orbitelle.json"
@@ -138455,6 +140033,12 @@
    "fr": "Un petit serpent de mer des lagons de Drakonys. Apprivoisé, il file sous l'eau avec Nova sur le dos.",
    "where": [
     "data/enemies/drake_nageur.json"
+   ]
+  },
+  {
+   "fr": "Un petit soufflet d'orgue qui respire encore : entre deux temps il n'est plus que de l'air, et les coups le traversent. Ses bouffées alourdissent.",
+   "where": [
+    "data/enemies/soupir.json"
    ]
   },
   {
@@ -138498,6 +140082,12 @@
    "fr": "Un PNG glissé dans la fenêtre, choisi, ou déposé dans le dossier « Images à importer » ; découpé en images avant d'être ajouté.",
    "where": [
     "ui/studio/Studio.cpp"
+   ]
+  },
+  {
+   "fr": "Un poids de fonte d'une horloge de clocher, descendu de sa chaîne sur trois pattes : il fonce droit sur toi, et blessé de moitié, il s'emballe.",
+   "where": [
+    "data/enemies/passacaille.json"
    ]
   },
   {
@@ -138997,6 +140587,12 @@
    ]
   },
   {
+   "fr": "Un serpent de corde de huit brins : il se love, puis se détend d'un coup sur toi (le sang noué empoisonne), ou lance une goutte en cloche.",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "Un serpent de glace ! Gardons nos distances.",
    "where": [
     "data/levels/glacior_01.json"
@@ -139280,6 +140876,12 @@
    ]
   },
   {
+   "fr": "Un vieil arrosoir de fer-blanc qui a pris vie et marche sur son fond : il arrose vers le haut, la pluie qui monte retombe sur toi, et il cogne de son anse.",
+   "where": [
+    "data/enemies/arrosette.json"
+   ]
+  },
+  {
    "fr": "Un vieux gardien des catacombes des Confins, qui enferma son âme dans un cristal pour ne jamais mourir. Huit phases, huit feux d'âme : il flotte d'autel en autel, cache son âme dans son phylactère, et son dernier sort doit être survécu.",
    "where": [
     "data/enemies/liche.json"
@@ -139547,6 +141149,12 @@
    ]
   },
   {
+   "fr": "Une araignée de pierre chair aux huit pattes de huit couleurs, une par fil : c'est elle qui noue l'Outremonde. Ses perles tournent, son fil d'or balaie, et ce qu'elle attrape, elle l'enferme.",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "Une araignée de poussière pendue à son fil. Elle tend deux rideaux de soie autour de toi et laisse tomber ses fils entre eux : sors avant qu'ils se ferment.",
    "where": [
     "data/enemies/fileuse.json"
@@ -139575,6 +141183,12 @@
    "fr": "Une articulation de basalte où le titan fond le métal des mondes avalés. Deux soufflets attisent la forge : détruisez-les ensemble, à 3 s près, le groupe partagé en deux. La coulée de magma revient sans cesse.",
    "where": [
     "data/raids/asterion/bras_droit/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Une artère arrachée au Cœur qui nage dans son air comme un serpent : sa morsure empoisonne, et le sang qu'elle crache balaie la salle d'un bout à l'autre.",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -139692,6 +141306,12 @@
    ]
   },
   {
+   "fr": "Une bobine des filatures qui plane au bout de son fil : elle t'enroule vers son cœur, et son cœur mord. Cours contre elle.",
+   "where": [
+    "data/enemies/tarentelle.json"
+   ]
+  },
+  {
    "fr": "Une bogue hérissée qui se referme et roule droit devant elle ; elle reste sonnée quand elle heurte un mur.",
    "where": [
     "data/enemies/bogue.json"
@@ -139701,6 +141321,12 @@
    "fr": "Une bosse court sous le sol jusqu'à vous, puis un pic jaillit à l'endroit atteint : changez de place.",
    "where": [
     "game/enemies/BossAttackSheet.cpp"
+   ]
+  },
+  {
+   "fr": "Une boucle de fil d'or qui vole en se tordant : ses perles la suivent et te suivent, puis elle se jette sur toi pour t'enrouler (ça ralentit).",
+   "where": [
+    "data/enemies/bouclette.json"
    ]
   },
   {
@@ -139731,6 +141357,12 @@
    "fr": "Une boule de poussière tassée qui roule vers toi : frappe-la, et elle éclate en un nuage qui fait éclater ses voisines.",
    "where": [
     "data/enemies/grisette.json"
+   ]
+  },
+  {
+   "fr": "Une boule de ronce qui roule au vent à l'envers : elle fonce sur toi (ses épines empoisonnent) et lance des épines en s'arrêtant.",
+   "where": [
+    "data/enemies/ronceline.json"
    ]
   },
   {
@@ -139767,6 +141399,18 @@
    "fr": "Une bulle de plasma qui flotte entre les cristaux. Elle t'attire doucement vers son cœur : ne t'arrête pas près d'elle.",
    "where": [
     "data/enemies/plasmide.json"
+   ]
+  },
+  {
+   "fr": "Une bulle de sang noir qui flotte en tremblant : elle crache un nuage qui empoisonne, puis vient cogner.",
+   "where": [
+    "data/enemies/globuline.json"
+   ]
+  },
+  {
+   "fr": "Une burette d'huile des ateliers, qui trotte sur ses deux pieds, sa mèche sur le dos. Au premier coup sa mèche s'allume : trois secondes, et elle éclate avec toutes ses sœurs autour.",
+   "where": [
+    "data/enemies/menuet.json"
    ]
   },
   {
@@ -139869,6 +141513,18 @@
    ]
   },
   {
+   "fr": "Une chambre du Cœur debout sur quatre piliers de pierre chair : ses valves claquent sur ce qui passe, et quand elle retombe de tout son poids, ses fils tissent une cage autour de toi.",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
+   "fr": "Une chambre du Cœur qui a appris à marcher : elle bat à deux temps, et chaque battement frappe le sol deux fois. Saute au premier, encore au second.",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
    "where": [
     "data/enemies/pulsine.json"
@@ -139899,6 +141555,12 @@
    ]
   },
   {
+   "fr": "Une chauve-souris dont le corps est un petit cœur qui bat : elle fait pleuvoir des gouttes brûlantes et pique sur toi (le sang noué empoisonne).",
+   "where": [
+    "data/enemies/batteline.json"
+   ]
+  },
+  {
    "fr": "Une chenille verte longue comme une barque, pendue à son fil de soie : elle se laisse tomber sur toi, crache une soie qui colle et fait trembler tout le jardin en se tordant.",
    "where": [
     "data/enemies/mere_chenille.json"
@@ -139917,9 +141579,21 @@
    ]
   },
   {
+   "fr": "Une clochette de table qui sonne pour personne. Elles vont par deux, reliées : abats l'une, l'autre la relève si tu ne frappes pas aussi la seconde à temps.",
+   "where": [
+    "data/enemies/canon.json"
+   ]
+  },
+  {
    "fr": "Une clé s'est déroulée : remontez-la !",
    "where": [
     "game/raid/Missions.cpp"
+   ]
+  },
+  {
+   "fr": "Une coccinelle à pois d'orchidée qui marche sur le dos, pattes en l'air : elle se retourne d'un bond et retombe sur toi (le choc paralyse), et lance ses pois comme des graines.",
+   "where": [
+    "data/enemies/cocciflore.json"
    ]
   },
   {
@@ -140056,6 +141730,12 @@
    "fr": "Une cosse de pois sur trois pattes de racine : elle lance une gousse qui éclate en trois pois là où elle tombe.",
    "where": [
     "data/enemies/gousset.json"
+   ]
+  },
+  {
+   "fr": "Une cosse mûre grosse comme un tonneau, plantée la tête en bas : elle éclate en une couronne de graines, et sa fente mord qui la touche.",
+   "where": [
+    "data/enemies/graineuse.json"
    ]
   },
   {
@@ -140543,6 +142223,12 @@
    ]
   },
   {
+   "fr": "Une guêpe des serres, rayée d'ambre et de nuit : elle pique en plongeant (la piqûre paralyse) et tire son dard de loin.",
+   "where": [
+    "data/enemies/frelonne.json"
+   ]
+  },
+  {
    "fr": "Une géode qui marche sur ses pointes. Au premier coup elle se fend, et trois secondes plus tard elle éclate, avec toutes ses sœurs autour.",
    "where": [
     "data/enemies/geodine.json"
@@ -140706,6 +142392,12 @@
    ]
   },
   {
+   "fr": "Une limace de rosée, translucide et lente : sa bave colle aux pieds (tu ralentis) et ses crachats tombent vers le haut.",
+   "where": [
+    "data/enemies/bavelle.json"
+   ]
+  },
+  {
    "fr": "Une limace de tartre et de boue qui bouche les conduits : elle crache des glaires acides qui empoisonnent et laisse une bave verte.",
    "where": [
     "data/enemies/tartrier.json"
@@ -140751,6 +142443,12 @@
    "fr": "Une luciole des racines profondes : elle plane, vise, puis crache un grain de pollen lumineux.",
    "where": [
     "data/enemies/lucelle.json"
+   ]
+  },
+  {
+   "fr": "Une luciole verte qui clignote entre les feuilles : ses lueurs la suivent et brûlent, et elle fonce sur toi en s'éteignant.",
+   "where": [
+    "data/enemies/lucionne.json"
    ]
   },
   {
@@ -141200,6 +142898,12 @@
    "fr": "Une pierre levée couverte de runes qui s'est mise à marcher : ses runes appellent des colonnes de soleil, et elle bascule sur toi de tout son poids.",
    "where": [
     "data/enemies/obelisque.json"
+   ]
+  },
+  {
+   "fr": "Une plaie de pierre chair ouverte dans le sol : elle fait jaillir un sang brûlant autour d'elle et pique de ses lèvres qui s'approche trop.",
+   "where": [
+    "data/enemies/saignee.json"
    ]
   },
   {
@@ -141770,6 +143474,12 @@
    ]
   },
   {
+   "fr": "Une tabatière de laiton qui a sauté de la poche de son maître : elle bondit de pavé en pavé et retombe en claquant son couvercle, en une onde qui te fige.",
+   "where": [
+    "data/enemies/bourree.json"
+   ]
+  },
+  {
    "fr": "Une tablette des sanctuaires : la Balise de rappel vous ramène là où vous l'avez posée.",
    "where": [
     "data/levels/aethra_04.json"
@@ -141791,6 +143501,12 @@
    "fr": "Une tablette des sanctuaires : le Leurre holographique attire les coups à votre place.",
    "where": [
     "data/levels/aethra_03.json"
+   ]
+  },
+  {
+   "fr": "Une taupe de velours qui creuse la terre pendue au plafond : sa motte court sous le sol jusqu'à toi et éclate, et ses griffes en pelle fouillent.",
+   "where": [
+    "data/enemies/taupine.json"
    ]
   },
   {
@@ -141827,6 +143543,12 @@
    "fr": "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
    "where": [
     "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Une touffe de fils effilochés qui flotte comme une méduse : ses fils tournent en spirale autour d'elle (ils collent) et elle fouette ce qui passe.",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -141977,6 +143699,12 @@
    "fr": "Une voûte s'est décrochée et n'a jamais fini de tomber. Elle égrène ses larmes sur ce qui s'arrête.",
    "where": [
     "data/enemies/larmiere.json"
+   ]
+  },
+  {
+   "fr": "Une vrille de vigne qui pend des mottes de terre : elle fouette qui passe dessous et lâche sur toi des baies acides qui brûlent.",
+   "where": [
+    "data/enemies/vrillette.json"
    ]
   },
   {
@@ -143528,6 +145256,24 @@
    "fr": "Validés",
    "where": [
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Valve close",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Valve ouverte",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Valves ouvertes",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -146205,6 +147951,12 @@
    ]
   },
   {
+   "fr": "Volée de battants",
+   "where": [
+    "data/enemies/beffroi.json"
+   ]
+  },
+  {
    "fr": "Volée de braises",
    "where": [
     "data/enemies/braisillon.json"
@@ -146214,6 +147966,12 @@
    "fr": "Volée de cendre",
    "where": [
     "data/enemies/mante_cendre.json"
+   ]
+  },
+  {
+   "fr": "Volée de clochette",
+   "where": [
+    "data/enemies/canon.json"
    ]
   },
   {
@@ -146232,6 +147990,12 @@
    "fr": "Volée de pages",
    "where": [
     "data/enemies/bibliothecaire.json"
+   ]
+  },
+  {
+   "fr": "Volée de rivets",
+   "where": [
+    "data/enemies/manege.json"
    ]
   },
   {
@@ -147979,6 +149743,12 @@
    "fr": "vrai ou faux attendu",
    "where": [
     "server/src/challengeSpec.mjs"
+   ]
+  },
+  {
+   "fr": "Vrillette",
+   "where": [
+    "data/enemies/vrillette.json"
    ]
   },
   {
@@ -157657,6 +159427,12 @@
    ]
   },
   {
+   "fr": "À bout de ressort",
+   "where": [
+    "data/enemies/remontoir.json"
+   ]
+  },
+  {
    "fr": "À briser · {0}",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -157943,6 +159719,12 @@
    "fr": "À la réapparition, la lave revient où le checkpoint l'a vue, jamais plus près du joueur que cette marge",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "À la volée",
+   "where": [
+    "data/enemies/beffroi.json"
    ]
   },
   {
@@ -158434,6 +160216,12 @@
    "where": [
     "data/cosmetics/cosmetics.json",
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Âmes qui suivent",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -159472,6 +161260,12 @@
    ]
   },
   {
+   "fr": "Éclair vert",
+   "where": [
+    "data/enemies/lucionne.json"
+   ]
+  },
+  {
    "fr": "Éclairage dynamique",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -159562,6 +161356,7 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
+    "data/enemies/plaquette.json",
     "server/site/communaute.js",
     "ui/screens/OutremondeCoffre.cpp"
    ]
@@ -159596,6 +161391,12 @@
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/glaciarch.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Éclats d'éteignoir",
+   "where": [
+    "data/enemies/fugue.json"
    ]
   },
   {
@@ -159931,6 +161732,7 @@
   {
    "fr": "Écrasement",
    "where": [
+    "data/enemies/caillot.json",
     "data/enemies/cuirassin.json",
     "data/enemies/echo_prime_sentinel.json",
     "data/enemies/geode_mere.json",
@@ -161170,6 +162972,12 @@
    ]
   },
   {
+   "fr": "Épines jetées",
+   "where": [
+    "data/enemies/ronceline.json"
+   ]
+  },
+  {
    "fr": "Épines tournoyantes",
    "where": [
     "data/enemies/virevolte.json"
@@ -161770,6 +163578,12 @@
    "fr": "Étreinte des branches",
    "where": [
     "data/enemies/saule_envers.json"
+   ]
+  },
+  {
+   "fr": "Étreinte des huit racines",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {

@@ -10,7 +10,7 @@
     84
   ],
   "scale": 1.0,
-  "hp": 214,
+  "hp": 250,
   "contactDamage": 3,
   "speed": 59,
   "chaseSpeedMultiplier": 1.5,
@@ -92,8 +92,7 @@
       "projectile": "fil_coeur",
       "projectileRadius": 5,
       "hitEffect": "hit_spark",
-      "sound": "sounds/spore_spit.wav",
-      "stun": 0.5
+      "sound": "sounds/spore_spit.wav"
     },
     {
       "id": "gouttes_de_coeur",
@@ -201,6 +200,42 @@
       "warningEffect": "eruption_warning_spore",
       "hitEffect": "spores",
       "sound": "sounds/boss_roar.wav"
+    },
+    {
+      "id": "etreinte_des_racines",
+      "name": "Étreinte des huit racines",
+      "type": "melee",
+      "damage": 4,
+      "range": 96,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph_battement",
+      "attackAnim": "battement",
+      "knockback": 290,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "ruee_du_coeur",
+      "name": "Ruée du Cœur",
+      "type": "charge",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.0,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_battement",
+      "attackAnim": "battement",
+      "minRange": 100,
+      "lungeSpeed": 320,
+      "knockback": 290,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
     }
   ],
   "powers": {
@@ -256,7 +291,8 @@
           "battement",
           "pouls",
           "fils_tendus",
-          "gouttes_de_coeur"
+          "gouttes_de_coeur",
+          "etreinte_des_racines"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -272,7 +308,9 @@
           "pouls",
           "ronde_des_huit_grande",
           "noeuds",
-          "echo"
+          "echo",
+          "etreinte_des_racines",
+          "ruee_du_coeur"
         ],
         "speedMultiplier": 1.1,
         "cooldownMultiplier": 0.88,
@@ -292,7 +330,9 @@
           "gouttes_de_coeur",
           "ronde_des_huit_grande",
           "noeuds",
-          "echo"
+          "echo",
+          "etreinte_des_racines",
+          "ruee_du_coeur"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.595,

@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "globuline",
+  "name": "Globuline",
+  "description": "Une bulle de sang noir qui flotte en tremblant : elle crache un nuage qui empoisonne, puis vient cogner.",
+  "family": "flying",
+  "animation": "animations/globuline.json",
+  "size": [
+    14,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 300,
+  "attackRange": 200,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "nuage_de_globuline",
+      "name": "Nuage",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 212,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "spore_big",
+      "projectileSpeed": 200,
+      "gravity": 300,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.6,
+      "radius": 34,
+      "duration": 2.8,
+      "look": "ash",
+      "projectileRadius": 5,
+      "origin": [
+        0,
+        -2
+      ],
+      "knockback": 120,
+      "hitEffect": "slam_dust",
+      "poison": 4.0
+    },
+    {
+      "id": "coup_de_bulle",
+      "name": "Coup de bulle",
+      "type": "lunge",
+      "damage": 2,
+      "range": 60,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_cogne",
+      "attackAnim": "cogne",
+      "lungeSpeed": 390,
+      "knockback": 180,
+      "poison": 4.0,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff6a8a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

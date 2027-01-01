@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/projectiles/outremonde_projectiles_cite_boss.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "pivot": [8, 8],
+  "clips": {
+    "battant_de_cloche": {"row": 0, "count": 4, "fps": 14, "loop": true},
+    "goutte_de_vert_de_gris": {"row": 1, "count": 4, "fps": 14, "loop": true},
+    "palette_d_acier": {"row": 2, "count": 4, "fps": 14, "loop": true},
+    "rivet_rougi": {"row": 3, "count": 4, "fps": 14, "loop": true},
+    "flan_de_laiton": {"row": 4, "count": 4, "fps": 14, "loop": true},
+    "pampille": {"row": 5, "count": 4, "fps": 14, "loop": true},
+    "flammeche_de_gaz": {"row": 6, "count": 4, "fps": 14, "loop": true}
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grumelle",
+  "name": "Grumelle",
+  "description": "Un grumeau de sang caillé qui saute de dalle en dalle : elle retombe de tout son poids (le choc paralyse) et crache une glu qui colle.",
+  "family": "ground",
+  "animation": "animations/grumelle.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.2,
+  "detectionRange": 255,
+  "attackRange": 145,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "hop",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 220,
+  "attacks": [
+    {
+      "id": "glu_crachee",
+      "name": "Glu crachée",
+      "type": "arc",
+      "damage": 2,
+      "range": 162,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 300,
+      "gravity": 520,
+      "count": 1,
+      "spread": 0,
+      "lead": 1.0,
+      "origin": [
+        9,
+        -8
+      ],
+      "knockback": 150,
+      "projectile": "sticky_glob",
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "chute_de_grumeau",
+      "name": "Chute de grumeau",
+      "type": "leap",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.5,
+      "active": 0.6,
+      "recover": 0.38,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 20,
+      "lead": 0.5,
+      "leapTime": 0.51,
+      "knockback": 200,
+      "stun": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff6a8a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

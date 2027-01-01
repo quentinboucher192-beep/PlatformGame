@@ -35,6 +35,9 @@ l'envers ne sont pas bâtis). Le chemin n'en a donc pas besoin : seules les géo
 Le Prisme laisse un cœur de cristal et la clé du Cœur (outremonde_tablettes.py ; « clecoeur » dans data/outremonde/objets.json),
 cachée jusqu'à sa défaite : elle ouvre la serrure de l'entrée du Cœur de l'Outremonde (om_serrure, outremonde_coeur.py).
 """
+import copy
+import functools
+import os
 import random
 
 from levelkit import T, enemy_size
@@ -62,9 +65,18 @@ TELEPORT = ("La Téléportation courte : vise et pars. Elle passe au travers des
 FONTE = ("Un cristal fondant : aucun coup ne l'entame. Affaiblis la Scorielle, puis Interagir pour la monter : Attaque lui "
          "fait cracher du feu, qui le fond.")
 CHANTS = "Des cristaux chantants : frappe-les dans l'ordre de leurs encoches, du plus grave au plus aigu."
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_cristal_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur: the beast under its shell, three timed levers, the alcove), spread along the region.
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
 LECON = "Une barrière de plasma : la Téléportation passe au travers. La seconde, entre deux lasers : attends qu'ils s'éteignent."
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
+_ou = {}     # 1er janvier: boss (type, variant) -> its room, in this pass of the world
+_vus = set()  # the rooms built in this pass
+_boss = {}   # room -> the boss (type, variant) whose arena it holds, None if it tried and it did not fit
+_candidats = {}
 
 
 # ----------------------------------------------------------------------------------------------------------- the plan
@@ -73,7 +85,9 @@ def _rng(R, quoi=""):
 
 
 def _salles(G):
-    return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
+    """The rooms of its own grid (800 salles par région: those of its suite, G.bande_neuve, have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and not neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
 
 
 def _chemin(G):
@@ -91,14 +105,143 @@ def _plan(G):
     route = ch[:-1]  # the den aside
     teleport = route[max(1, min(len(route) - 2, round(len(ch) * 0.2)))]
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     # The bronze keys on the way first, then in the rooms nearest the entry (a key lies on the floor: never behind a chest).
     cles = [r for r in route[1:] if r != teleport]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
     # Simulation 52: the second chest behind a resistant crystal, the third behind a melting one, a Scorielle beside it.
-    return {"chemin": ch, "teleport": teleport, "coffres": coffres, "cles": cles,
-            "scelle": coffres[1] if len(coffres) > 1 else None, "fonte": coffres[2] if len(coffres) > 2 else None}
+    scelle, fonte = coffres[1] if len(coffres) > 1 else None, coffres[2] if len(coffres) > 2 else None
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its suite's chests and keys
+        bande = G.progression_bande(ID)
+        coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
+    plan = {"chemin": ch, "teleport": teleport, "coffres": coffres, "cles": cles, "scelle": scelle, "fonte": fonte,
+            "boutiques": _boutiques(G, coffres + cles)}
+    if _candidats.get("G") is not G:  # one world: its candidates once (this plan is asked again at every room)
+        _candidats.update(G=G, boss=_boss_candidates(G, plan))
+    plan["boss"] = _candidats["boss"]
+    return plan
+
+
+def _boutiques(G, pris):
+    """800 salles par région (docs/OUTREMONDE_GRAND_MONDE.md, le remplissage): a shop every ≈ 100 rooms of its suite, in a
+    room on the way (not a dead end), spread by depth; nothing else of the plan in it, nothing delivered there since."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    neuves = sorted((r for r in G.rooms if G.region(r) == ID and neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
+    if not neuves:
+        return []
+    cachees = getattr(G, "hidden", ())
+    bons = [r for r in neuves if G.children.get(r) and r not in pris and r not in G.balises and r not in cachees
+            and not getattr(G.rooms[r], "couture", None) and r not in _livrees() and r not in _hotes()]
+    n = max(1, len(neuves) // 100)
+    pas = max(1, len(bons) // n)
+    return bons[pas // 2::pas][:n]
+
+
+@functools.lru_cache(maxsize=1)
+def _hotes():
+    """The rooms a hidden room delivered opens from, and those hidden rooms (outremonde_cachees_livres.txt)."""
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_cachees_livres.txt"), encoding="utf-8") as f:
+        return {r for c in json.load(f)["cachees"] for r in (c["id"], c["hote"])}
+
+
+@functools.lru_cache(maxsize=1)
+def _livrees():
+    """The rooms something was delivered in since they were built (a mechanism, a hidden room or its host, a catch-up
+    object, a carved passage of a form): an arena lays its room out again, so none of these ever holds one."""
+    import json
+    ici = os.path.dirname(os.path.abspath(__file__))
+    lire = lambda nom: json.load(open(os.path.join(ici, nom), encoding="utf-8"))
+    out = set(lire("outremonde_mecaniques_livres.txt")["salles"])  # (a recoin: its place is kept, _recoins)
+    out |= {o["salle"] for o in lire("outremonde_rattrapage_livres.txt")["objets"]}
+    for c in lire("outremonde_cachees_livres.txt")["cachees"]:
+        out |= {c["id"], c["hote"]}
+    for x0, y0, x1, y1 in lire("outremonde_formes_livres.txt").get("carves", ()):
+        for cx in range(x0 // 72, (x1 - 1) // 72 + 1):
+            for cy in range(y0 // 40, (y1 - 1) // 40 + 1):
+                out.add("r%d_%d" % (cx, cy))
+    return out
+
+
+def _recoins(G, rid):
+    """The recoins delivered in this room (outremonde_secrets_livres.txt): their places in tiles, and their pieces (px)."""
+    import outremonde_secrets as SEC
+    places, pieces = [], []
+    ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
+    for item in SEC._charger().get("salles", {}).get(rid, []):
+        x, F, w = item["place"]
+        places.append(SEC.emprise(item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w, item.get("double")))
+        pieces += [[o["rect"][0] + ox, o["rect"][1] + oy] + list(o["rect"][2:]) for o in item["objets"]
+                   if o["type"] not in SEC.CALMES]
+    return places, pieces
+
+
+def _boss_candidates(G, plan):
+    """1er janvier, the nine bosses besides Le Prisme: {(type, variant): [rooms]}. The rooms of one cell of the whole region
+    (its suite too) that the plan keeps nothing in, by depth, cut in nine stretches from the entry to the far end: each boss
+    its stretch, tried room after room in the order the rooms are built (the first one its arena fits in takes it)."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"]) | set(plan["boutiques"])
+    cachees = getattr(G, "hidden", ())
+    libres = [r for r in G.rooms if G.region(r) == ID and G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+              and r not in cachees and not getattr(G.rooms[r], "couture", None) and r not in _livrees()]
+    libres.sort(key=lambda r: (G.depth.get(r, 0), r))
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
+
+
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « cristal »), laid as the catalogue lays
+    it, in the region's crystal; False, all as before, if it does not fit. A boss room is chosen by the plan, not drawn: the
+    rules of the draw (how many of a type, how far apart) do not judge it here."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, K.essai
+    K.ROCK, K.BRANCH, K.essai = ROCHE, CORNICHE, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde cristal boss %s %s %d" % (R.id, kind, v))
+    places, pieces = _recoins(G, R.id)
+    for x0, y0, x1, y1 in places:  # a recoin delivered here keeps its place: the arena is laid around it
+        R.take(x0 - 1, y0 - 1, x1 + 1, y1 + 1)
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        import outremonde_secrets as SEC
+        for o in objets[n0:]:
+            if o["type"] not in SEC.CALMES and o["type"] != "enemy" and any(SEC.touche(o["rect"], q) for q in pieces):
+                raise S.Impossible("sur un recoin livré")
+        # Built, it is judged as K.verifier will judge it once the world is made (two rooms that shut Nova in, far apart…):
+        # a fault, and it is undone here, the boss going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_CRISTAL_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("cristal : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/monolithe_boss.ogg"  # Le Prisme's: the music of the Cavernes' bosses
+    return True
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -456,6 +599,20 @@ def _fonderie(R, G, butin):
     return chest, c, (sx + 0.5, F)
 
 
+def _boutique(R, G):
+    """800 salles par région: Lumen's stall (« epicerie », as at the Seuil), on bare floor; rend son id, ou None si la salle
+    n'a pas la place (elle reste une salle ordinaire)."""
+    L, F = G.L, R.F
+    x = _place(R, 8, 7, 2)
+    if x is None:
+        return None
+    m = L.obj("om_marchand", [(x + 1) * T + 16, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+    L.light(x + 4, F - 5, QUARTZ, 90, 0.12)
+    R.take(x - 1, F - 7, x + 9, F)
+    G.K.calme(R, x - 1, F - 7, x + 9, F)
+    return m
+
+
 def _cle(R, G):
     L, F = G.L, R.F
     x = _place(R, 3, 5, 2)
@@ -481,7 +638,7 @@ def batir(R, G):
     gardes, scelles = [], []  # scelles: (what, the crystal in front of it)
     fonte = chants = None
     if R.id in plan["coffres"]:
-        butin = BOIS[plan["coffres"].index(R.id)]
+        butin = BOIS[plan["coffres"].index(R.id) % len(BOIS)]
         if R.id == plan["fonte"]:
             fonte = _fonderie(R, G, butin)
         if fonte:
@@ -494,6 +651,25 @@ def batir(R, G):
         gardes.append(_cle(R, G))
     if R.id == plan["teleport"]:
         gardes.append(_tablette(R, G, "teleport", TELEPORT))
+    if R.id in plan["boutiques"]:
+        gardes.append(_boutique(R, G))
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+    _vus.add(R.id)
+    for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
+        if R.id in salles:
+            _boss[R.id] = None
+            if quoi not in _ou and _arene(R, G, quoi):
+                _boss[R.id] = quoi
+                _ou[quoi] = R.id
+                # Its neighbours read the kind it would have had (drawn as below, from the same stream): the rooms around
+                # an arena are built as before it, what was delivered in them stays where it is.
+                voisins = {_genre.get(n) for n in G.way.get(R.id, ())}
+                choix = [g for g in GENRES if g not in voisins] or list(GENRES)
+                _genre[R.id] = choix[rng.randrange(len(choix))]
+                print("cristal : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+                return
     if R.id == plan["chemin"][0]:  # the entry: a halte, a few shards, nothing in the way
         _genre[R.id] = "entree"
         _druses(R, G, rng)
@@ -558,6 +734,8 @@ AIR = ("prismouche", "plasmide")
 def peupler(R, G, m):
     """3 to 10 creatures by the room's size, by draws of their own (nothing else moves): on the floor, on the tops of the
     druses and the capitals (the Lentillard, rooted; the Drusard on the widest), and in the air."""
+    if (R.fiche or {}).get("type") in ("champion", "seigneur"):  # 1er janvier: the boss is alone in its arena
+        return 0
     L, F = G.L, R.F
     rng = random.Random("outremonde cristal peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 9) + rng.randint(0, 1)
@@ -607,7 +785,59 @@ def peupler(R, G, m):
         if len(poses) >= veut:
             break
         pose(rng.choice(AIR), x, y, 3)
-    return len(poses)
+    return len(poses) + seconde_vague(R, G, libre, poses, sols, air)
+
+
+# 1er janvier, the second wave (tools/contentgen/outremonde_cristal_creatures.py): twelve creatures more, and the rare ones of
+# the first (the Drusard, the Ricochelle) more often. Their own draws, on the places the first wave left free: nothing laid
+# before moves. The heavy ones (the Stalagmard, the Miroiton) on the floor or a wide top only.
+SOL2 = ("quartzelle", "tailleroc", "lamelle", "amethis", "irisard", "quartzelle", "lamelle", "ricochelle")
+LOURDS2 = ("stalagmard", "miroiton", "drusard")
+HAUT2 = ("amethis", "irisard", "tailleroc", "quartzelle")  # on the tops of the druses and the capitals
+AIR2 = ("scintille", "luminelle", "facettin", "plasmeduse", "givrelle", "scintille", "facettin", "plasmeduse")
+
+
+def seconde_vague(R, G, libre, poses, sols, air):
+    """2 to 4 creatures more by the room's size, on the places still free; returns how many. None in a room something was
+    hosting a hidden room delivered: its door keeps the ground free before it (a recoin minds no creature)."""
+    if R.id in _hotes():
+        return 0
+    L, F = G.L, R.F
+    rng = random.Random("outremonde cristal seconde vague " + R.id)
+    veut = {1: 2, 2: 3, 3: 3}.get(R.cases[0] * R.cases[1], 4) + rng.randint(0, 1)
+    n, lourds = 0, 0
+
+    def pose(kind, x, y, patrol):
+        nonlocal n
+        w, h = enemy_size(kind)
+        if n >= veut or not libre(x, y, w, h):
+            return False
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
+        poses.append((x, y))
+        n += 1
+        return True
+
+    for x0, x1, y in rng.sample(sols, len(sols)):
+        if n >= veut * 2 // 3:
+            break
+        if y < F and rng.random() < 0.5:
+            if lourds < 1 and x1 - x0 >= 9 and rng.random() < 0.3:
+                lourds += pose(rng.choice(LOURDS2), (x0 + x1) / 2, y, max(0, (x1 - x0) // 2 - 3))
+            else:
+                pose(rng.choice(HAUT2), (x0 + x1) / 2, y, max(0, (x1 - x0) // 2 - 2))
+    spots = G.floor_spots(R, 3)
+    for x in rng.sample(spots, len(spots)):
+        if n >= veut - 1:
+            break
+        if lourds < 1 and rng.random() < 0.25:
+            lourds += pose(rng.choice(LOURDS2), x + 1.5, F, rng.randint(2, 4))
+        else:
+            pose(rng.choice(SOL2), x + 1.5, F, rng.randint(2, 5))
+    for x, y in rng.sample(air, len(air)):
+        if n >= veut:
+            break
+        pose(rng.choice(AIR2), x, y, 3)
+    return n
 
 
 # ------------------------------------------------------------------------------------------------------------- the den

@@ -1,0 +1,108 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chaconne",
+  "name": "Chaconne",
+  "description": "Un chariot d'atelier cuirassé de plaques d'émail, qui roule sur ses petites roues : deux plaques à casser par devant, une poupe sans plaque où bat son cœur. Il tire les rivets de ses plaques.",
+  "family": "heavy",
+  "animation": "animations/chaconne.json",
+  "size": [
+    30,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 31,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 300,
+  "attackRange": 288,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 100,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "clous_de_latte",
+      "name": "Rivets de plaque",
+      "type": "spread",
+      "damage": 1,
+      "range": 288,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.28,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "picot_tournant",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 14,
+      "lead": 0.85,
+      "origin": [
+        12,
+        -10
+      ],
+      "knockback": 130,
+      "sound": "sounds/story_tick.wav",
+      "gravity": 0,
+      "projectileRadius": 4.5,
+      "hitEffect": "charge_spark"
+    },
+    {
+      "id": "coup_de_pied_de_banc",
+      "name": "Coup d'étrave",
+      "type": "melee",
+      "damage": 2,
+      "range": 34,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 200,
+      "sound": "sounds/story_tock.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "armorPlates": {
+    "plates": 2,
+    "plateHp": 1,
+    "weakBack": true
+  },
+  "outremonde": "cite"
+}

@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "courante",
+  "name": "Courante",
+  "description": "Un boîtier de montre refermé qui vole sur deux pales d'acier : ses coups te démontent un pouvoir quelques secondes. Abats-le, il te revient.",
+  "family": "flying",
+  "animation": "animations/courante.json",
+  "size": [
+    16,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 68,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 315,
+  "attackRange": 110,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tour_de_courante",
+      "name": "Coup de boîtier",
+      "type": "lunge",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 468,
+      "minRange": 0,
+      "knockback": 150,
+      "sound": "sounds/lever.wav",
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "stealPower": {
+    "seconds": 6
+  },
+  "outremonde": "cite"
+}

@@ -1,0 +1,105 @@
+{
+  "format": "cosmic.enemy",
+  "id": "menuet",
+  "name": "Menuet",
+  "description": "Une burette d'huile des ateliers, qui trotte sur ses deux pieds, sa mèche sur le dos. Au premier coup sa mèche s'allume : trois secondes, et elle éclate avec toutes ses sœurs autour.",
+  "family": "ground",
+  "animation": "animations/menuet.json",
+  "size": [
+    16,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 29,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 240,
+  "attackRange": 26,
+  "loseRange": 528,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pointe_de_cylindre",
+      "name": "Coup de bec",
+      "type": "melee",
+      "damage": 2,
+      "range": 26,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 160,
+      "sound": "sounds/story_tick.wav"
+    },
+    {
+      "id": "bond_vise",
+      "name": "Bond",
+      "type": "leap",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.6,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 4.0,
+      "weight": 0.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150,
+      "leapTime": 0.6,
+      "lead": 0.6,
+      "minRange": 40,
+      "projectileSpeed": 220
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fuse": {
+    "seconds": 3,
+    "trigger": "hit",
+    "radius": 56,
+    "damage": 2,
+    "knockback": 280,
+    "chain": true,
+    "effect": "charge_spark",
+    "sound": "sounds/story_gong.wav"
+  },
+  "outremonde": "cite"
+}

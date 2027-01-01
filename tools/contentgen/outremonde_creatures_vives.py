@@ -28,9 +28,15 @@ Mesure : tests/test_creature_bench.cpp (COSMIC_CREATURE_BENCH=1), chiffres dans 
 vives »."""
 
 OUVERTES = {"racines", "conduits", "sables", "forge", "lacs", "nuages"}
+OUVERTES |= {"jardins"}  # 1er janvier : le bestiaire définitif des Jardins à l'envers (prêts à ouvrir)
 OUVERTES |= {"cristal"}  # 1er janvier : les Cavernes de cristal, prêtes à ouvrir (leurs vingt créatures)
+OUVERTES |= {"coeur"}  # 1er janvier : le Cœur, prêt à ouvrir (ses vingt créatures)
+OUVERTES.add("cite")  # la Cité des engrenages, prête à ouvrir : ses vingt créatures aussi vives
 SANS_BOND = {"cupule", "tuteur", "perlaguet", "belladone", "virevolte"}
 SANS_BOND |= {"refletin"}  # 1er janvier : l'écho de Nova refait son chemin, il ne choisit aucune attaque
+# 1er janvier : les tirs qui montent des Jardins à l'envers (la bruine, la bave, l'arrosoir) gardent leur visée : partis à
+# l'horizontale, leur gravité à l'envers les porte vers Nova au plafond ; visés vers elle, ils passeraient au-dessus.
+MONTANTS_DROITS = {"jardins"}
 
 DROITS = {"projectile", "spread", "spiral"}
 GRAVES = {"projectile", "spread", "spiral"}
@@ -82,7 +88,8 @@ def vivifier(d):
             if g:
                 a["gravity"] = round(g * (w / v) ** 2)  # le même chemin, parcouru plus vite
             a["projectileSpeed"] = w
-        if a.get("homing", 0) <= 0:
+        montant = a.get("gravity", 0) < 0 and d.get("outremonde") in MONTANTS_DROITS
+        if a.get("homing", 0) <= 0 and not montant:
             if t in ("projectile", "spread"):
                 a["lead"] = max(a.get("lead", 0.0), 0.85)
             elif t == "arc":

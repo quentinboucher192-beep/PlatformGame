@@ -1,0 +1,210 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chambre_close",
+  "name": "La Chambre close",
+  "description": "Une chambre du Cœur debout sur quatre piliers de pierre chair : ses valves claquent sur ce qui passe, et quand elle retombe de tout son poids, ses fils tissent une cage autour de toi.",
+  "family": "miniboss",
+  "animation": "animations/chambre_close.json",
+  "size": [
+    50,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "claque_de_valve",
+      "name": "Claque de valve",
+      "type": "melee",
+      "damage": 5,
+      "range": 62,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "stun": 0.6,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "chute_de_chambre",
+      "name": "Chute de la chambre",
+      "type": "leap",
+      "damage": 5,
+      "range": 540,
+      "telegraph": 0.585,
+      "active": 1.4,
+      "recover": 0.7,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 60,
+      "projectileSpeed": 260,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 290,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "onde_de_chambre",
+      "name": "Onde de chambre",
+      "type": "slam",
+      "damage": 4,
+      "range": 160,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "projectileSpeed": 320,
+      "knockback": 250,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "cage_de_fils",
+      "name": "Cage de fils",
+      "type": "cage",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "duration": 3.2,
+      "radius": 110,
+      "height": 110,
+      "knockback": 200,
+      "projectileSpeed": 150,
+      "burstInterval": 0.4,
+      "projectile": "fil_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "sol_qui_saigne",
+      "name": "Le sol saigne",
+      "type": "eruption",
+      "damage": 3,
+      "range": 1100,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "projectileSpeed": 300,
+      "gravity": 430,
+      "count": 4,
+      "spread": 40,
+      "lead": 0.8,
+      "knockback": 190,
+      "projectile": "goutte_coeur",
+      "projectileRadius": 6,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "spores",
+      "hitEffect": "spores",
+      "poison": 6.0,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f4d0de",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
+  },
+  "boss": {
+    "title": "LA CHAMBRE CLOSE, OÙ LE CŒUR SE FERME",
+    "barColor": "#f4d0de",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Valves ouvertes",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "claque_de_valve",
+          "chute_de_chambre",
+          "onde_de_chambre",
+          "sol_qui_saigne"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#f4d0de"
+      },
+      {
+        "name": "Chambre close",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "claque_de_valve",
+          "chute_de_chambre",
+          "onde_de_chambre",
+          "cage_de_fils",
+          "sol_qui_saigne"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Chambre se ferme sur toi : ses fils tissent la cage !",
+        "lightColor": "#e070ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "coeur"
+}

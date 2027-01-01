@@ -100,7 +100,7 @@
       "name": "Cri strident",
       "type": "ring",
       "damage": 2,
-      "range": 160,
+      "range": 300,
       "telegraph": 0.585,
       "active": 1.1,
       "recover": 0.6,
