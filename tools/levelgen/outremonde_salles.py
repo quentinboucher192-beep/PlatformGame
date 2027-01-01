@@ -201,6 +201,9 @@ class K:
         # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
         # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
         arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
+        # 1er janvier : une région qui pose elle-même ses dix boss (son module, BOSS) : de même, bâtie après les autres, toutes
+        # leurs arènes la précèdent (ARENES_DE_MODULE)
+        arene = arene or (nom in ("champion", "seigneur") and self.region(r) in ARENES_DE_MODULE)
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
@@ -5052,11 +5055,14 @@ CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("
 SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
                         3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
                         5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les régions dont le module pose les arènes de leurs boss et qui se bâtissent après toutes les autres : ni
+# signature ni part ne comptent leurs arènes (K.interdit), comme aux Conduits (sinon la règle 3 les refuse toutes).
+ARENES_DE_MODULE = {"cristal"}
 # 1er janvier : les Cavernes de cristal à dix boss (tools/contentgen/outremonde_cristal_boss.py) ; leurs arènes sont posées par
 # le module de la région (outremonde_cristal.BOSS), dans les salles qu'il choisit. La Miroitière, le Chandelier et le
 # Kaléidoscope volent.
 CHAMPION["cristal"] = "facetteur"
-CHAMPIONS["cristal"] = {2: ("miroitiere", 30, 18, "coeur", True, True), 3: ("geode_mere", 30, 15, "cle", False, False),
+CHAMPIONS["cristal"] = {2: ("miroitiere", 30, 18, "coeur", True, True), 3: ("geode_mere", 30, 15, "coeur", False, False),
                         4: ("chandelier", 30, 18, "coeur", True, True)}
 SEIGNEURS["cristal"] = {1: ("dame_reflets", 28, 16, "coeur", False), 2: ("rayonneur", 28, 16, "cle", False),
                         3: ("plasmere", 30, 18, "coeur", False), 4: ("druse_roi", 30, 16, "cle", False),
