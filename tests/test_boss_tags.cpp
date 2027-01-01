@@ -249,3 +249,38 @@ TEST_CASE("boss tags: the level's boss keeps the HUD's big bar only; a boss out 
     d = draw(rig, hud, *w, settings);
     CHECK(d.tags.empty());
 }
+
+TEST_CASE("boss tags: a title (a region's name) never lies over the boss's bar, wherever the player put it") {
+    Rig rig;
+    rig.app.pushScene(std::make_unique<Blank>());
+    rig.size(1920, 1080);
+    auto w = arena(rig, true);
+    std::vector<Enemy*> g = guardians(*w, 290.0f, 420.0f);
+    CHECK(!g.empty());
+    if (g.empty()) return;
+    w->startBoss(*g[0]);
+    GameplaySettings settings = rig.g->settings.gameplay;
+    for (float y : {0.24f, 0.3f, 0.5f, 0.93f}) {
+        HudPlace& hp = settings.hud[HudElement::Boss];
+        hp.custom = true;
+        hp.x = 0.5f;
+        hp.y = y;
+        WorldMessage m;
+        m.style = WorldMessage::Style::Title;
+        m.text = "Le Cœur de l'Outremonde";
+        m.duration = 4.0f;
+        m.age = 1.0f;  // past its fade in
+        w->message(m);
+        Hud hud;
+        draw(rig, hud, *w, settings);
+        const Drawn d = draw(rig, hud, *w, settings);
+        CHECK(!d.bigBar.empty());
+        CHECK(hud.titleRects().size() == 1);
+        for (const Rect& t : hud.titleRects()) {
+            if (t.intersects(d.bigBar)) std::printf("  titre sur la barre du boss posée à %.2f de la hauteur\n", y);
+            CHECK(!t.intersects(d.bigBar));
+            CHECK(t.y >= 0.0f);
+            CHECK(t.bottom() <= rig.g->ui.screenH());
+        }
+    }
+}

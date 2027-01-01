@@ -1613,6 +1613,10 @@ void Hud::drawMessages(UIContext& ui, GameWorld& w) {
             case WorldMessage::Style::Boss: {
                 bool boss = m.style == WorldMessage::Style::Boss;
                 float y = ui.screenH() * (boss ? 0.36f : 0.26f);
+                // 2.251: never over the boss's bar, where the player put it (a region's name as its boss wakes)
+                const Rect& bossBar = drawn_[static_cast<size_t>(HudElement::Boss)];
+                if (bossBar.w > 0.0f && Rect{0, y - ui.s(60), ui.screenW(), ui.s(150)}.intersects(bossBar))
+                    y = bossBar.bottom() + ui.s(158) <= ui.screenH() ? bossBar.bottom() + ui.s(68) : bossBar.y - ui.s(98);
                 float slide = (1.0f - std::min(1.0f, m.age / 0.4f)) * ui.s(30);
                 // Titan 20 / Horloger 4: a giga-boss's in the colours of its arena (setBossTitleColors).
                 const Color bossText = bossTint_ ? bossTitle_ : Color{255, 120, 140, 255};
