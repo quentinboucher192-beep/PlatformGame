@@ -5036,6 +5036,14 @@ SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier
                       5: ("grue_noyee", 30, 16, "coeur", False)}
 SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
                       4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
+# 1er janvier : l'Archipel des lunes à dix boss (tools/contentgen/outremonde_archipel_boss.py) ; leurs arènes sont posées par le
+# module de la région (outremonde_archipel.BOSS), dans les salles qu'il choisit.
+CHAMPION["archipel"] = "bouc_meteore"
+CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "cle", False, False),
+                         4: ("albatros_orbite", 30, 18, "coeur", True, False)}
+SEIGNEURS["archipel"] = {1: ("mere_marees", 30, 18, "coeur", False), 2: ("veilleur_eclipse", 30, 18, "cle", True),
+                         3: ("grand_cometaire", 30, 16, "coeur", False), 4: ("avaleur_astres", 28, 16, "cle", False),
+                         5: ("roi_selenite", 28, 18, "coeur", False)}
 # 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
 # la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
 CHAMPION["ciel"] = "figure_proue"

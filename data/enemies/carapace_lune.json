@@ -1,0 +1,197 @@
+{
+  "format": "cosmic.enemy",
+  "id": "carapace_lune",
+  "name": "La Carapace-Lune",
+  "description": "Une tortue si vieille que sa carapace est devenue une petite lune, avec ses cratères et sa gravité : elle s'y roule en boule, tire le vide vers elle et crache une poussière qui empoisonne.",
+  "family": "miniboss",
+  "animation": "animations/carapace_lune.json",
+  "size": [
+    56,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 97,
+  "contactDamage": 3,
+  "speed": 49,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_tortue",
+      "name": "Morsure de tortue",
+      "type": "lunge",
+      "damage": 4,
+      "range": 160,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 280,
+      "sound": "sounds/story_stone.wav",
+      "poison": 5.0,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "roulade_lunaire",
+      "name": "Roulade lunaire",
+      "type": "shell",
+      "damage": 3,
+      "range": 1600,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 440,
+      "bounces": 2,
+      "duration": 1.4,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 320,
+      "weight": 0.6,
+      "sound": "sounds/story_stone.wav",
+      "stun": 0.6
+    },
+    {
+      "id": "gravite",
+      "name": "Gravité",
+      "type": "vortex",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_gravite",
+      "attackAnim": "gravite",
+      "pull": 120,
+      "duration": 2.4,
+      "knockback": 240,
+      "sound": "sounds/inhale.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0
+    },
+    {
+      "id": "crachat_de_poussiere",
+      "name": "Crachat de poussière",
+      "type": "arc",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_gravite",
+      "attackAnim": "gravite",
+      "minRange": 0,
+      "projectileSpeed": 360,
+      "gravity": 760,
+      "count": 4,
+      "spread": 30,
+      "lead": 0.8,
+      "origin": [
+        24,
+        -16
+      ],
+      "knockback": 140,
+      "projectile": "motte",
+      "projectileRadius": 6,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "poison": 5.0,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA CARAPACE-LUNE, TORTUE DES ORBITES",
+    "barColor": "#ddd8c4",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Lune pleine",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_de_tortue",
+          "roulade_lunaire",
+          "gravite"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ddd8c4"
+      },
+      {
+        "name": "Lune lourde",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_de_tortue",
+          "roulade_lunaire",
+          "gravite",
+          "crachat_de_poussiere"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Carapace-Lune s'alourdit : tout le vide tombe vers elle !",
+        "lightColor": "#86d8d2"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}

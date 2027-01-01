@@ -21,11 +21,14 @@ n'attirent que Nova), la Cratérelle tient le sol, le Sautelune saute d'un bout 
 Ses propres tirages (random.Random(« outremonde archipel » + salle)) ; G.tiers, les étages d'éclats vers le haut, est
 celui du générateur (comme pour les Conduits).
 """
+import copy
 import math
+import os
 import random
 
 ID = "archipel"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir archipel to try it before)
+GRANDE = 760  # 800 salles par région (1er janvier): a band of about that many rooms under its grid (outremonde.py, GRANDES)
 # Its rows of the grid, from its first row (outremonde.py: ARCHIPEL), 23 columns, the letters of GRID. 36 rooms, the den of
 # La Fileuse d'orbites (O, two cells) at the end, by a door on its side.
 GRILLE = [
@@ -44,11 +47,25 @@ BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2], ["piece",
 GRAPPIN = "Le Grappin : vise une ancre et lance-le. D'une lune à l'autre, les ancres remplacent le sol."
 BOMBE = ("La Bombe plasma : elle rebondit et fait le tour d'une petite lune. Lance-la pour le rebond : "
          "une roche fissurée derrière un angle ne lui résiste pas.")
-GENRES = ("lunes", "ancres", "rochers", "crateres")
-SOL = ("sautelune", "sautelune", "craterelle")
-AIR = ("lunule", "lunule", "hameconne", "cometon", "eclipsine")
+GENRES = ("lunes", "ancres", "rochers", "crateres", "filins", "geysers", "eclipse")
+SOL = ("sautelune", "sautelune", "regolard", "gravilune", "astroche", "phasmelune")
+AIR = ("lunule", "lunule", "hameconne", "cometon", "eclipsine", "orbitelle", "bolidon", "maregrise", "selenelle", "nebulin",
+       "fusetoile", "crochelune")
+TOURELLES = ("volcanule", "craterelle")  # what stands still on a floor (a crater that spits, the mines' layer)
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_archipel_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur: the beast under its shell, three timed levers, the alcove), spread along the region,
+# its band included: the rooms are chosen from the tree (never from a place: the region moves when it opens).
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
+BOUTIQUE = 100    # a shop of Lumen (om_marchand « epicerie ») for about that many rooms of the band, next to a balise
+LUMEN = "Lumen vend aussi ici : mêmes articles qu'au Seuil, au même tarif. Les éclats sont la monnaie."
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
+_ou = {}     # boss (type, variant) -> its room, in this pass of the world
+_vus = set() # the rooms built in this pass
+_boss = {}   # room -> the boss (type, variant) whose arena it holds, None if it tried and it did not fit
+_candidats = {}
 
 
 # ----------------------------------------------------------------------------------------------------------- the plan
@@ -57,7 +74,9 @@ def _rng(R, quoi=""):
 
 
 def _salles(G):
-    return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
+    """The rooms of its own grid (800 salles par région: those of its band, G.bande_neuve, have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and not neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
 
 
 def _chemin(G):
@@ -75,12 +94,53 @@ def _plan(G):
     route = ch[:-1]  # the den aside
     grappin = route[max(1, min(len(route) - 2, round(len(ch) * 0.2)))]
     bombe = route[-1]
+    neuve = getattr(G, "bande_neuve", lambda r: False)
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r not in (grappin, bombe)]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    return {"chemin": ch, "grappin": grappin, "bombe": bombe, "coffres": coffres, "cles": cles}
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its band's chests and keys
+        bande = G.progression_bande(ID)
+        coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
+    plan = {"chemin": ch, "grappin": grappin, "bombe": bombe, "coffres": coffres, "cles": cles}
+    if _candidats.get("G") is not G:  # one world: its candidates once (this plan is asked again at every room)
+        _candidats.update(G=G, boss=_boss_candidates(G, plan), boutiques=_boutiques(G, plan))
+    plan["boss"], plan["boutiques"] = _candidats["boss"], _candidats["boutiques"]
+    return plan
+
+
+def _libres(G, plan):
+    """The rooms of one cell of the whole region (its band too) the plan keeps nothing in, by depth."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"])
+    cachees = set(getattr(G, "hidden", ()))
+    out = [r for r in G.rooms if G.region(r) == ID and G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+           and r not in cachees and not getattr(G.rooms[r], "couture", None) and r != "orbites"]
+    return sorted(out, key=lambda r: (G.depth.get(r, 0), r))
+
+
+def _boss_candidates(G, plan):
+    """The nine bosses besides the Fileuse: {(type, variant): [rooms]}. The free rooms of one cell (_libres) cut in nine
+    stretches from the entry to the far end: each boss its stretch, tried room after room in the order the rooms are built
+    (the first one its arena fits in takes it)."""
+    libres = _libres(G, plan)
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
+
+
+def _boutiques(G, plan):
+    """The rooms that may hold a shop of Lumen: in the band, one cell, next to a balise (the etal of the catalogue), one
+    list for each hundred rooms of the band, by depth (the first that has room takes it)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    bande = [r for r in _libres(G, plan) if neuve(r) and any(n in G.balises for n in G.way.get(r, ()))]
+    n = max(1, sum(1 for r in G.rooms if G.region(r) == ID and neuve(r)) // BOUTIQUE) if bande else 0
+    return [bande[len(bande) * i // n:len(bande) * (i + 1) // n] for i in range(n)]
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -125,9 +185,17 @@ def _preuves(R, G, buts=()):
 
 
 def _tablette(R, G, power, text):
+    """The tablet on its plinth of regolith (12 tiles of floor); in a room whose floor the passages crowd, on the bare floor
+    (8 tiles: a narrow room of the band)."""
     L, F = G.L, R.F
     x = _place(R, 12, 9, 2)
-    assert x is not None, "%s : pas de place pour la tablette" % R.id
+    if x is None:
+        x = _place(R, 8, 6, 0)
+        assert x is not None, "%s : pas de place pour la tablette (%s %s)" % (R.id, R.doors, R.holes)
+        t = L.power(x + 4, F - 1.5, power, text)
+        L.light(x + 4, F - 4, "#ffd98a", 150, 0.12)
+        R.take(x, F - 6, x + 8, F)
+        return t
     L.solid(x + 3, F - 2, x + 9, F, ROC)
     t = L.power(x + 6, F - 3.5, power, text)
     L.light(x + 6, F - 5, "#ffd98a", 150, 0.12)
@@ -139,7 +207,10 @@ def _tablette(R, G, power, text):
 def _coffre(R, G, butin):
     L, F = G.L, R.F
     x = _place(R, 4, 5, 3)
-    assert x is not None, "%s : pas de place pour le coffre" % R.id
+    if x is None:
+        x = _place(R, 4, 4, 0)
+    if x is None:  # a narrow room of the band whose passages take the floor: the generator's catch-up lays it elsewhere
+        return None
     c = L.obj("om_coffre", [x * G.T + 16, F * G.T - 32, 32, 32], props={"sorte": "bois", "butin": butin})
     L.light(x + 2, F - 2, OPALE, 60, 0.1)
     R.take(x - 1, F - 5, x + 5, F)
@@ -149,7 +220,10 @@ def _coffre(R, G, butin):
 def _cle(R, G):
     L, F = G.L, R.F
     x = _place(R, 3, 5, 2)
-    assert x is not None, "%s : pas de place pour la clé" % R.id
+    if x is None:
+        x = _place(R, 3, 4, 0)
+    if x is None:  # (the generator's catch-up lays it elsewhere)
+        return None
     k = L.obj("om_objet", [x * G.T + 24, F * G.T - 28, 16, 16], props={"objet": "clebronze", "n": 1})
     R.take(x - 1, F - 5, x + 4, F)
     return k
@@ -181,6 +255,65 @@ def _lune(R, G, cx, cy, rf, core, rng):
         L.oneway(cx - 3, cx + 3, y, ECLAT)
         R.take(cx - 4, y - 3, cx + 4, y + 1)
         _sol(R, cx - 3, cx + 3, y)
+
+
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « archipel »), laid as the catalogue
+    lays it, in the region's regolith and shards; False, all as before, if it does not fit. A boss room is chosen by the plan,
+    not drawn: the rules of the draw (how many of a type, how far apart) do not judge it here."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, getattr(K, "essai", None)
+    K.ROCK, K.BRANCH, K.essai = ROC, ECLAT, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde archipel boss %s %s %d" % (R.id, kind, v))
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        # Built, it is judged as K.verifier will judge it once the world is made: a fault, and it is undone here, the boss
+        # going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_ARCHIPEL_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("archipel : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/nyxara_boss.ogg"  # the Fileuse's: the music of the Archipel's bosses
+    for i in range(1 + R.cases[0] * 3):
+        L.light(R.X0 + 5 + i * 10, R.Y0 + 5 + (i % 3) * 7, LUNE, 110, 0.06)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "fireflies", 0.5)
+    return True
+
+
+def _boutique(R, G):
+    """A shop of Lumen (om_marchand « epicerie », as the etal of the catalogue): 14 tiles of floor, lamps, its sign; the way
+    to it proved. None if the floor has no room."""
+    L, F, T = G.L, R.F, G.T
+    x = _place(R, 14, 7, 1)
+    if x is None:
+        return None
+    R.take(x, F - 7, x + 14, F)
+    m = L.obj("om_marchand", [(x + 5) * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+    L.sign(x + 2, F, LUMEN)
+    for dx in (1, 8, 13):
+        L.light(x + dx, F - 5, "#ffd98a", 110, 0.08)
+    _sol(R, x, x + 14, F)
+    return (x + 8, F)
 
 
 # ------------------------------------------------------------------------------------------------------- the kinds
@@ -258,7 +391,72 @@ def _ancres(R, G, rng):
     _rochers(R, G, rng)
 
 
-GENRE = {"lunes": _lunes, "ancres": _ancres, "rochers": _rochers, "crateres": _crateres}
+def _filins(R, G, rng):
+    """Threads between the moons: a pillar of regolith (shards up to its top), and from its top a zip line down over a crater
+    to the far side; craters on the floor. The floor still crosses on foot."""
+    L, F = G.L, R.F
+    _crateres(R, G, rng)
+    for sens in rng.sample((1, -1), 2):
+        h = rng.choice((8, 10, 12))
+        x = R.X0 + 6 if sens > 0 else R.x1 - 9
+        bout = x + sens * rng.randint(18, 26)
+        a, b = (x - 1, bout + 2) if sens > 0 else (bout - 2, x + 4)
+        if not (R.X0 + 3 <= a and b <= R.x1 - 3) or not R.free(x - 1, F - h - 5, x + 4, F) or not R.free(a, F - h - 3, b, F - 4):
+            continue
+        L.solid(x, F - h, x + 3, F, ROC)
+        R.take(x - 1, F - h - 5, x + 4, F)
+        for k, y in enumerate(range(F - 4, F - h, -4)):  # éclats de lune up its side, one jump each
+            xo = x - 4 if sens > 0 else x + 3
+            if R.free(xo - 1, y - 2, xo + 5, y + 1):
+                L.oneway(xo, xo + 4, y, ECLAT)
+                R.take(xo - 1, y - 3, xo + 5, y + 1)
+                _sol(R, xo, xo + 4, y)
+        _sol(R, x, x + 3, F - h)
+        L.zipline(x + 1.5, F - h - 1, bout, F - 4)
+        R.take(a, F - h - 3, b, F - 4)
+        G.shards_over(min(x + 1.5, bout) + 2, max(x + 1.5, bout) - 2, (F - h + F - 4) / 2 + 1, 4)
+        break
+
+
+def _geysers(R, G, rng):
+    """Vents of moon dust: columns of rising air (updraft) from the floor between boulders, a high ledge of regolith over each
+    that the updraft carries Nova to, shards on it; boulders between."""
+    L, F = G.L, R.F
+    faits = 0
+    for a, b in _travees(R, 22, 12):
+        x = a + rng.randint(3, 5)
+        while x + 8 <= b - 3 and faits < 1 + R.cases[0]:
+            h = rng.choice((14, 16, 18))
+            if R.free(x - 1, F - h - 4, x + 8, F):
+                L.updraft(x + 1, x + 4, F - h - 2, F, strength=rng.choice((230, 260)))
+                c = x + 4
+                L.solid(c, F - h, c + 4, F - h + 1, ROC)
+                G.shards_over(c + 0.5, c + 3.5, F - h - 1.5, 2)
+                R.take(x - 1, F - h - 4, x + 8, F)
+                _sol(R, c, c + 4, F - h)
+                faits += 1
+            x += 8 + rng.randint(6, 10)
+    _rochers(R, G, rng)
+
+
+def _eclipse(R, G, rng):
+    """An eclipse: the room in shadow (dark_zone), a row of ledges that vanish under the feet high up, shards along it;
+    craters on the floor."""
+    L, F = G.L, R.F
+    L.dark_zone(R.X0, R.Y0, R.x1, R.F, 0.55)
+    y = F - 9
+    x = R.X0 + 6
+    while x + 5 <= R.x1 - 6:
+        if R.free(x - 1, y - 3, x + 6, y + 1):
+            L.vanish_floor(x, x + 4, y, delay=0.35, respawn=2.5)
+            R.take(x - 1, y - 3, x + 6, y + 1)
+            G.shards_over(x + 0.5, x + 3.5, y - 1.5, 2)
+        x += rng.randint(8, 10)
+    _crateres(R, G, rng)
+
+
+GENRE = {"lunes": _lunes, "ancres": _ancres, "rochers": _rochers, "crateres": _crateres, "filins": _filins,
+         "geysers": _geysers, "eclipse": _eclipse}
 
 
 def _lecon_grappin(R, G, rng):
@@ -294,12 +492,31 @@ def _lecon_bombe(R, G, rng):
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
-    R.archipel_sols = []
     plan = _plan(G)
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+    _vus.add(R.id)
+    for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
+        if R.id in salles:
+            _boss[R.id] = None
+            if quoi not in _ou and _arene(R, G, quoi):
+                _boss[R.id] = quoi
+                _ou[quoi] = R.id
+                _genre[R.id] = "arene"
+                print("archipel : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+                return
+    R.archipel_sols = []
     rng = _rng(R)
     gardes = []
+    for liste in plan["boutiques"]:  # a shop of Lumen: the first room of its list that has room (and no boss)
+        if R.id in liste and not any(_genre.get(r) == "boutique" for r in liste[:liste.index(R.id)]):
+            lieu = _boutique(R, G)
+            if lieu:
+                _genre[R.id] = "boutique"
+                gardes.append(lieu)
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G))
     if R.id == plan["grappin"]:
@@ -307,7 +524,9 @@ def batir(R, G):
     if R.id == plan["bombe"]:
         gardes.append(_tablette(R, G, "plasma_bomb", BOMBE))
     _ambiance(R, G, rng)
-    if R.id == plan["chemin"][0]:  # the entry: a halte, a few boulders, nothing that bites
+    if _genre.get(R.id) == "boutique":  # Lumen's floor: boulders around it, nothing that bites near him
+        _rochers(R, G, rng)
+    elif R.id == plan["chemin"][0]:  # the entry: a halte, a few boulders, nothing that bites
         _genre[R.id] = "entree"
         _rochers(R, G, rng)
     elif R.id == plan["grappin"]:
@@ -318,7 +537,7 @@ def batir(R, G):
         _lecon_bombe(R, G, rng)
     else:
         voisins = {_genre.get(n) for n in G.way.get(R.id, ())}
-        choix = [g for g in GENRES if g not in voisins] or list(GENRES)
+        choix = [g for g in GENRES if g not in voisins and (g != "eclipse" or rng.random() < 0.5)] or list(GENRES)
         genre = choix[rng.randrange(len(choix))]
         _genre[R.id] = genre
         GENRE[genre](R, G, rng)
@@ -328,6 +547,8 @@ def batir(R, G):
         G.shards_over(x0, x1, y - 1.5, min(3, x1 - x0 - 1))
         _sol(R, x0, x1, y)
     _preuves(R, G, [i for i in gardes if i])
+    if _genre.get(R.id) == "boutique":
+        R.archipel_calme = True  # peupler: nothing that bites by Lumen
 
 
 # ------------------------------------------------------------------------------------------------------- creatures
@@ -339,7 +560,7 @@ def peupler(R, G, m):
         return 0
     L, F = G.L, R.F
     rng = random.Random("outremonde archipel peuple " + R.id)
-    if _genre.get(R.id) == "entree":
+    if _genre.get(R.id) in ("entree", "arene") or getattr(R, "archipel_calme", False):
         return 0
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 9)
     pris = []
@@ -358,14 +579,17 @@ def peupler(R, G, m):
     sols = [s for s in R.archipel_sols if s[1] - s[0] >= 3 and dedans((s[0] + s[1]) / 2)]
     sols += [(x, x + 6, F) for x in G.floor_spots(R, 6) if dedans(x + 3)][::4]
     au_sol = max(1, veut // 3)
+    tourelle = R.cases[0] * R.cases[1] >= 2 or rng.random() < 0.35  # one crater that spits at most, in a wider room mostly
     for x0, x1, y in rng.sample(sols, len(sols)):
         if poses >= au_sol:
             break
         x = (x0 + x1) / 2
         if loin(x, y):
-            kind = rng.choice(SOL)
-            if pose(kind, x, y, 0 if kind == "craterelle" else max(0, (x1 - x0 - 2) // 2)):
+            kind = rng.choice(TOURELLES) if tourelle and x1 - x0 >= 4 else rng.choice(SOL)
+            fixe = kind in TOURELLES
+            if pose(kind, x, y, 0 if fixe else max(0, (x1 - x0 - 2) // 2)):
                 poses += 1
+                tourelle = tourelle and not fixe
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 22, R.F - 8, 3) if R.free(x - 1, y - 2, x + 2, y + 1)]
     gros = ["geodelune", "densette"] if R.cases[0] * R.cases[1] >= 2 else []
     rng.shuffle(gros)

@@ -9075,6 +9075,12 @@
    ]
   },
   {
+   "fr": "Astroche",
+   "where": [
+    "data/enemies/astroche.json"
+   ]
+  },
+  {
    "fr": "Astronaute ambre",
    "where": [
     "data/online/avatars.json"
@@ -13084,6 +13090,12 @@
    ]
   },
   {
+   "fr": "Avaler le vide",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
    "fr": "Avaloir",
    "where": [
     "data/enemies/avaloir.json"
@@ -14589,6 +14601,12 @@
    ]
   },
   {
+   "fr": "Battement d'anneau",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
    "fr": "Battement éblouissant",
    "where": [
     "data/enemies/luminelle.json"
@@ -15426,6 +15444,12 @@
    ]
   },
   {
+   "fr": "Bolidon",
+   "where": [
+    "data/enemies/bolidon.json"
+   ]
+  },
+  {
    "fr": "Bolivie",
    "where": [
     "data/online/countries.json",
@@ -15570,6 +15594,12 @@
    ]
   },
   {
+   "fr": "Bond du bouc",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
    "fr": "Bond du Colosse",
    "where": [
     "data/enemies/colosse_givre.json"
@@ -15619,6 +15649,12 @@
    "fr": "Bond griffu",
    "where": [
     "data/enemies/taupe_ombre.json"
+   ]
+  },
+  {
+   "fr": "Bond lourd",
+   "where": [
+    "data/enemies/gravilune.json"
    ]
   },
   {
@@ -18065,7 +18101,8 @@
   {
    "fr": "Cage de lumière",
    "where": [
-    "data/enemies/rayonneur.json"
+    "data/enemies/rayonneur.json",
+    "data/enemies/veilleur_eclipse.json"
    ]
   },
   {
@@ -23306,6 +23343,12 @@
    ]
   },
   {
+   "fr": "Charge d'astroche",
+   "where": [
+    "data/enemies/astroche.json"
+   ]
+  },
+  {
    "fr": "Charge d'écusson",
    "where": [
     "data/enemies/ecussonne.json"
@@ -24871,6 +24914,12 @@
    "fr": "Chute de cloche",
    "where": [
     "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
+   "fr": "Chute de comète",
+   "where": [
+    "data/enemies/grand_cometaire.json"
    ]
   },
   {
@@ -28294,6 +28343,12 @@
    ]
   },
   {
+   "fr": "Comètes verrouillées",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
    "fr": "Comételle",
    "where": [
     "data/enemies/cometelle.json"
@@ -30173,6 +30228,18 @@
    ]
   },
   {
+   "fr": "Cornes brûlantes",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
+   "fr": "Cornes froides",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
    "fr": "Cornevent",
    "where": [
     "data/enemies/cornevent.json"
@@ -31047,6 +31114,12 @@
    ]
   },
   {
+   "fr": "Coup d'ailes",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
    "fr": "Coup d'argent",
    "where": [
     "data/enemies/lepisme.json"
@@ -31115,6 +31188,7 @@
   {
    "fr": "Coup de bec",
    "where": [
+    "data/enemies/albatros_orbite.json",
     "data/enemies/brisaile.json"
    ]
   },
@@ -31203,6 +31277,7 @@
   {
    "fr": "Coup de cornes",
    "where": [
+    "data/enemies/bouc_meteore.json",
     "data/enemies/tonnant.json"
    ]
   },
@@ -31472,6 +31547,12 @@
    "fr": "Coup de râteau",
    "where": [
     "data/enemies/epouvantail.json"
+   ]
+  },
+  {
+   "fr": "Coup de régolithe",
+   "where": [
+    "data/enemies/regolard.json"
    ]
   },
   {
@@ -32590,6 +32671,12 @@
    ]
   },
   {
+   "fr": "Crachat d'astres",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
    "fr": "Crachat d'ombre",
    "where": [
     "data/enemies/mangelampe.json"
@@ -32632,6 +32719,7 @@
   {
    "fr": "Crachat de comète",
    "where": [
+    "data/enemies/bolidon.json",
     "data/enemies/cometon.json"
    ]
   },
@@ -32639,6 +32727,12 @@
    "fr": "Crachat de fonte",
    "where": [
     "data/enemies/fondelle.json"
+   ]
+  },
+  {
+   "fr": "Crachat de lunettes",
+   "where": [
+    "data/enemies/gravilune.json"
    ]
   },
   {
@@ -32664,6 +32758,7 @@
   {
    "fr": "Crachat de poussière",
    "where": [
+    "data/enemies/carapace_lune.json",
     "data/enemies/cocondre.json"
    ]
   },
@@ -32741,6 +32836,18 @@
    "fr": "Crasse vive",
    "where": [
     "data/enemies/crassiere.json"
+   ]
+  },
+  {
+   "fr": "Cratère",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
+   "fr": "Cratères en feu",
+   "where": [
+    "data/enemies/roi_selenite.json"
    ]
   },
   {
@@ -32899,6 +33006,12 @@
    ]
   },
   {
+   "fr": "Crins de glace",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
    "fr": "Crissel",
    "where": [
     "data/enemies/crissel.json"
@@ -32981,6 +33094,12 @@
    "fr": "Croc de levage",
    "where": [
     "data/enemies/croquepalan.json"
+   ]
+  },
+  {
+   "fr": "Crochelune",
+   "where": [
+    "data/enemies/crochelune.json"
    ]
   },
   {
@@ -47908,6 +48027,12 @@
    ]
   },
   {
+   "fr": "Faim d'astres",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
    "fr": "Faim d'ombre",
    "where": [
     "data/enemies/mangelampe.json"
@@ -47923,6 +48048,12 @@
    "fr": "Faim des dunes",
    "where": [
     "data/enemies/charognard.json"
+   ]
+  },
+  {
+   "fr": "Faim lente",
+   "where": [
+    "data/enemies/avaleur_astres.json"
    ]
   },
   {
@@ -48264,9 +48395,21 @@
    ]
   },
   {
+   "fr": "Fauche d'ombre",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
    "fr": "Fauche d'épervière",
    "where": [
     "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "Fauche de phasme",
+   "where": [
+    "data/enemies/phasmelune.json"
    ]
   },
   {
@@ -49685,7 +49828,14 @@
    "fr": "Filaments",
    "where": [
     "data/enemies/mere_brume.json",
+    "data/enemies/mere_marees.json",
     "data/enemies/plasmeduse.json"
+   ]
+  },
+  {
+   "fr": "Filaments gris",
+   "where": [
+    "data/enemies/maregrise.json"
    ]
   },
   {
@@ -50535,6 +50685,12 @@
    "fr": "FONDERIE ÉTEINTE",
    "where": [
     "data/levels/pyralis_03.json"
+   ]
+  },
+  {
+   "fr": "Fondre en poussière",
+   "where": [
+    "data/enemies/nebulin.json"
    ]
   },
   {
@@ -51814,6 +51970,12 @@
    ]
   },
   {
+   "fr": "Fusétoile",
+   "where": [
+    "data/enemies/fusetoile.json"
+   ]
+  },
+  {
    "fr": "Fémur fendu",
    "where": [
     "data/raids/asterion/jambe_droite/branch.json"
@@ -52101,6 +52263,12 @@
    "fr": "Galeries, Cité",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Galop de glace",
+   "where": [
+    "data/enemies/grand_cometaire.json"
    ]
   },
   {
@@ -52762,6 +52930,12 @@
    "fr": "Gerbe de brume",
    "where": [
     "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "Gerbe de comètes",
+   "where": [
+    "data/enemies/volcanule.json"
    ]
   },
   {
@@ -54581,6 +54755,7 @@
    "where": [
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/kraken.json",
+    "data/enemies/mere_marees.json",
     "data/enemies/pyrogyre.json"
    ]
   },
@@ -54743,6 +54918,12 @@
    ]
   },
   {
+   "fr": "Gravilune",
+   "where": [
+    "data/enemies/gravilune.json"
+   ]
+  },
+  {
    "fr": "Gravir la Montée",
    "where": [
     "ui/screens/HorlogerDome.cpp"
@@ -54814,6 +54995,7 @@
   {
    "fr": "Gravité",
    "where": [
+    "data/enemies/carapace_lune.json",
     "data/enemies/singularis.json",
     "data/raids/essais/bibliothecaire/zone_1.json",
     "data/raids/horloger/archives/zone_2.json",
@@ -56175,6 +56357,12 @@
    "fr": "Hameçon",
    "where": [
     "data/enemies/hameconne.json"
+   ]
+  },
+  {
+   "fr": "Hameçon d'or",
+   "where": [
+    "data/enemies/crochelune.json"
    ]
   },
   {
@@ -62264,6 +62452,24 @@
    ]
   },
   {
+   "fr": "L'Albatros d'orbite",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
+   "fr": "L'Albatros d'orbite resserre son vol : ses lunes tournent autour de lui !",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
+   "fr": "L'ALBATROS D'ORBITE, AILES DE L'ARCHIPEL",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
    "fr": "L'Albatros de suie",
    "where": [
     "data/enemies/albatros.json"
@@ -62756,6 +62962,24 @@
    "fr": "L'avalanche dévale au ralenti ! Montez sur les corniches",
    "where": [
     "data/raids/horloger/glacier/zone_1.json"
+   ]
+  },
+  {
+   "fr": "L'Avaleur d'astres",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
+   "fr": "L'Avaleur d'astres ouvre grand : il avale tout le vide !",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
+   "fr": "L'AVALEUR D'ASTRES, GUEULE DES CRATÈRES",
+   "where": [
+    "data/enemies/avaleur_astres.json"
    ]
   },
   {
@@ -65102,6 +65326,24 @@
    ]
   },
   {
+   "fr": "La Carapace-Lune",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
+   "fr": "La Carapace-Lune s'alourdit : tout le vide tombe vers elle !",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
+   "fr": "LA CARAPACE-LUNE, TORTUE DES ORBITES",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
    "fr": "La carte agrandie de la zone et de la branche, et le menu du raid (ce qu'il reste à faire, zones terminées, journal, groupe, titan), pendant un raid : le groupe continue à jouer. Dans un test : la roue d'ordres aux joueurs simulés et leurs pensées.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -66988,6 +67230,24 @@
    ]
   },
   {
+   "fr": "La Mante d'éclipse",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
+   "fr": "La Mante d'éclipse éteint le ciel : ses éclats tournent en spirale !",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
+   "fr": "LA MANTE D'ÉCLIPSE, FAUX DU SOLEIL NOIR",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
    "fr": "La Mante de cendre",
    "where": [
     "data/enemies/mante_cendre.json"
@@ -67352,6 +67612,24 @@
    "fr": "La mâchoire est à nous ! Orbite gauche en haut, orbite droite en bas.",
    "where": [
     "data/raids/asterion/crane/zone_1.json"
+   ]
+  },
+  {
+   "fr": "La Mère des marées",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
+   "fr": "La Mère des marées se gonfle : ses perles tournent autour d'elle !",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
+   "fr": "LA MÈRE DES MARÉES, CŒUR DES LUNES",
+   "where": [
+    "data/enemies/mere_marees.json"
    ]
   },
   {
@@ -70250,6 +70528,24 @@
    ]
   },
   {
+   "fr": "Le Bouc-Météore",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
+   "fr": "Le Bouc-Météore frappe le sol : le ciel lui rend ses pierres !",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
+   "fr": "LE BOUC-MÉTÉORE, CORNES DE L'ARCHIPEL",
+   "where": [
+    "data/enemies/bouc_meteore.json"
+   ]
+  },
+  {
    "fr": "le Bouclier",
    "where": [
     "game/levels/CampaignPipeline.cpp"
@@ -72761,6 +73057,24 @@
    "fr": "Le gouffre est trop large : enchaînez les ancrages au grappin (Interagir), ou planez.",
    "where": [
     "data/levels/glacior_01.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Cométaire",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Cométaire s'embrase : le ciel tombe en comètes !",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
+   "fr": "LE GRAND COMÉTAIRE, CRINIÈRE DE L'ARCHIPEL",
+   "where": [
+    "data/enemies/grand_cometaire.json"
    ]
   },
   {
@@ -75441,6 +75755,24 @@
    ]
   },
   {
+   "fr": "Le Roi-Sélénite",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
+   "fr": "Le Roi-Sélénite se lève : ses cratères s'embrasent !",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
+   "fr": "LE ROI-SÉLÉNITE, TRÔNE DE PIERRE DE LUNE",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
    "fr": "Le Rongefer",
    "where": [
     "data/enemies/rongefer.json"
@@ -76646,6 +76978,24 @@
    "fr": "Le vaisseau amiral sombre : l'Amiral frappe coup sur coup ! Tiens-toi loin du bord.",
    "where": [
     "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Le Veilleur d'éclipse",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
+   "fr": "Le Veilleur d'éclipse ferme le ciel : ses reflets te cernent !",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
+   "fr": "LE VEILLEUR D'ÉCLIPSE, ŒIL DE LA NUIT",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
    ]
   },
   {
@@ -82084,9 +82434,22 @@
    ]
   },
   {
+   "fr": "Lune lourde",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
    "fr": "Lune pleine",
    "where": [
-    "data/enemies/berger_des_lunes.json"
+    "data/enemies/berger_des_lunes.json",
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
+   "fr": "Lunes en orbite",
+   "where": [
+    "data/enemies/albatros_orbite.json"
    ]
   },
   {
@@ -82969,6 +83332,12 @@
    ]
   },
   {
+   "fr": "Marée basse",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
    "fr": "Marée d'encre",
    "where": [
     "data/raids/horloger/archives/zone_1.json"
@@ -82978,6 +83347,12 @@
    "fr": "Marée d'encre toutes les 75 s au premier étage, à l'est (jusqu'à la réparation)",
    "where": [
     "data/raids/horloger/archives/branch.json"
+   ]
+  },
+  {
+   "fr": "Marée d'opale",
+   "where": [
+    "data/enemies/mere_marees.json"
    ]
   },
   {
@@ -83028,6 +83403,12 @@
    "fr": "Marée pilotée",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Marégrise",
+   "where": [
+    "data/enemies/maregrise.json"
    ]
   },
   {
@@ -86690,6 +87071,12 @@
    ]
   },
   {
+   "fr": "Morsure de tortue",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
    "fr": "Morsure de verre",
    "where": [
     "data/enemies/scolopendre.json"
@@ -86735,6 +87122,12 @@
    ]
   },
   {
+   "fr": "Morsure lourde",
+   "where": [
+    "data/enemies/crochelune.json"
+   ]
+  },
+  {
    "fr": "Morsure plongeante",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -86750,6 +87143,12 @@
    "fr": "Morsure pâle",
    "where": [
     "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
+   "fr": "Morsure ronde",
+   "where": [
+    "data/enemies/avaleur_astres.json"
    ]
   },
   {
@@ -86982,6 +87381,12 @@
    "fr": "Motte lourde",
    "where": [
     "data/enemies/enlisard.json"
+   ]
+  },
+  {
+   "fr": "Mottes lancées",
+   "where": [
+    "data/enemies/regolard.json"
    ]
   },
   {
@@ -91185,6 +91590,12 @@
    ]
   },
   {
+   "fr": "Nuit totale",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
    "fr": "Nul ne rallumera le relais. L'hiver des Anciens est éternel.",
    "where": [
     "data/levels/glacior_03.json"
@@ -91264,9 +91675,21 @@
    ]
   },
   {
+   "fr": "Nuée de poussière",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
    "fr": "Nuée de suie",
    "where": [
     "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "Nuée empoisonnée",
+   "where": [
+    "data/enemies/nebulin.json"
    ]
   },
   {
@@ -91403,6 +91826,12 @@
     "game/companion/Companion.cpp",
     "game/cosmetics/CreationLooks.cpp",
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Nébulin",
+   "where": [
+    "data/enemies/nebulin.json"
    ]
   },
   {
@@ -92421,6 +92850,7 @@
    "fr": "Onde de marée",
    "where": [
     "data/enemies/densette.json",
+    "data/enemies/mere_marees.json",
     "data/enemies/singularis.json"
    ]
   },
@@ -92482,6 +92912,12 @@
    "fr": "Onde gravitationnelle",
    "where": [
     "data/enemies/graviton.json"
+   ]
+  },
+  {
+   "fr": "Onde grise",
+   "where": [
+    "data/enemies/maregrise.json"
    ]
   },
   {
@@ -93070,6 +93506,12 @@
    ]
   },
   {
+   "fr": "Orbite basse",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
    "fr": "Orbite droite",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -93079,6 +93521,12 @@
    "fr": "Orbite gauche",
    "where": [
     "data/raids/asterion/crane/branch.json"
+   ]
+  },
+  {
+   "fr": "Orbitelle",
+   "where": [
+    "data/enemies/orbitelle.json"
    ]
   },
   {
@@ -96373,6 +96821,7 @@
   {
    "fr": "Pas d'éclipse",
    "where": [
+    "data/enemies/mante_eclipse.json",
     "data/enemies/nocturle.json"
    ]
   },
@@ -96554,6 +97003,12 @@
    "fr": "Pas de médaille",
    "where": [
     "ui/screens/ResultsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Pas de nuit",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
    ]
   },
   {
@@ -98794,6 +99249,12 @@
    ]
   },
   {
+   "fr": "Perles de marée",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
    "fr": "Personnage",
    "where": [
     "editors/level_editor/LevelEditorDialogs.cpp"
@@ -99414,6 +99875,12 @@
    ]
   },
   {
+   "fr": "Phasmelune",
+   "where": [
+    "data/enemies/phasmelune.json"
+   ]
+  },
+  {
    "fr": "Philippines",
    "where": [
     "data/online/countries.json",
@@ -99649,6 +100116,18 @@
    ]
   },
   {
+   "fr": "Pierre pâle",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
+   "fr": "Pierre vive",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
    "fr": "Pierre à rebours",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -99858,9 +100337,21 @@
    ]
   },
   {
+   "fr": "Piqué d'orbite",
+   "where": [
+    "data/enemies/albatros_orbite.json"
+   ]
+  },
+  {
    "fr": "Piqué d'éclair",
    "where": [
     "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "Piqué de bolide",
+   "where": [
+    "data/enemies/bolidon.json"
    ]
   },
   {
@@ -99874,6 +100365,12 @@
    "fr": "Piqué de brume",
    "where": [
     "data/enemies/cirrelle.json"
+   ]
+  },
+  {
+   "fr": "Piqué de couronne",
+   "where": [
+    "data/enemies/mante_eclipse.json"
    ]
   },
   {
@@ -99929,6 +100426,12 @@
    "fr": "Piqué du dragon",
    "where": [
     "data/enemies/pyrrhax.json"
+   ]
+  },
+  {
+   "fr": "Piqué filant",
+   "where": [
+    "data/enemies/fusetoile.json"
    ]
   },
   {
@@ -101532,6 +102035,7 @@
   {
    "fr": "Pluie de météores",
    "where": [
+    "data/enemies/bouc_meteore.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
    ]
@@ -102304,6 +102808,12 @@
    "fr": "Poing de magma",
    "where": [
     "data/enemies/pyroclast.json"
+   ]
+  },
+  {
+   "fr": "Poing de sélénite",
+   "where": [
+    "data/enemies/roi_selenite.json"
    ]
   },
   {
@@ -103985,6 +104495,12 @@
    ]
   },
   {
+   "fr": "Poussière de cratère",
+   "where": [
+    "data/enemies/astroche.json"
+   ]
+  },
+  {
    "fr": "Poussière tassée",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -104557,6 +105073,12 @@
    "where": [
     "data/enemies/titan.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Presses lunaires",
+   "where": [
+    "data/enemies/roi_selenite.json"
    ]
   },
   {
@@ -106864,6 +107386,12 @@
    ]
   },
   {
+   "fr": "Pénombre",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
    "fr": "Pépite",
    "where": [
     "game/companion/Companion.cpp"
@@ -107242,6 +107770,12 @@
    "fr": "queue",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Queue de glace",
+   "where": [
+    "data/enemies/grand_cometaire.json"
    ]
   },
   {
@@ -107814,6 +108348,12 @@
     "data/enemies/echo_archon_catacombs.json",
     "data/enemies/echo_thornwarden.json",
     "data/enemies/thornwarden.json"
+   ]
+  },
+  {
+   "fr": "Rafale d'étoile",
+   "where": [
+    "data/enemies/fusetoile.json"
    ]
   },
   {
@@ -109425,6 +109965,12 @@
    ]
   },
   {
+   "fr": "Rayon de sélénite",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
    "fr": "Rayon de {0} depuis le point rose, vers un joueur",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -110803,6 +111349,12 @@
    ]
   },
   {
+   "fr": "Reflets d'éclipse",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
    "fr": "Reflets d'étoile",
    "where": [
     "data/enemies/singularis.json"
@@ -111073,6 +111625,12 @@
    ]
   },
   {
+   "fr": "Regard",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
+   ]
+  },
+  {
    "fr": "Regard (laser)",
    "where": [
     "game/raid/BossHitboxes.cpp"
@@ -111106,6 +111664,12 @@
    "fr": "Regard de Skullmaw",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Regard noir",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
    ]
   },
   {
@@ -115384,6 +115948,12 @@
    ]
   },
   {
+   "fr": "Roulade lunaire",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
    "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -115798,6 +116368,12 @@
    "fr": "Ruée du ver",
    "where": [
     "data/enemies/bombyx.json"
+   ]
+  },
+  {
+   "fr": "Ruée météore",
+   "where": [
+    "data/enemies/bouc_meteore.json"
    ]
   },
   {
@@ -116966,6 +117542,12 @@
    "fr": "Régler le tir",
    "where": [
     "editors/level_editor/LevelEditorViewport.cpp"
+   ]
+  },
+  {
+   "fr": "Régolard",
+   "where": [
+    "data/enemies/regolard.json"
    ]
   },
   {
@@ -118734,6 +119316,12 @@
    "fr": "Sabliers",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sabot de feu",
+   "where": [
+    "data/enemies/grand_cometaire.json"
    ]
   },
   {
@@ -124860,7 +125448,8 @@
   {
    "fr": "Spirale d'éclats",
    "where": [
-    "data/enemies/kaleidoscope.json"
+    "data/enemies/kaleidoscope.json",
+    "data/enemies/mante_eclipse.json"
    ]
   },
   {
@@ -126981,6 +127570,12 @@
    ]
   },
   {
+   "fr": "Surgir",
+   "where": [
+    "data/enemies/avaleur_astres.json"
+   ]
+  },
+  {
    "fr": "Suriname",
    "where": [
     "data/online/countries.json",
@@ -127520,6 +128115,12 @@
    "fr": "Sélectionné :",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Sélénelle",
+   "where": [
+    "data/enemies/selenelle.json"
    ]
   },
   {
@@ -132430,6 +133031,12 @@
    ]
   },
   {
+   "fr": "Tour d'éclats",
+   "where": [
+    "data/enemies/orbitelle.json"
+   ]
+  },
+  {
    "fr": "Tour de cabestan",
    "where": [
     "data/enemies/cabestan.json"
@@ -133590,6 +134197,12 @@
    ]
   },
   {
+   "fr": "Trait de lune",
+   "where": [
+    "data/enemies/selenelle.json"
+   ]
+  },
+  {
    "fr": "Trait de miroir",
    "where": [
     "data/enemies/miroiton.json"
@@ -134104,6 +134717,12 @@
    "fr": "Tremblement de caméra",
    "where": [
     "game/levels/EventSystem.cpp"
+   ]
+  },
+  {
+   "fr": "Tremblement de cratère",
+   "where": [
+    "data/enemies/volcanule.json"
    ]
   },
   {
@@ -135614,6 +136233,12 @@
    ]
   },
   {
+   "fr": "Tête de feu",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
    "fr": "Tête de mort",
    "where": [
     "game/gameplay/BossBadge.cpp"
@@ -135704,6 +136329,12 @@
    "fr": "Un administrateur vous invite à un test de L'Horloger : répondre",
    "where": [
     "ui/screens/NotificationsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un albatros d'opale qui fait le tour des lunes sans jamais se poser : deux petites lunes tournent autour de lui, il pique droit sur toi et son coup d'ailes te rejette dans le vide.",
+   "where": [
+    "data/enemies/albatros_orbite.json"
    ]
   },
   {
@@ -135894,6 +136525,12 @@
    ]
   },
   {
+   "fr": "Un bolide grand comme un poing, qui fume encore de sa chute : il crache des comètes et pique droit sur toi.",
+   "where": [
+    "data/enemies/bolidon.json"
+   ]
+  },
+  {
    "fr": "Un boss garde au moins une phase.",
    "where": [
     "server/site/bosses.js"
@@ -135916,6 +136553,12 @@
    "fr": "Un boss qui change de phase hors de votre écran ne donne plus ni bannière ni son.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un bouc de régolithe dont les cornes sont deux météorites tombées sur lui : il fonce tête baissée, ouvre un cratère à chaque coup de sabot, et le ciel lui renvoie ses pierres.",
+   "where": [
+    "data/enemies/bouc_meteore.json"
    ]
   },
   {
@@ -136116,6 +136759,12 @@
    "fr": "Un colosse de basalte... Frappez-le après ses coups de marteau !",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Un colosse de pierre de lune assis sur le plus vieux rocher de l'Archipel : ses presses tombent du ciel, le sol s'ouvre en cratères de feu et son rayon rebondit d'une paroi à l'autre.",
+   "where": [
+    "data/enemies/roi_selenite.json"
    ]
   },
   {
@@ -137476,6 +138125,12 @@
    ]
   },
   {
+   "fr": "Un petit cratère qui respire encore : il ne bouge pas, mais il crache des comètes en gerbe et son sol tremble quand tu approches.",
+   "where": [
+    "data/enemies/volcanule.json"
+   ]
+  },
+  {
    "fr": "Un petit de la couvée de Pyrrhax, né d'une écaille brûlante. Il crache des boules de feu.",
    "where": [
     "data/enemies/dragonnet.json"
@@ -137530,6 +138185,12 @@
    ]
   },
   {
+   "fr": "Un petit nuage de poussière de lune qui a trouvé des yeux : sa nuée empoisonne qui la traverse, et il fond sur toi pour t'y noyer.",
+   "where": [
+    "data/enemies/nebulin.json"
+   ]
+  },
+  {
    "fr": "Un petit nuage noir qui gronde tout seul. Ses étincelles tombent autour de toi, et celle qui touche paralyse.",
    "where": [
     "data/enemies/orageon.json"
@@ -137539,6 +138200,12 @@
    "fr": "Un petit nœud de trois fils autour d'un caillou de pierre chair. Il trottine vers toi et te lance une boucle.",
    "where": [
     "data/enemies/nouette.json"
+   ]
+  },
+  {
+   "fr": "Un petit satellite vivant : trois éclats de lune lui tournent autour, puis il les lâche en éventail sur toi.",
+   "where": [
+    "data/enemies/orbitelle.json"
    ]
   },
   {
@@ -137563,6 +138230,12 @@
    "fr": "Un peu (1 à 4 images)",
    "where": [
     "game/tas/TasAdvice.cpp"
+   ]
+  },
+  {
+   "fr": "Un phasme d'opale, long comme une branche, qui se tient immobile sur les rochers : ses pattes fauchent de près et il lance ses éclats de loin.",
+   "where": [
+    "data/enemies/phasmelune.json"
    ]
   },
   {
@@ -137618,6 +138291,12 @@
    "fr": "Un poisson de la nuit entre les lunes. Il lance un hameçon de lumière qui te suit ; un coup le brise.",
    "where": [
     "data/enemies/hameconne.json"
+   ]
+  },
+  {
+   "fr": "Un poisson-lune à la lèvre percée d'un hameçon d'or : il lance un hameçon qui te suit, puis mord et t'alourdit.",
+   "where": [
+    "data/enemies/crochelune.json"
    ]
   },
   {
@@ -138014,6 +138693,12 @@
    ]
   },
   {
+   "fr": "Un scarabée dont la carapace est un petit cratère : il charge tête baissée et crache la poussière de son dos.",
+   "where": [
+    "data/enemies/astroche.json"
+   ]
+  },
+  {
    "fr": "Un scarabée dont les élytres sont deux lames de quartz. Il mord en courant, puis ouvre ses élytres et en lâche les éclats en éventail.",
    "where": [
     "data/enemies/quartzelle.json"
@@ -138189,6 +138874,12 @@
    ]
   },
   {
+   "fr": "Un tas de régolithe qui s'est mis à marcher : il frappe le sol à s'en fendre et lance ses mottes de poussière, qui empoisonnent.",
+   "where": [
+    "data/enemies/regolard.json"
+   ]
+  },
+  {
    "fr": "Un taureau noir aux ailes de nuée, les cornes chargées d'éclairs. Il fonce tête basse à travers le ciel, et son tonnerre roule jusqu'à toi.",
    "where": [
     "data/enemies/tonnant.json"
@@ -138319,6 +139010,12 @@
    "fr": "Un ventricule du Cœur d'Asterion, à nu quand ses artères sont tenues ensemble (ou sa supernova contenue) : le briser arrache au cœur une large part de sa vie, pour toutes les instances à la fois.",
    "where": [
     "data/enemies/asterion_ventricule.json"
+   ]
+  },
+  {
+   "fr": "Un ver des cratères, une gueule ronde bordée de dents de régolithe : il avale le vide et tout ce qui y flotte, et recrache une poussière de lune qui empoisonne.",
+   "where": [
+    "data/enemies/avaleur_astres.json"
    ]
   },
   {
@@ -138471,6 +139168,12 @@
    "fr": "Un œil brûlant de Skullmaw, à nu quand son propre regard l'aveugle. Chacun crevé lui arrache une part de sa vie.",
    "where": [
     "data/enemies/skullmaw_oeil.json"
+   ]
+  },
+  {
+   "fr": "Un œil immense pris dans un anneau de nuit, là où une lune passe devant l'autre : son regard balaie la salle, sa cage de lumière t'enferme, et ses reflets te mentent.",
+   "where": [
+    "data/enemies/veilleur_eclipse.json"
    ]
   },
   {
@@ -139035,6 +139738,12 @@
    ]
   },
   {
+   "fr": "Une comète qui a pris pied sur une lune et n'en est plus repartie : crinière de glace, sabots de feu. Il galope en laissant du givre, et les comètes tombent là où il t'a vu.",
+   "where": [
+    "data/enemies/grand_cometaire.json"
+   ]
+  },
+  {
    "fr": "Une comète rare offre un cosmétique : choisis-le.",
    "where": [
     "server/site/api.js",
@@ -139435,6 +140144,12 @@
    ]
   },
   {
+   "fr": "Une fée taillée dans la pierre de lune : son trait de lumière, court et vif, te paralyse, et ses éclats visent où tu vas.",
+   "where": [
+    "data/enemies/selenelle.json"
+   ]
+  },
+  {
    "fr": "Une gaffe de bord qui a pris vie, entourée d'une écharpe de brume. Elle jette son crochet et te tire vers elle, puis pique.",
    "where": [
     "data/enemies/gaffeline.json"
@@ -139504,6 +140219,12 @@
    "fr": "Une grande raie d'orage aux ailes de nuée, le ventre zébré d'éclairs. Elle plane au-dessus de toi, puis plonge : derrière elle, l'air garde sa foudre un moment.",
    "where": [
     "data/enemies/eclairaie.json"
+   ]
+  },
+  {
+   "fr": "Une grenouille de lune si lourde qu'elle fait trembler le rocher en retombant : elle bondit sur toi et crache de petites lunes.",
+   "where": [
+    "data/enemies/gravilune.json"
    ]
   },
   {
@@ -139820,6 +140541,12 @@
    ]
   },
   {
+   "fr": "Une mante faite de l'ombre d'une lune sur une autre, ses faux bordées de la couronne du soleil : elle disparaît et reparaît dans ton dos, et ses éclats tournent en brûlant.",
+   "where": [
+    "data/enemies/mante_eclipse.json"
+   ]
+  },
+  {
    "fr": "Une mante religieuse de cendre tassée, plus haute qu'une porte : ses faux fauchent tout ce qui passe, et elle se défait dans le noir pour se refaire derrière toi.",
    "where": [
     "data/enemies/mante_cendre.json"
@@ -139926,6 +140653,18 @@
    "fr": "Une méduse de vapeur sous une cloche de cuivre : elle plane, lâche un nuage qui brûle et se laisse tomber sur toi (ses filaments ralentissent).",
    "where": [
     "data/enemies/vaporine.json"
+   ]
+  },
+  {
+   "fr": "Une méduse grande comme une lune, qui tire les marées de tout l'Archipel : quand elle se gonfle, la salle se remplit d'opale. Monte sur les éclats et attends qu'elle retombe.",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
+   "fr": "Une méduse grise qui suit les marées d'une lune à l'autre : son onde alourdit tes pas, ses filaments te figent sur place.",
+   "where": [
+    "data/enemies/maregrise.json"
    ]
   },
   {
@@ -140812,6 +141551,12 @@
    ]
   },
   {
+   "fr": "Une tortue si vieille que sa carapace est devenue une petite lune, avec ses cratères et sa gravité : elle s'y roule en boule, tire le vide vers elle et crache une poussière qui empoisonne.",
+   "where": [
+    "data/enemies/carapace_lune.json"
+   ]
+  },
+  {
    "fr": "Une touche du clavier seulement pour cette commande",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -141070,6 +141815,12 @@
    "fr": "Une étoile en fait paraître une autre. Suis le fil jusqu'au bout : la dernière ouvre la cache.",
    "where": [
     "data/outremonde/outremonde.json"
+   ]
+  },
+  {
+   "fr": "Une étoile filante tombée trop bas : elle lâche ses éclats en rafale et pique en brûlant, plus vite que ton saut.",
+   "where": [
+    "data/enemies/fusetoile.json"
    ]
   },
   {
@@ -145046,6 +145797,7 @@
    "fr": "Vol plané",
    "where": [
     "data/enemies/albatros.json",
+    "data/enemies/albatros_orbite.json",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -145089,6 +145841,12 @@
    "fr": "volants",
    "where": [
     "server/site/communaute.js"
+   ]
+  },
+  {
+   "fr": "Volcanule",
+   "where": [
+    "data/enemies/volcanule.json"
    ]
   },
   {
@@ -145164,6 +145922,12 @@
    "fr": "Volée d'aigrettes",
    "where": [
     "data/enemies/akene.json"
+   ]
+  },
+  {
+   "fr": "Volée d'opale",
+   "where": [
+    "data/enemies/albatros_orbite.json"
    ]
   },
   {
@@ -158632,6 +159396,18 @@
    ]
   },
   {
+   "fr": "Éclats de phasme",
+   "where": [
+    "data/enemies/phasmelune.json"
+   ]
+  },
+  {
+   "fr": "Éclats de pierre",
+   "where": [
+    "data/enemies/roi_selenite.json"
+   ]
+  },
+  {
    "fr": "Éclats de prisme",
    "where": [
     "data/enemies/serpentarc.json"
@@ -158696,6 +159472,12 @@
    ]
   },
   {
+   "fr": "Éclats visés",
+   "where": [
+    "data/enemies/selenelle.json"
+   ]
+  },
+  {
    "fr": "Éclats à la fin (0 = non)",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -158732,6 +159514,12 @@
    "fr": "Éclipse : un événement peut plonger une planète de la campagne dans l'ombre (voile violet et ombres qui dérivent sur ses niveaux) ; une partie vérifiée sur l'un de ses niveaux pendant l'éclipse peut offrir un cosmétique, que vous gardez ensuite.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Éclipse totale",
+   "where": [
+    "data/enemies/mante_eclipse.json"
    ]
   },
   {
@@ -160694,6 +161482,12 @@
    ]
   },
   {
+   "fr": "Étreinte de lune",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
    "fr": "Étreinte de poussière",
    "where": [
     "data/enemies/spectrelle.json"
@@ -160749,6 +161543,12 @@
    "fr": "Éventail brûlant",
    "where": [
     "data/enemies/purgeoir.json"
+   ]
+  },
+  {
+   "fr": "Éventail d'éclats",
+   "where": [
+    "data/enemies/orbitelle.json"
    ]
   },
   {
