@@ -25,12 +25,20 @@
    "name": "Akène"
   },
   {
+   "id": "albatros",
+   "name": "L'Albatros de suie"
+  },
+  {
    "id": "alevine",
    "name": "Alevine"
   },
   {
    "id": "alourdine",
    "name": "Alourdine"
+  },
+  {
+   "id": "amethis",
+   "name": "Améthis"
   },
   {
    "id": "amiral_fantome",
@@ -137,6 +145,10 @@
    "name": "Boulonne"
   },
   {
+   "id": "bourdon_pendu",
+   "name": "Le Bourdon pendu"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
   },
@@ -151,6 +163,10 @@
   {
    "id": "brisaile",
    "name": "Brisaile"
+  },
+  {
+   "id": "brise_mats",
+   "name": "Le Brise-Mâts"
   },
   {
    "id": "brochet_lame",
@@ -201,6 +217,10 @@
    "name": "Buvonde"
   },
   {
+   "id": "cabestan",
+   "name": "Le Cabestan"
+  },
+  {
    "id": "canonnet",
    "name": "Canonnet"
   },
@@ -219,6 +239,10 @@
   {
    "id": "cetoine",
    "name": "Cétoine"
+  },
+  {
+   "id": "chandelier",
+   "name": "Le Chandelier de quartz"
   },
   {
    "id": "chapardune",
@@ -243,6 +267,10 @@
   {
    "id": "chaudronnier",
    "name": "Le Chaudronnier"
+  },
+  {
+   "id": "chauve_fleur",
+   "name": "La Chauve-Fleur"
   },
   {
    "id": "cinder_bloom",
@@ -405,12 +433,20 @@
    "name": "Cymbalune"
   },
   {
+   "id": "dame_reflets",
+   "name": "La Dame des reflets"
+  },
+  {
    "id": "densette",
    "name": "Densette"
   },
   {
    "id": "deracine",
    "name": "Le Déraciné"
+  },
+  {
+   "id": "dionee",
+   "name": "La Dionée"
   },
   {
    "id": "drageonne",
@@ -491,6 +527,10 @@
   {
    "id": "drusard",
    "name": "Drusard"
+  },
+  {
+   "id": "druse_roi",
+   "name": "Le Druse-Roi"
   },
   {
    "id": "ecaillon",
@@ -641,6 +681,10 @@
    "name": "Épinette"
   },
   {
+   "id": "epouvantail",
+   "name": "L'Épouvantail pendu"
+  },
+  {
    "id": "etincelle",
    "name": "Étincelle du Phénix"
   },
@@ -653,8 +697,20 @@
    "name": "Éventaille"
   },
   {
+   "id": "facetteur",
+   "name": "Le Facetteur"
+  },
+  {
+   "id": "facettin",
+   "name": "Facettin"
+  },
+  {
    "id": "fauchette",
    "name": "Fauchette"
+  },
+  {
+   "id": "figure_proue",
+   "name": "La Figure de proue"
   },
   {
    "id": "fileciel",
@@ -765,6 +821,10 @@
    "name": "Gaffeline"
   },
   {
+   "id": "geode_mere",
+   "name": "La Géode-Mère"
+  },
+  {
    "id": "geodelune",
    "name": "Géodelune"
   },
@@ -779,6 +839,10 @@
   {
    "id": "girovanne",
    "name": "Girovanne"
+  },
+  {
+   "id": "givrelle",
+   "name": "Givrelle"
   },
   {
    "id": "givron",
@@ -909,6 +973,10 @@
    "name": "Plaque d'armure de Heartbreaker"
   },
   {
+   "id": "herisson_ronces",
+   "name": "Le Hérisson de ronces"
+  },
+  {
    "id": "horloge_sans_aiguilles",
    "name": "L'Horloge sans aiguilles"
   },
@@ -949,6 +1017,10 @@
    "name": "Main d'ombre"
   },
   {
+   "id": "irisard",
+   "name": "Irisard"
+  },
+  {
    "id": "jardinier",
    "name": "Le Jardinier"
   },
@@ -977,8 +1049,16 @@
    "name": "Jumeclair"
   },
   {
+   "id": "kaleidoscope",
+   "name": "Le Kaléidoscope"
+  },
+  {
    "id": "kraken",
    "name": "Kraken"
+  },
+  {
+   "id": "lamelle",
+   "name": "Lamelle"
   },
   {
    "id": "laminoir",
@@ -995,6 +1075,10 @@
   {
    "id": "lampyron",
    "name": "Lampyron"
+  },
+  {
+   "id": "lanterne_mere",
+   "name": "La Lanterne-Mère"
   },
   {
    "id": "lanterneau",
@@ -1085,6 +1169,10 @@
    "name": "Lumignon"
   },
   {
+   "id": "luminelle",
+   "name": "Luminelle"
+  },
+  {
    "id": "lunule",
    "name": "Lunule"
   },
@@ -1125,6 +1213,10 @@
    "name": "La Mante de cendre"
   },
   {
+   "id": "mante_orchidee",
+   "name": "La Mante-Orchidée"
+  },
+  {
    "id": "marcotte",
    "name": "Marcotte"
   },
@@ -1149,6 +1241,10 @@
    "name": "La Mère-Brume"
   },
   {
+   "id": "mere_chenille",
+   "name": "La Mère-Chenille"
+  },
+  {
    "id": "mere_vase",
    "name": "La Mère-Vase"
   },
@@ -1157,8 +1253,16 @@
    "name": "Mirageole"
   },
   {
+   "id": "miroitiere",
+   "name": "La Miroitière"
+  },
+  {
    "id": "miroitine",
    "name": "Miroitine"
+  },
+  {
+   "id": "miroiton",
+   "name": "Miroiton"
   },
   {
    "id": "mitelle",
@@ -1223,6 +1327,10 @@
   {
    "id": "nocturle",
    "name": "La Nocturle"
+  },
+  {
+   "id": "noeud_coulant",
+   "name": "Le Nœud-Coulant"
   },
   {
    "id": "nouette",
@@ -1317,6 +1425,14 @@
    "name": "Piqueciel"
   },
   {
+   "id": "plasmeduse",
+   "name": "Plasméduse"
+  },
+  {
+   "id": "plasmere",
+   "name": "La Plasmère"
+  },
+  {
    "id": "plasmide",
    "name": "Plasmide"
   },
@@ -1389,8 +1505,16 @@
    "name": "Quadrille"
   },
   {
+   "id": "quartzelle",
+   "name": "Quartzelle"
+  },
+  {
    "id": "radicelle",
    "name": "Radicelle"
+  },
+  {
+   "id": "rayonneur",
+   "name": "Le Rayonneur"
   },
   {
    "id": "redite",
@@ -1457,6 +1581,10 @@
    "name": "Roulecendre"
   },
   {
+   "id": "sainte_barbe",
+   "name": "La Sainte-Barbe"
+  },
+  {
    "id": "samarelle",
    "name": "Samarelle"
   },
@@ -1465,12 +1593,20 @@
    "name": "Sarabande"
   },
   {
+   "id": "saule_envers",
+   "name": "Le Saule renversé"
+  },
+  {
    "id": "sautelune",
    "name": "Sautelune"
   },
   {
    "id": "scarabelle",
    "name": "Scarabelle"
+  },
+  {
+   "id": "scintille",
+   "name": "Scintille"
   },
   {
    "id": "scolopendre",
@@ -1569,6 +1705,10 @@
    "name": "Fleur à spores"
   },
   {
+   "id": "stalagmard",
+   "name": "Stalagmard"
+  },
+  {
    "id": "stalker",
    "name": "Traqueur"
   },
@@ -1593,6 +1733,10 @@
    "name": "Syncope"
   },
   {
+   "id": "tailleroc",
+   "name": "Tailleroc"
+  },
+  {
    "id": "tartrier",
    "name": "Tartrier"
   },
@@ -1611,6 +1755,10 @@
   {
    "id": "thornwarden",
    "name": "Thornwarden"
+  },
+  {
+   "id": "timonier",
+   "name": "Le Timonier"
   },
   {
    "id": "tirecoque",
@@ -1733,6 +1881,10 @@
    "name": "Vigie"
   },
   {
+   "id": "vigne_serpent",
+   "name": "La Vigne-Serpent"
+  },
+  {
    "id": "virebise",
    "name": "Virebise"
   },
@@ -1755,6 +1907,10 @@
   {
    "id": "voidworm_poche",
    "name": "Poche de Voidworm"
+  },
+  {
+   "id": "voile_spectre",
+   "name": "La Voile-Spectre"
   },
   {
    "id": "voilesel",

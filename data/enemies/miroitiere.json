@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "miroitiere",
+  "name": "La Miroitière",
+  "description": "Un grand miroir de quartz poli qui vole tout seul : il renvoie contre les murs la lumière qu'il prend, fond sur toi par la tranche et se dédouble en reflets.",
+  "family": "miniboss",
+  "animation": "animations/miroitiere.json",
+  "size": [
+    44,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 77,
+  "contactDamage": 3,
+  "speed": 84,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 260,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_miroir",
+      "name": "Piqué de miroir",
+      "type": "dive",
+      "damage": 4,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 580,
+      "count": 1,
+      "radius": 200,
+      "lead": 0.8,
+      "knockback": 300,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "rayon_renvoye",
+      "name": "Rayon renvoyé",
+      "type": "prism",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.72,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 520,
+      "bounces": 2,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 12,
+      "color": "#7ff8ff",
+      "origin": [
+        0,
+        -6
+      ],
+      "knockback": 220,
+      "sound": "sounds/prism.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "traque_de_lumiere",
+      "name": "Traque de lumière",
+      "type": "tracker",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_traque",
+      "attackAnim": "traque",
+      "projectile": "perle_plasma",
+      "projectileSpeed": 140,
+      "duration": 2.6,
+      "radius": 12,
+      "height": 40,
+      "hitEffect": "charge_spark",
+      "knockback": 200,
+      "sound": "sounds/prism.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "doubles_de_miroir",
+      "name": "Doubles de miroir",
+      "type": "mirror",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph_doubles",
+      "attackAnim": "doubles",
+      "duration": 6.0,
+      "projectile": "eclat_prisme",
+      "count": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA MIROITIÈRE, MIROIR DES PROFONDEURS",
+    "barColor": "#7ff8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Miroir clair",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "pique_de_miroir",
+          "rayon_renvoye",
+          "traque_de_lumiere"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff8ff"
+      },
+      {
+        "name": "Mille reflets",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "pique_de_miroir",
+          "rayon_renvoye",
+          "traque_de_lumiere",
+          "doubles_de_miroir"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Miroitière se dédouble : un seul des miroirs est vrai !",
+        "lightColor": "#c9a2f2"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

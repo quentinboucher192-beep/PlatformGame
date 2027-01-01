@@ -1,0 +1,186 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cabestan",
+  "name": "Le Cabestan",
+  "description": "Le grand treuil du pont de l'amiral, qui a appris à marcher sur ses barres : il frappe, roule sur le pont comme une meule, et sa chaîne vire et te ramène à lui.",
+  "family": "miniboss",
+  "animation": "animations/cabestan.json",
+  "size": [
+    48,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 89,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_barre",
+      "name": "Coup de barre",
+      "type": "lunge",
+      "damage": 4,
+      "range": 180,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 300,
+      "sound": "sounds/story_tock.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "chaine_balayee",
+      "name": "Chaîne balayée",
+      "type": "sweep",
+      "damage": 4,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 0.9,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_chaine",
+      "attackAnim": "chaine",
+      "count": 1,
+      "projectileSpeed": 360,
+      "height": 30,
+      "burstInterval": 1.0,
+      "knockback": 180,
+      "projectile": "boulet_rame",
+      "projectileRadius": 6,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/story_chain.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "tour_de_cabestan",
+      "name": "Tour de cabestan",
+      "type": "shell",
+      "damage": 3,
+      "range": 1600,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_tour",
+      "attackAnim": "tour",
+      "lungeSpeed": 440,
+      "bounces": 1,
+      "duration": 1.3,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 320,
+      "weight": 0.6,
+      "sound": "sounds/story_stone.wav"
+    },
+    {
+      "id": "virer_au_cabestan",
+      "name": "Virer au cabestan",
+      "type": "vortex",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_virer",
+      "attackAnim": "virer",
+      "pull": 130,
+      "duration": 2.4,
+      "knockback": 240,
+      "sound": "sounds/story_chain.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e8c060",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LE CABESTAN, TREUIL DU VAISSEAU AMIRAL",
+    "barColor": "#e8c060",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Chaîne tendue",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_barre",
+          "chaine_balayee",
+          "tour_de_cabestan"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e8c060"
+      },
+      {
+        "name": "Chaîne folle",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_barre",
+          "chaine_balayee",
+          "tour_de_cabestan",
+          "virer_au_cabestan"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Cabestan s'emballe : sa chaîne te tire vers lui !",
+        "lightColor": "#5ff0d8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

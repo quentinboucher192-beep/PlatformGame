@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tailleroc",
+  "name": "Tailleroc",
+  "description": "Un crabe de roche dont la pince est un burin de cristal. Il fonce pince en avant, puis lance ses éclats d'améthyste par-dessus les druses.",
+  "family": "ground",
+  "animation": "animations/tailleroc.json",
+  "size": [
+    30,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 37,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 270,
+  "attackRange": 275,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_burin",
+      "name": "Coup de burin",
+      "type": "lunge",
+      "damage": 3,
+      "range": 100,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.52,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 416,
+      "minRange": 0,
+      "lead": 0.6,
+      "knockback": 220,
+      "stun": 0.35,
+      "sound": "sounds/shell_shatter.wav"
+    },
+    {
+      "id": "lancer_d_amethyste",
+      "name": "Lancer d'améthyste",
+      "type": "arc",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "gravity": 560,
+      "count": 2,
+      "spread": 16,
+      "origin": [
+        10,
+        -12
+      ],
+      "projectile": "eclat_amethyste",
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "lead": 1.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a2f2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

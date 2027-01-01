@@ -1,0 +1,198 @@
+{
+  "format": "cosmic.enemy",
+  "id": "kaleidoscope",
+  "name": "Le Kaléidoscope",
+  "description": "Une rosace de verres colorés qui tourne sur elle-même au-dessus de la salle : ses rayons se croisent, ses éclats partent en spirale, et elle fond sur toi par son centre.",
+  "family": "miniboss",
+  "animation": "animations/kaleidoscope.json",
+  "size": [
+    48,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 80,
+  "contactDamage": 3,
+  "speed": 81,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 260,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_rosace",
+      "name": "Coup de rosace",
+      "type": "dive",
+      "damage": 4,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 200,
+      "lead": 0.8,
+      "knockback": 300,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "rosace_de_rayons",
+      "name": "Rosace de rayons",
+      "type": "prism",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.72,
+      "active": 0.8,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_rosace",
+      "attackAnim": "rosace",
+      "laserLength": 460,
+      "bounces": 1,
+      "arms": 2,
+      "beamTexture": "prism",
+      "beamWidth": 10,
+      "color": "#c9a2f2",
+      "origin": [
+        0,
+        0
+      ],
+      "knockback": 220,
+      "sound": "sounds/prism.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "spirale_d_eclats",
+      "name": "Spirale d'éclats",
+      "type": "spiral",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 320,
+      "arms": 5,
+      "spread": 12,
+      "burstInterval": 0.2,
+      "duration": 1.8,
+      "origin": [
+        0,
+        0
+      ],
+      "knockback": 130,
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "mille_reflets",
+      "name": "Mille reflets",
+      "type": "mirror",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph_reflets",
+      "attackAnim": "reflets",
+      "duration": 6.0,
+      "projectile": "eclat_prisme",
+      "count": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a2f2",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE KALÉIDOSCOPE, ROSACE VIVANTE",
+    "barColor": "#c9a2f2",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Rosace",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_rosace",
+          "rosace_de_rayons",
+          "spirale_d_eclats"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c9a2f2"
+      },
+      {
+        "name": "Mille couleurs",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_rosace",
+          "rosace_de_rayons",
+          "spirale_d_eclats",
+          "mille_reflets"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Kaléidoscope tourne plus vite : ses reflets se multiplient !",
+        "lightColor": "#f24fc8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

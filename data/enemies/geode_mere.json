@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "geode_mere",
+  "name": "La Géode-Mère",
+  "description": "La plus vieille géode des cavernes, fendue sur un ventre d'améthyste : elle écrase, se roule en boule de pierre, et ses pointes jaillissent du sol sous tes pieds.",
+  "family": "miniboss",
+  "animation": "animations/geode_mere.json",
+  "size": [
+    56,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 91,
+  "contactDamage": 3,
+  "speed": 43,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecrasement_de_geode",
+      "name": "Écrasement",
+      "type": "lunge",
+      "damage": 4,
+      "range": 160,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "jaillissement",
+      "name": "Jaillissement",
+      "type": "eruption",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_jaillir",
+      "attackAnim": "jaillir",
+      "projectileSpeed": 320,
+      "gravity": 320,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.7,
+      "knockback": 200,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "crystal_shatter",
+      "projectile": "eclat_amethyste",
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "roulade_de_geode",
+      "name": "Roulade de géode",
+      "type": "shell",
+      "damage": 3,
+      "range": 1600,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.5,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 440,
+      "bounces": 1,
+      "duration": 1.3,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 320,
+      "weight": 0.6,
+      "sound": "sounds/story_stone.wav"
+    },
+    {
+      "id": "onde_de_druse",
+      "name": "Onde de druse",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.675,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "projectileSpeed": 260,
+      "radius": 700,
+      "spread": 40,
+      "knockback": 220,
+      "sound": "sounds/shell_shatter.wav",
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a2f2",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA GÉODE-MÈRE, VENTRE D'AMÉTHYSTE",
+    "barColor": "#c9a2f2",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Coque fermée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "ecrasement_de_geode",
+          "jaillissement",
+          "roulade_de_geode"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c9a2f2"
+      },
+      {
+        "name": "Ventre ouvert",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "ecrasement_de_geode",
+          "jaillissement",
+          "roulade_de_geode",
+          "onde_de_druse"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Géode-Mère s'ouvre : ses ondes d'améthyste roulent !",
+        "lightColor": "#f24fc8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}
