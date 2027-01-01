@@ -105,6 +105,10 @@
    "name": "Bourdonne"
   },
   {
+   "id": "broyeuse",
+   "name": "La Broyeuse"
+  },
+  {
    "id": "bruinelle",
    "name": "Bruinelle"
   },
@@ -155,6 +159,10 @@
   {
    "id": "chardonne",
    "name": "Chardonne"
+  },
+  {
+   "id": "chaudronnier",
+   "name": "Le Chaudronnier"
   },
   {
    "id": "cinder_bloom",
@@ -485,6 +493,10 @@
    "name": "Étincelle du Phénix"
   },
   {
+   "id": "etouffoir",
+   "name": "L'Étouffoir"
+  },
+  {
    "id": "eventaille",
    "name": "Éventaille"
   },
@@ -631,6 +643,10 @@
   {
    "id": "grand_gui",
    "name": "Le Grand Gui"
+  },
+  {
+   "id": "grand_piston",
+   "name": "Le Grand Piston"
   },
   {
    "id": "graviton",
@@ -845,6 +861,10 @@
    "name": "Magmaroth"
   },
   {
+   "id": "manometre",
+   "name": "Le Manomètre"
+  },
+  {
    "id": "marcotte",
    "name": "Marcotte"
   },
@@ -871,6 +891,10 @@
   {
    "id": "murelle",
    "name": "Mûrelle"
+  },
+  {
+   "id": "murene_cuivre",
+   "name": "La Murène de cuivre"
   },
   {
    "id": "mycelia",
@@ -1073,6 +1097,10 @@
    "name": "La Roncière"
   },
   {
+   "id": "rongefer",
+   "name": "Le Rongefer"
+  },
+  {
    "id": "rossolis",
    "name": "Rossolis"
   },
@@ -1115,6 +1143,10 @@
   {
    "id": "singularis",
    "name": "Singularis"
+  },
+  {
+   "id": "siphon",
+   "name": "Le Siphon"
   },
   {
    "id": "skullmaw",
@@ -1243,6 +1275,10 @@
   {
    "id": "vanne",
    "name": "Vanne de pression"
+  },
+  {
+   "id": "vanne_mere",
+   "name": "La Vanne-Mère"
   },
   {
    "id": "ver_conduits",

@@ -4737,12 +4737,15 @@ def pas_un_bruit_alarme(K, R):
 # sortie ne dépend que de lui. Le champion : seul dans son arène, deux branches pour lui passer dans le dos ; sans
 # `boss` (une créature « boss » est aujourd'hui le gardien d'une région : son nom gardé, le test des antres).
 MEUTE_CHEF = {"racines": "baliveau", "conduits": "avaloir"}  # le chef de meute de chaque région (Conduits : un remplaçant)
-CHAMPION = {"racines": "ecorce", "conduits": "avaloir"}  # un champion par région (Conduits : un remplaçant)
+CHAMPION = {"racines": "ecorce", "conduits": "vanne_mere"}  # un champion par région (2.248 : La Vanne-Mère aux Conduits)
 # 2.211 : cinq boss aux Racines (le gardien et quatre champions) : les variantes 2 à 4 sont trois autres bêtes, chacune sa récompense.
 # (bête, largeur et hauteur de l'arène, récompense : un pouvoir ou "coeur", le réceptacle avec une clé d'argent)
 # 2.248 : par région (bête, largeur, hauteur, récompense, vole-t-elle, branche haute au milieu) ; une région sans entrée n'en a pas.
 CHAMPIONS = {"racines": {2: ("eperviere", 28, 18, "charge_shot", True, False), 3: ("deracine", 26, 15, "shield", False, False),
-                         4: ("haute_voile", 30, 18, "coeur", True, True)}}
+                         4: ("haute_voile", 30, 18, "coeur", True, True)},
+             # 2.248 : Le Chaudronnier, La Murène de cuivre (elle vole), L'Étouffoir (il vole) ; un cœur et une clé d'argent chacun
+             "conduits": {2: ("chaudronnier", 26, 18, "coeur", False, False), 3: ("murene_cuivre", 30, 18, "coeur", True, False),
+                          4: ("etouffoir", 30, 18, "coeur", True, True)}}
 TABLETTE = {"charge_shot": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
             "shield": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie."}
 CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
@@ -5002,7 +5005,11 @@ def arene_de_bete(K, R, nom, large, haut, fiche, gain, vol, basses, haute, avant
 # son arène, celle du champion (bête, largeur et hauteur de l'arène, récompense, vole-t-elle). Ils jouent de la cage, du
 # puits, de la crue (on attend sur les branches qu'elle redescende), des doubles et du bond.
 SEIGNEURS = {"racines": {1: ("ronciere", 28, 16, "coeur", False), 2: ("grand_gui", 30, 18, "cle", True), 3: ("pleure_seve", 30, 18, "coeur", False),
-                         4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)}}  # 2.248 : par région
+                         4: ("coprin", 28, 16, "cle", False), 5: ("lucane", 30, 16, "coeur", False)},  # 2.248 : par région
+             # 2.248 : les cinq des Conduits : l'égout en crue, la presse, la jauge qui passe d'un tuyau à l'autre, la rouille, les meules
+             "conduits": {1: ("siphon", 30, 18, "coeur", False), 2: ("grand_piston", 28, 18, "cle", False),
+                          3: ("manometre", 28, 16, "coeur", False), 4: ("rongefer", 30, 16, "cle", False),
+                          5: ("broyeuse", 30, 16, "coeur", False)}}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

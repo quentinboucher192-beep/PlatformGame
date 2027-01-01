@@ -237,10 +237,70 @@ def _rendre(K, avant):
     del K.L.enemy  # the class's own
 
 
+# 2.248: the nine bosses of the Conduits (tools/contentgen/outremonde_conduits_boss.py): the champion (La Vanne-Mère, at last
+# in the place of the stand-in), three more champions and five lords of the place, each in its arena (outremonde_salles.py,
+# CHAMPION, CHAMPIONS, SEIGNEURS, « conduits »). Spread along the region: the k-th of BOSS takes the first room of its window
+# (FENETRE rooms of one cell from its place, by depth, off the plan) where the catalogue's rules and its arena allow it.
+BOSS = (("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3), ("champion", 4),
+        ("seigneur", 4), ("seigneur", 5))
+FENETRE = 60
+_boss = {}  # (type, variante) -> the room that holds it
+_fenetres = {}
+
+
+def _boss_fenetres(G):
+    if not _fenetres:
+        plan = _plan(G)
+        hors = set(plan["chemin"][:1] + [plan["ruee"], plan["lame"]] + plan["coffres"] + plan["cles"]) | set(G.balises)
+        cachees = getattr(G, "hidden", set())
+        pres = sorted((r for r in G.rooms if G.region(r) == ID and r not in hors and r not in cachees and r != "collecteur"
+                       and G.rooms[r].cases == (1, 1)), key=lambda r: (G.depth.get(r, 0), r))
+        for k, b in enumerate(BOSS):
+            i = round(len(pres) * (k + 1) / (len(BOSS) + 1))
+            _fenetres[b] = set(pres[i:i + FENETRE])
+    return _fenetres
+
+
+def _essai(K, R, nom, v):
+    """Builds the type `nom`, variant v, in R with the Conduits' iron; False (all as before) if the catalogue refuses it."""
+    import outremonde_salles as S
+    L, t = K.L, S.TYPES[nom]
+    raison = K.interdit(R, {"type": nom, "variante": v})
+    if raison:
+        K.refus[nom, raison] += 1
+        return False
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    K.essai = nom, v
+    garde = _conduite(K, R)
+    try:
+        if nom == "butin_piege":
+            S.combat_aux_conduits(K, R, t.batir, nom, v)
+        else:
+            t.batir(K, R, v)
+        if not R.fiche:
+            raise S.Impossible("pas de fiche")
+    except S.Impossible as e:
+        _rendre(K, garde)
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        K.refus[nom, str(e)] += 1
+        return False
+    _rendre(K, garde)
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    return True
+
+
 def _typer(R, G):
     """A type of the catalogue for this room, by a draw of its own; None, all as before, if none fits."""
     import outremonde_salles as S
     L, K = G.L, G.K
+    for b, salles in _boss_fenetres(G).items():  # 2.248: a boss still without its arena, and this room in its window
+        if b not in _boss and R.id in salles and _essai(K, R, *b):
+            _boss[b] = R.id
+            return b[0]
     cases = dict(zip(("large", "haute"), R.cases))
     hasard = lambda *q: random.Random("outremonde conduits type " + " ".join(map(str, (R.id, *q)))).random()
     noms = [n for n in TYPES_ICI if n in S.TYPES and n in S.PREVUS[ID] and cases.get(S.TYPES[n].forme, 2) >= 2]
