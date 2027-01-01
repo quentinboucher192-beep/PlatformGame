@@ -49,7 +49,7 @@
       "sound": "sounds/story_tick.wav",
       "projectileSpeed": 420,
       "gravity": 900,
-      "lead": 0,
+      "lead": 1.0,
       "projectileRadius": 6,
       "knockback": 150,
       "hitEffect": "charge_spark"
@@ -77,7 +77,7 @@
       "sound": "sounds/story_tock.wav",
       "projectileSpeed": 420,
       "gravity": 900,
-      "lead": 0,
+      "lead": 1.0,
       "projectileRadius": 6,
       "knockback": 150,
       "hitEffect": "charge_spark"

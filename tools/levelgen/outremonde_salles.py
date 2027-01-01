@@ -5077,6 +5077,15 @@ CHAMPIONS["coeur"] = {2: ("artere_vive", 30, 18, "coeur", True, False), 3: ("cha
 SEIGNEURS["coeur"] = {1: ("grande_valve", 30, 18, "coeur", False), 2: ("caillot", 30, 18, "cle", True),
                       3: ("ventricule", 28, 18, "coeur", False), 4: ("redite_mere", 28, 16, "cle", False),
                       5: ("tresseuse", 30, 16, "coeur", False)}
+# La Cité des engrenages (fermée, prête à ouvrir) : ses quatre champions et ses cinq seigneurs des lieux
+# (tools/contentgen/outremonde_cite_boss.py) ; leurs arènes sont posées par le module de la région (outremonde_cite.BOSS), dans
+# les salles qu'il choisit d'après l'arbre (aucun id de salle : la région sera tirée de nouveau à sa place finale).
+CHAMPION["cite"] = "beffroi"
+CHAMPIONS["cite"] = {2: ("herse", 28, 16, "coeur", False, False), 3: ("metronome", 28, 16, "cle", False, False),
+                     4: ("manege", 30, 16, "coeur", False, False)}
+SEIGNEURS["cite"] = {1: ("balancier", 28, 16, "coeur", False), 2: ("remontoir", 30, 18, "cle", True),
+                     3: ("lustre", 30, 18, "coeur", True), 4: ("reverbere_noir", 28, 16, "cle", False),
+                     5: ("echappement", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
