@@ -1,0 +1,210 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tresseuse",
+  "name": "La Tresseuse",
+  "description": "Une araignée de pierre chair aux huit pattes de huit couleurs, une par fil : c'est elle qui noue l'Outremonde. Ses perles tournent, son fil d'or balaie, et ce qu'elle attrape, elle l'enferme.",
+  "family": "miniboss",
+  "animation": "animations/tresseuse.json",
+  "size": [
+    62,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 79,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_tresseuse",
+      "name": "Morsure",
+      "type": "melee",
+      "damage": 4,
+      "range": 56,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 6.0,
+      "weight": 2.0
+    },
+    {
+      "id": "ronde_des_perles",
+      "name": "Ronde des perles",
+      "type": "orbit",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.675,
+      "active": 2.6,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_ronde",
+      "attackAnim": "ronde",
+      "count": 5,
+      "spread": 72,
+      "radius": 84,
+      "duration": 2.6,
+      "knockback": 170,
+      "projectile": "perle_huit",
+      "projectileRadius": 5,
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "fil_balayeur",
+      "name": "Fil balayeur",
+      "type": "laser",
+      "damage": 3,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "laserLength": 260,
+      "sweepDegrees": -40,
+      "origin": [
+        26,
+        -20
+      ],
+      "beamWidth": 14,
+      "knockback": 200,
+      "color": "#ffd86a",
+      "beamTexture": "star",
+      "stun": 0.6
+    },
+    {
+      "id": "bond_de_l_araignee",
+      "name": "Bond de l'araignée",
+      "type": "lunge",
+      "damage": 4,
+      "range": 220,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "lungeSpeed": 460,
+      "knockback": 250,
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "cocon",
+      "name": "Cocon",
+      "type": "cage",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_ronde",
+      "attackAnim": "ronde",
+      "duration": 3.2,
+      "radius": 110,
+      "height": 110,
+      "knockback": 200,
+      "projectileSpeed": 150,
+      "burstInterval": 0.4,
+      "projectile": "fil_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd86a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
+  },
+  "boss": {
+    "title": "LA TRESSEUSE, QUI NOUE LES HUIT FILS",
+    "barColor": "#ffd86a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Premier nœud",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_de_tresseuse",
+          "ronde_des_perles",
+          "fil_balayeur",
+          "bond_de_l_araignee"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffd86a"
+      },
+      {
+        "name": "Huitième nœud",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_de_tresseuse",
+          "ronde_des_perles",
+          "fil_balayeur",
+          "bond_de_l_araignee",
+          "cocon"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Tresseuse tire ses huit fils : le cocon se ferme !",
+        "lightColor": "#e070ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "coeur"
+}

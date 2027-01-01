@@ -151,7 +151,7 @@ def chauve_fleur():
          _atk("rosee_acide", "Rosée acide", "spread", 1, 460, 0.55, 0.25, 0.45, 1.8, "telegraph_cri", "cri", minRange=0,
               projectileSpeed=400, count=4, spread=30, lead=0.6, origin=[10, 10], gravity=-300, knockback=150,
               burn=2.0, **{k: v for k, v in GOUTTE.items()}),
-         _atk("cri_strident", "Cri strident", "ring", 1, 160, 0.65, 1.1, 0.6, 3.6, "telegraph_cri", "cri",
+         _atk("cri_strident", "Cri strident", "ring", 1, 300, 0.65, 1.1, 0.6, 3.6, "telegraph_cri", "cri",
               projectileSpeed=320, radius=200, spread=80, knockback=170, stun=0.5, **PETALES)],
         [phase("Fleur fanée", 1.0, ["morsure_de_nuit", "double_pique_fane", "rosee_acide", "cri_strident"],
                lightColor=PETALE),

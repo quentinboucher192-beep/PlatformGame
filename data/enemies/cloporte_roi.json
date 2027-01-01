@@ -1,0 +1,231 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cloporte_roi",
+  "name": "Le Cloporte-Roi",
+  "description": "Un cloporte de cendre grand comme une charrette : roulé en boule, il rebondit d'un mur à l'autre, et toute la voûte tremble quand il retombe.",
+  "family": "miniboss",
+  "animation": "animations/cloporte_roi.json",
+  "size": [
+    60,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 99,
+  "contactDamage": 3,
+  "speed": 68,
+  "chaseSpeedMultiplier": 1.7,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 300,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_carapace",
+      "name": "Coup de carapace",
+      "type": "melee",
+      "damage": 4,
+      "range": 66,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 0.65,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "grande_boule",
+      "name": "Grande boule",
+      "type": "shell",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.35,
+      "cooldown": 1.7,
+      "telegraphAnim": "telegraph_boule",
+      "attackAnim": "boule",
+      "lungeSpeed": 560,
+      "bounces": 1,
+      "duration": 0.8,
+      "vulnerability": 1.0,
+      "armor": 0.35,
+      "knockback": 260,
+      "stun": 0.4,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "eclats_de_carapace",
+      "name": "Éclats de carapace",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.4,
+      "cooldown": 1.4,
+      "telegraphAnim": "telegraph_seisme",
+      "attackAnim": "seisme",
+      "minRange": 0,
+      "projectileSpeed": 390,
+      "count": 5,
+      "spread": 50,
+      "lead": 0.6,
+      "origin": [
+        10,
+        -26
+      ],
+      "knockback": 150,
+      "projectile": "ecaille",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_wings.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "voute_qui_croule",
+      "name": "Voûte qui croule",
+      "type": "rain",
+      "damage": 2,
+      "range": 800,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 2.3,
+      "telegraphAnim": "telegraph_seisme",
+      "attackAnim": "seisme",
+      "count": 7,
+      "spread": 46,
+      "stagger": 0.1,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "projectileSpeed": 300,
+      "knockback": 150,
+      "warningEffect": "shockwave_dust",
+      "projectile": "gravier_tuf",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "gravity": 900,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "eboulement",
+      "name": "Éboulement",
+      "type": "quake",
+      "damage": 3,
+      "range": 1400,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_seisme",
+      "attackAnim": "seisme",
+      "duration": 2.6,
+      "burstInterval": 0.7,
+      "projectile": "gravier_tuf",
+      "count": 3,
+      "spread": 150,
+      "radius": 20,
+      "height": 40,
+      "stagger": 0.6,
+      "arms": 2,
+      "projectileRadius": 9,
+      "gravity": 900,
+      "projectileSpeed": 0,
+      "knockback": 240
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.4,
+    "melee": 0.8
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e6dccb",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE CLOPORTE-ROI, CARAPACE DES GALERIES",
+    "barColor": "#e6dccb",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Carapace grise",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_carapace",
+          "grande_boule",
+          "eclats_de_carapace",
+          "voute_qui_croule"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e6dccb"
+      },
+      {
+        "name": "Roi roulant",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_carapace",
+          "grande_boule",
+          "eclats_de_carapace",
+          "voute_qui_croule",
+          "eboulement"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Cloporte-Roi se roule : toute la voûte croule !",
+        "lightColor": "#c8d0ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "galeries"
+}

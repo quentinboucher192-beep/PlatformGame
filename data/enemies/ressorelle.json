@@ -41,7 +41,8 @@
       "leapTime": 0.51,
       "knockback": 150,
       "sound": "sounds/bounce.wav",
-      "stun": 0.35
+      "stun": 0.35,
+      "lead": 0.5
     }
   ],
   "powers": {

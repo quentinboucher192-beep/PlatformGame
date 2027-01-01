@@ -5060,6 +5060,23 @@ CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("
 SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
                         3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
                         5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les Galeries de poussière à dix boss (tools/contentgen/outremonde_galeries_boss.py) ; leurs arènes sont posées
+# par le module de la région (outremonde_galeries.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
+CHAMPION["galeries"] = "mante_cendre"
+CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: ("scutigere", 30, 14, "coeur", False, False),
+                         4: ("veuve_suie", 28, 18, "cle", True, False)}
+SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
+                         3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
+                         5: ("mangelampe", 30, 16, "coeur", False)}
+# 1er janvier : le Cœur de l'Outremonde (tools/contentgen/outremonde_coeur_boss.py ; posés par outremonde_coeur.BOSS) : Le Grand
+# Nœud, L'Artère vive (elle vole), La Chambre close, La Navette d'or (elle vole) ; La Grande Valve (sa crue de sang), Le Caillot
+# (il vole), Le Ventricule, La Redite-Mère (ses doubles), La Tresseuse.
+CHAMPION["coeur"] = "grand_noeud"
+CHAMPIONS["coeur"] = {2: ("artere_vive", 30, 18, "coeur", True, False), 3: ("chambre_close", 26, 18, "coeur", False, False),
+                      4: ("navette_or", 30, 18, "coeur", True, True)}
+SEIGNEURS["coeur"] = {1: ("grande_valve", 30, 18, "coeur", False), 2: ("caillot", 30, 18, "cle", True),
+                      3: ("ventricule", 28, 18, "coeur", False), 4: ("redite_mere", 28, 16, "cle", False),
+                      5: ("tresseuse", 30, 16, "coeur", False)}
 # La Cité des engrenages (fermée, prête à ouvrir) : ses quatre champions et ses cinq seigneurs des lieux
 # (tools/contentgen/outremonde_cite_boss.py) ; leurs arènes sont posées par le module de la région (outremonde_cite.BOSS), dans
 # les salles qu'il choisit d'après l'arbre (aucun id de salle : la région sera tirée de nouveau à sa place finale).

@@ -1966,6 +1966,14 @@
  },
  "refs": {
   "animation": {
+   "animations/acarine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/affleurine.json": [
     "attack",
     "death",
@@ -2134,6 +2142,30 @@
     "telegraph",
     "telegraph_pique"
    ],
+   "animations/arrosette.json": [
+    "anse",
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_anse",
+    "walk"
+   ],
+   "animations/artere_vive.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "jet",
+    "move",
+    "plonge",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_jet",
+    "telegraph_plonge"
+   ],
    "animations/ash_wing.json": [
     "attack",
     "death",
@@ -2249,6 +2281,36 @@
     "telegraph",
     "walk"
    ],
+   "animations/batteline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "telegraph",
+    "telegraph_pique"
+   ],
+   "animations/battoir.json": [
+    "attack",
+    "death",
+    "frappe",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_frappe",
+    "walk"
+   ],
+   "animations/bavelle.json": [
+    "attack",
+    "bave",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_bave",
+    "walk"
+   ],
    "animations/bechon.json": [
     "attack",
     "death",
@@ -2309,6 +2371,18 @@
     "telegraph_lancer",
     "telegraph_pluie",
     "telegraph_ronde"
+   ],
+   "animations/bernaclier.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "roulade",
+    "telegraph",
+    "telegraph_roulade",
+    "walk"
    ],
    "animations/bibliothecaire.json": [
     "attack",
@@ -2373,6 +2447,20 @@
     "move",
     "telegraph"
    ],
+   "animations/bombyx.json": [
+    "attack",
+    "cocon",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "soie",
+    "telegraph",
+    "telegraph_cocon",
+    "telegraph_soie",
+    "walk"
+   ],
    "animations/bouc_meteore.json": [
     "attack",
     "cratere",
@@ -2386,6 +2474,16 @@
     "telegraph_cratere",
     "telegraph_ruee",
     "walk"
+   ],
+   "animations/bouclette.json": [
+    "attack",
+    "boucle",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_boucle"
    ],
    "animations/bouillonne.json": [
     "attack",
@@ -2448,6 +2546,18 @@
     "telegraph",
     "telegraph_boule",
     "telegraph_jet",
+    "walk"
+   ],
+   "animations/boussolin.json": [
+    "attack",
+    "cap",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_cap",
     "walk"
    ],
    "animations/braisillon.json": [
@@ -2628,6 +2738,20 @@
     "virer",
     "walk"
    ],
+   "animations/caillot.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "nuage",
+    "plonge",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_nuage",
+    "telegraph_plonge"
+   ],
    "animations/canon.json": [
     "attack",
     "death",
@@ -2715,6 +2839,20 @@
     "telegraph",
     "walk"
    ],
+   "animations/chambre_close.json": [
+    "attack",
+    "cage",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "saut",
+    "telegraph",
+    "telegraph_cage",
+    "telegraph_saut",
+    "walk"
+   ],
    "animations/chandelier.json": [
     "attack",
     "couronne",
@@ -2754,6 +2892,16 @@
     "hurt",
     "idle",
     "telegraph",
+    "walk"
+   ],
+   "animations/chardonnet.json": [
+    "attack",
+    "death",
+    "epines",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_epines",
     "walk"
    ],
    "animations/charognard.json": [
@@ -2872,6 +3020,42 @@
     "telegraph_glas",
     "walk"
    ],
+   "animations/cloporte_roi.json": [
+    "attack",
+    "boule",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "seisme",
+    "telegraph",
+    "telegraph_boule",
+    "telegraph_seisme",
+    "walk"
+   ],
+   "animations/clouquet.json": [
+    "attack",
+    "clous",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_clous",
+    "walk"
+   ],
+   "animations/cocciflore.json": [
+    "attack",
+    "culbute",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_culbute",
+    "walk"
+   ],
    "animations/cocondre.json": [
     "attack",
     "death",
@@ -2981,6 +3165,40 @@
     "telegraph_carapace",
     "walk"
    ],
+   "animations/cordelier.json": [
+    "attack",
+    "boucle",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_boucle",
+    "walk"
+   ],
+   "animations/cordelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "love",
+    "telegraph",
+    "telegraph_love",
+    "walk"
+   ],
+   "animations/cornebrume.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "souffle",
+    "telegraph",
+    "telegraph_souffle",
+    "walk"
+   ],
    "animations/cornevent.json": [
     "attack",
     "death",
@@ -3053,6 +3271,16 @@
     "telegraph_gravats",
     "telegraph_meule",
     "telegraph_ruee",
+    "walk"
+   ],
+   "animations/crapaudine.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "saut",
+    "telegraph",
+    "telegraph_saut",
     "walk"
    ],
    "animations/crassiere.json": [
@@ -3198,6 +3426,14 @@
     "telegraph_breath",
     "telegraph_dive",
     "telegraph_meteor"
+   ],
+   "animations/cuirassin.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
    ],
    "animations/cupule.json": [
     "death",
@@ -3536,6 +3772,18 @@
     "telegraph_racines",
     "walk"
    ],
+   "animations/ecoutille.json": [
+    "attack",
+    "crachat",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_crachat",
+    "walk"
+   ],
    "animations/ecrevine.json": [
     "attack",
     "death",
@@ -3551,6 +3799,16 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/effilure.json": [
+    "attack",
+    "death",
+    "fouet",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_fouet"
    ],
    "animations/ember_mite.json": [
     "attack",
@@ -3883,6 +4141,24 @@
     "telegraph_jet",
     "walk"
    ],
+   "animations/fourmisse.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/frelonne.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "telegraph",
+    "telegraph_pique"
+   ],
    "animations/frost_bloom.json": [
     "attack",
     "death",
@@ -3986,6 +4262,16 @@
     "idle",
     "telegraph"
    ],
+   "animations/fuselle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "roule",
+    "telegraph",
+    "telegraph_roule",
+    "walk"
+   ],
    "animations/fusetoile.json": [
     "attack",
     "death",
@@ -4008,6 +4294,18 @@
     "telegraph",
     "telegraph_court_circuit"
    ],
+   "animations/gabier.json": [
+    "attack",
+    "death",
+    "epissoirs",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_epissoirs",
+    "walk"
+   ],
    "animations/gaffeline.json": [
     "attack",
     "death",
@@ -4016,6 +4314,16 @@
     "move",
     "recover",
     "telegraph"
+   ],
+   "animations/ganglion.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "morsure",
+    "telegraph",
+    "telegraph_morsure",
+    "walk"
    ],
    "animations/gavotte.json": [
     "attack",
@@ -4137,6 +4445,16 @@
     "telegraph",
     "walk"
    ],
+   "animations/globuline.json": [
+    "attack",
+    "cogne",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_cogne"
+   ],
    "animations/gloop.json": [
     "attack",
     "death",
@@ -4153,6 +4471,18 @@
     "telegraph",
     "walk"
    ],
+   "animations/goelandre.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "plumes",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_plumes",
+    "walk"
+   ],
    "animations/golem.json": [
     "attack",
     "death",
@@ -4160,6 +4490,18 @@
     "hurt",
     "idle",
     "telegraph",
+    "walk"
+   ],
+   "animations/goudronnier.json": [
+    "attack",
+    "death",
+    "goutte",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_goutte",
     "walk"
    ],
    "animations/gousset.json": [
@@ -4177,6 +4519,28 @@
     "idle",
     "move",
     "telegraph"
+   ],
+   "animations/grainasse.json": [
+    "attack",
+    "bourrasque",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_bourrasque",
+    "walk"
+   ],
+   "animations/graineuse.json": [
+    "attack",
+    "death",
+    "fente",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_fente",
+    "walk"
    ],
    "animations/grainier.json": [
     "attack",
@@ -4216,6 +4580,22 @@
     "telegraph_couronne",
     "telegraph_graine"
    ],
+   "animations/grand_noeud.json": [
+    "attack",
+    "death",
+    "fouet",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "roule",
+    "serre",
+    "telegraph",
+    "telegraph_fouet",
+    "telegraph_roule",
+    "telegraph_serre",
+    "walk"
+   ],
    "animations/grand_piston.json": [
     "attack",
     "charge",
@@ -4230,6 +4610,34 @@
     "telegraph_charge",
     "telegraph_frappe",
     "telegraph_saut",
+    "walk"
+   ],
+   "animations/grande_phalene.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "pique",
+    "poudre",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_pique",
+    "telegraph_poudre",
+    "walk"
+   ],
+   "animations/grande_valve.json": [
+    "attack",
+    "crue",
+    "death",
+    "hurt",
+    "idle",
+    "pouls",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_crue",
+    "telegraph_pouls",
     "walk"
    ],
    "animations/gravilune.json": [
@@ -4330,6 +4738,14 @@
     "telegraph",
     "walk"
    ],
+   "animations/grisette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/grue_noyee.json": [
     "attack",
     "chaine",
@@ -4344,6 +4760,16 @@
     "telegraph_lest",
     "telegraph_treuil",
     "treuil",
+    "walk"
+   ],
+   "animations/grumelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "saut",
+    "telegraph",
+    "telegraph_saut",
     "walk"
    ],
    "animations/guepine.json": [
@@ -4458,6 +4884,18 @@
     "telegraph_volee",
     "treize",
     "volee",
+    "walk"
+   ],
+   "animations/hublotin.json": [
+    "attack",
+    "death",
+    "gerbe",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_gerbe",
     "walk"
    ],
    "animations/ice_burrower.json": [
@@ -4665,6 +5103,30 @@
     "move",
     "telegraph"
    ],
+   "animations/lampyre_mere.json": [
+    "appel",
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "lueur",
+    "rayon",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_appel",
+    "telegraph_lueur",
+    "telegraph_rayon",
+    "walk"
+   ],
+   "animations/lampyron.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/lanterne_mere.json": [
     "attack",
     "couronne",
@@ -4744,6 +5206,16 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/lepisme.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "teleport_in",
+    "teleport_out",
+    "walk"
    ],
    "animations/leurrette.json": [
     "attack",
@@ -4881,6 +5353,16 @@
     "move",
     "telegraph"
    ],
+   "animations/lucionne.json": [
+    "attack",
+    "death",
+    "eclair",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_eclair"
+   ],
    "animations/lumignon.json": [
     "attack",
     "death",
@@ -4995,6 +5477,20 @@
     "telegraph_roulade",
     "walk"
    ],
+   "animations/mangelampe.json": [
+    "attack",
+    "death",
+    "gueule",
+    "hurt",
+    "idle",
+    "ombre",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_gueule",
+    "telegraph_ombre",
+    "walk"
+   ],
    "animations/manometre.json": [
     "aiguille",
     "attack",
@@ -5007,6 +5503,22 @@
     "telegraph",
     "telegraph_aiguille",
     "telegraph_fondu",
+    "walk"
+   ],
+   "animations/mante_cendre.json": [
+    "attack",
+    "cendre",
+    "death",
+    "faux",
+    "hurt",
+    "idle",
+    "ombre",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_cendre",
+    "telegraph_faux",
+    "telegraph_ombre",
     "walk"
    ],
    "animations/mante_eclipse.json": [
@@ -5229,6 +5741,14 @@
     "tir",
     "walk"
    ],
+   "animations/mitelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/monolithe.json": [
     "attack",
     "crouch",
@@ -5306,6 +5826,14 @@
     "teleport_out",
     "walk"
    ],
+   "animations/mygale.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/nacrelle.json": [
     "attack",
     "death",
@@ -5334,6 +5862,20 @@
     "move",
     "recover",
     "telegraph"
+   ],
+   "animations/navette_or.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_pique",
+    "telegraph_trame",
+    "trame"
    ],
    "animations/nebulin.json": [
     "attack",
@@ -5518,6 +6060,16 @@
     "telegraph",
     "walk"
    ],
+   "animations/papillombre.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "telegraph",
+    "telegraph_pique"
+   ],
    "animations/passacaille.json": [
     "attack",
     "death",
@@ -5612,6 +6164,14 @@
     "telegraph_special",
     "walk"
    ],
+   "animations/pholque.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/phylactere.json": [
     "death",
     "hurt",
@@ -5626,6 +6186,14 @@
     "recover",
     "telegraph"
    ],
+   "animations/pipistrelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/piqueciel.json": [
     "attack",
     "death",
@@ -5634,6 +6202,16 @@
     "move",
     "recover",
     "telegraph"
+   ],
+   "animations/plaquette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "move",
+    "pique",
+    "telegraph",
+    "telegraph_pique"
    ],
    "animations/plasmeduse.json": [
     "attack",
@@ -5900,6 +6478,20 @@
     "move",
     "telegraph"
    ],
+   "animations/redite_mere.json": [
+    "attack",
+    "death",
+    "fondu",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "souvenir",
+    "telegraph",
+    "telegraph_fondu",
+    "telegraph_souvenir",
+    "walk"
+   ],
    "animations/refletin.json": [
     "attack",
     "death",
@@ -6043,6 +6635,16 @@
     "telegraph",
     "walk"
    ],
+   "animations/ronceline.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "roule",
+    "telegraph",
+    "telegraph_roule",
+    "walk"
+   ],
    "animations/ronciere.json": [
     "attack",
     "cage",
@@ -6105,6 +6707,27 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/sabordeur.json": [
+    "attack",
+    "death",
+    "hachette",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_hachette",
+    "walk"
+   ],
+   "animations/saignee.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "pique",
+    "telegraph",
+    "telegraph_pique"
    ],
    "animations/sainte_barbe.json": [
     "attack",
@@ -6238,6 +6861,22 @@
     "telegraph_cage",
     "telegraph_charge",
     "telegraph_dard",
+    "walk"
+   ],
+   "animations/scutigere.json": [
+    "attack",
+    "death",
+    "fouet",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "ruee",
+    "telegraph",
+    "telegraph_fouet",
+    "telegraph_ruee",
+    "telegraph_venin",
+    "venin",
     "walk"
    ],
    "animations/selenelle.json": [
@@ -6429,6 +7068,14 @@
     "roar",
     "telegraph"
    ],
+   "animations/spectrelle.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
    "animations/spore_queen.json": [
     "bite",
     "death",
@@ -6544,6 +7191,38 @@
     "idle",
     "telegraph",
     "telegraph_bave",
+    "walk"
+   ],
+   "animations/taupe_ombre.json": [
+    "attack",
+    "bond",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_bond",
+    "telegraph_terre",
+    "terre",
+    "walk"
+   ],
+   "animations/taupette.json": [
+    "attack",
+    "death",
+    "hurt",
+    "idle",
+    "telegraph",
+    "walk"
+   ],
+   "animations/taupine.json": [
+    "attack",
+    "death",
+    "griffes",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_griffes",
     "walk"
    ],
    "animations/tenaillon.json": [
@@ -6757,6 +7436,30 @@
     "idle",
     "telegraph"
    ],
+   "animations/tresseuse.json": [
+    "attack",
+    "death",
+    "fil",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "ronde",
+    "telegraph",
+    "telegraph_fil",
+    "telegraph_ronde",
+    "walk"
+   ],
+   "animations/tressin.json": [
+    "attack",
+    "death",
+    "fouet",
+    "hurt",
+    "idle",
+    "telegraph",
+    "telegraph_fouet",
+    "walk"
+   ],
    "animations/tricephale.json": [
     "attack",
     "death",
@@ -6871,6 +7574,22 @@
     "telegraph_regard",
     "walk"
    ],
+   "animations/ventricule.json": [
+    "attack",
+    "bat",
+    "charge",
+    "death",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "saut",
+    "telegraph",
+    "telegraph_bat",
+    "telegraph_charge",
+    "telegraph_saut",
+    "walk"
+   ],
    "animations/ver_conduits.json": [
     "attack",
     "death",
@@ -6896,6 +7615,20 @@
     "hurt",
     "idle",
     "telegraph"
+   ],
+   "animations/veuve_suie.json": [
+    "attack",
+    "death",
+    "descente",
+    "hurt",
+    "idle",
+    "recover",
+    "roar",
+    "telegraph",
+    "telegraph_descente",
+    "telegraph_toile",
+    "toile",
+    "walk"
    ],
    "animations/vigie.json": [
     "attack",
@@ -7033,6 +7766,16 @@
     "idle",
     "telegraph",
     "walk"
+   ],
+   "animations/vrillette.json": [
+    "attack",
+    "death",
+    "fouet",
+    "hurt",
+    "idle",
+    "move",
+    "telegraph",
+    "telegraph_fouet"
    ],
    "animations/weaver.json": [
     "attack",

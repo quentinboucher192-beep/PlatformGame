@@ -27,12 +27,25 @@ guetteur sur une poutre, deux tireurs aux deux bouts de la salle : le leurre pos
 Trois coffres de bois hors du chemin, leurs clés de bronze sur le chemin, avant eux.
 Ses propres tirages (random.Random(« outremonde galeries » + salle)) : rien d'autre du monde ne bouge.
 """
+import copy
+import functools
+import json
+import os
 import random
 
 from levelkit import T, enemy_size
 
 ID = "galeries"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir galeries to try it before)
+# 1er janvier, 800 salles par région: a band of about that many rooms under its grid (outremonde.py reads GRANDE once the region
+# is drawn: --ouvrir galeries, then at its release), built by this module as any of its rooms (its kinds, creatures, bosses).
+GRANDE = 760
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_galeries_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur, entry « galeries »: the beast under its shell, three timed levers, the alcove),
+# spread along the region, its band too.
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
 # Its rows of the grid, from its first row (outremonde.py: GALERIES), 23 columns, the letters of GRID. 38 rooms, the den of
 # Le Tisseur de poussière (W) at the end, by a door on its side.
 GRILLE = [
@@ -54,6 +67,9 @@ LEURRE = ("Le Leurre holographique : pose une copie lumineuse de toi. Dans le no
 OMBRE, NOIR = 0.6, 0.88  # the darkness of a room, and of a room « noir »
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
+_ou = {}     # 1er janvier: boss (type, variant) -> its room, in this pass of the world
+_vus = set()  # the rooms built in this pass
+_candidats = {}
 
 
 # ----------------------------------------------------------------------------------------------------------- the plan
@@ -62,7 +78,9 @@ def _rng(R, quoi=""):
 
 
 def _salles(G):
-    return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
+    """The rooms of its own grid (800 salles par région: those of its band, G.bande_neuve, have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and not neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
 
 
 def _chemin(G):
@@ -82,11 +100,55 @@ def _plan(G):
     sans = [i for i in range(1, len(route)) if route[i] not in G.balises] or list(range(1, len(route)))
     leurre = route[min(sans, key=lambda i: (abs(i - len(route) // 2), i))]
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r != leurre]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
-    return {"chemin": ch, "leurre": leurre, "coffres": coffres, "cles": cles}
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its band's chests and keys
+        bande = G.progression_bande(ID)
+        coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
+    plan = {"chemin": ch, "leurre": leurre, "coffres": coffres, "cles": cles}
+    if _candidats.get("G") is not G:  # one world: its candidates once (this plan is asked again at every room)
+        _candidats.update(G=G, boss=_boss_candidates(G, plan))
+    plan["boss"] = _candidats["boss"]
+    return plan
+
+
+@functools.lru_cache(maxsize=1)
+def _livrees():
+    """The rooms something was delivered in since they were built (a mechanism, a hidden room or its host, a catch-up
+    object, a carved passage of a form): an arena lays its room out again, so none of these ever holds one."""
+    ici = os.path.dirname(os.path.abspath(__file__))
+    lire = lambda nom: json.load(open(os.path.join(ici, nom), encoding="utf-8"))  # noqa: E731
+    out = set(lire("outremonde_mecaniques_livres.txt")["salles"])
+    out |= {o["salle"] for o in lire("outremonde_rattrapage_livres.txt")["objets"]}
+    for c in lire("outremonde_cachees_livres.txt")["cachees"]:
+        out |= {c["id"], c["hote"]}
+    for x0, y0, x1, y1 in lire("outremonde_formes_livres.txt").get("carves", ()):
+        for cx in range(x0 // 72, (x1 - 1) // 72 + 1):
+            for cy in range(y0 // 40, (y1 - 1) // 40 + 1):
+                out.add("r%d_%d" % (cx, cy))
+    return out
+
+
+def _boss_candidates(G, plan):
+    """1er janvier, the nine bosses besides the Tisseur: {(type, variant): [rooms]}. The rooms of one cell of the whole
+    region (its band too) that the plan keeps nothing in, by depth, cut in nine stretches from the entry to the far end:
+    each boss its stretch, tried room after room in the order the rooms are built (the first one its arena fits in)."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"]) | {plan["leurre"]}
+    cachees = getattr(G, "hidden", ())
+    libres = [r for r in G.rooms if G.region(r) == ID and G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+              and r not in cachees and not getattr(G.rooms[r], "couture", None) and r not in _livrees()]
+    libres.sort(key=lambda r: (G.depth.get(r, 0), r))
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -355,17 +417,75 @@ def _ambiance(R, G, rng):
         L.light(rng.uniform(R.X0 + 6, R.x1 - 6), rng.uniform(R.Y0 + 6, R.F - 8), LUEUR, 90, 0.2)
 
 
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « galeries »), laid as the catalogue
+    lays it, in the region's dust and silk, in a half dark (the lichens light it); False, all as before, if it does not fit.
+    A boss room is chosen by the plan, not drawn: the rules of the draw (how many of a type, how far apart) do not judge it."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, K.essai
+    K.ROCK, K.BRANCH, K.essai = POUSSIERE, SOIE, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde galeries boss %s %s %d" % (R.id, kind, v))
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        # Built, it is judged as K.verifier will judge it once the world is made: a fault, and it is undone here, the boss
+        # going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_GALERIES_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("galeries : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/mycelia_boss.ogg"  # the Tisseur's: the music of the Galeries' bosses
+    L.dark_zone(R.X0, R.Y0, R.x1, R.F, 0.4)  # the dark of the region, lighter: a boss is fought in sight
+    for i in range(1 + R.cases[0] * 3):
+        L.light(R.X0 + 5 + i * 10, R.Y0 + 5 + (i % 3) * 7, LUEUR, 120, 0.2)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, "ash_fall", 0.5)
+    return True
+
+
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
     R.galeries_sols, R.galeries_lecon, R.forme_seule = [], [], getattr(R, "forme_seule", [])
     R.galeries_ombre = OMBRE
     plan = _plan(G)
     rng = _rng(R)
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+    _vus.add(R.id)
+    for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
+        if R.id in salles and quoi not in _ou and _arene(R, G, quoi):
+            _ou[quoi] = R.id
+            # Its neighbours read the kind it would have had (drawn as below, from the same stream).
+            voisins = {_genre.get(n) for n in G.way.get(R.id, ())}
+            choix = [g for g in GENRES if g not in voisins] or list(GENRES)
+            _genre[R.id] = choix[rng.randrange(len(choix))]
+            R.galeries_sols, R.galeries_lecon = [], []
+            print("galeries : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+            return
     _ambiance(R, G, rng)
     # What the plan puts here first: its place is kept before the rest is drawn.
     gardes = []
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G))
     if R.id == plan["leurre"]:
@@ -403,6 +523,8 @@ def peupler(R, G, m):
     """3 to 10 creatures by the room's size, by draws of their own (nothing else moves): on the floor and the heaps and
     pillars (the Cocondre on a top: two a room at most, its eggs hatch into Fileuses), and in the air. The room of the
     Leurre has its watcher and its two shooters on the places its lesson kept, and no other creature."""
+    if (getattr(R, "fiche", None) or {}).get("type") in ("champion", "seigneur"):  # 1er janvier: the boss alone in its arena
+        return 0
     L, F = G.L, R.F
     rng = random.Random("outremonde galeries peuple " + R.id)
     if not hasattr(R, "galeries_sols"):
@@ -414,15 +536,15 @@ def peupler(R, G, m):
     calmes = [tuple(c) for c in R.calmes]
     poses = []
 
-    def libre(x, y, w, h):
+    def libre(x, y, w, h, ecart=4):
         rect = (x * T - w / 2, y * T - h, w, h)
         if any(rect[0] < a + c and a < rect[0] + rect[2] and rect[1] < b + e and b < rect[1] + rect[3] for a, b, c, e in durs + calmes):
             return False
-        return all(abs(x - px) >= 4 or abs(y - py) >= 4 for px, py in poses)
+        return all(abs(x - px) >= ecart or abs(y - py) >= ecart for px, py in poses)
 
-    def pose(kind, x, y, patrol):
+    def pose(kind, x, y, patrol, ecart=4):
         w, h = enemy_size(kind)
-        if not libre(x, y, w, h):
+        if not libre(x, y, w, h, ecart):
             return False
         L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
         poses.append((x, y))
@@ -430,7 +552,14 @@ def peupler(R, G, m):
 
     if R.galeries_lecon:  # the lesson's three, each on its beam (a step aside if something stands there)
         for kind, x, y in R.galeries_lecon:
-            any(pose(kind, x + dx, y, 0) for dx in (0, -1, 1, -2, 2))
+            if not any(pose(kind, x + dx, y, 0) for dx in (0, -1, 1, -2, 2, -3, 3)):
+                # its beam taken (a passage's calm place, a nook): on the floor, the spot nearest the beam
+                spots = sorted(G.floor_spots(R, 3), key=lambda s: abs(s + 1.5 - x))
+                if not any(pose(kind, s + 1.5, F, 0) for s in spots):
+                    # a crowded little room: the same, two tiles apart only, then any floor tile of the room
+                    if not any(pose(kind, s + 1.5, F, 0, 2) for s in spots):
+                        tuiles = sorted((t for t in range(R.X0 + 1, R.x1 - 1) if R.free(t, F - 2, t + 1, F)), key=lambda t: abs(t + 0.5 - x))
+                        any(pose(kind, t + 0.5, F, 0, 2) for t in tuiles)
         assert len(poses) == len(R.galeries_lecon) == 3, "%s : la leçon du Leurre n'a que %d bêtes" % (R.id, len(poses))
         return len(poses)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 9) + rng.randint(0, 1)
@@ -454,7 +583,52 @@ def peupler(R, G, m):
         if len(poses) >= veut:
             break
         pose(rng.choice(AIR), x, y, 3)
-    return len(poses)
+    return len(poses) + seconde_vague(R, G, libre, poses, sols, air)
+
+
+# 1er janvier, the second wave (tools/contentgen/outremonde_galeries_faune.py): twelve creatures more. Their own draws, on the
+# places the first wave left free: nothing laid before moves.
+SOL2 = ("acarine", "acarine", "pholque", "lepisme", "grisette", "grisette", "fourmisse", "fourmisse", "mygale", "taupette",
+        "cuirassin")
+HAUT2 = ("acarine", "pholque", "mygale", "grisette")  # on the heaps, the pillars and the beams
+AIR2 = ("pipistrelle", "lampyron", "mitelle", "spectrelle", "pipistrelle", "mitelle")
+
+
+def seconde_vague(R, G, libre, poses, sols, air):
+    """2 to 4 creatures more by the room's size, on the places still free; returns how many. None in the entry (a halte)."""
+    if _genre.get(R.id) == "entree":
+        return 0
+    L, F = G.L, R.F
+    rng = random.Random("outremonde galeries seconde vague " + R.id)
+    veut = {1: 2, 2: 3, 3: 3}.get(R.cases[0] * R.cases[1], 4) + rng.randint(0, 1)
+    n = 0
+
+    def pose(kind, x, y, patrol):
+        nonlocal n
+        w, h = enemy_size(kind)
+        if n >= veut or not libre(x, y, w, h):
+            return False
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
+        poses.append((x, y))
+        n += 1
+        return True
+
+    for x0, x1, y in rng.sample(sols, len(sols)):
+        if n >= veut // 2:
+            break
+        if rng.random() < 0.5:
+            pose(rng.choice(HAUT2), (x0 + x1) / 2, y, max(0, (x1 - x0) // 2 - 2))
+    spots = G.floor_spots(R, 3)
+    for x in rng.sample(spots, len(spots)):
+        if n >= veut - 1:
+            break
+        pose(rng.choice(SOL2), x + 1.5, F, rng.randint(2, 5))
+    for x, y in rng.sample(air, len(air)):
+        if n >= veut:
+            break
+        pose(rng.choice(AIR2), x, y, 3)
+    return n
+
 
 
 # ------------------------------------------------------------------------------------------------------------- the den

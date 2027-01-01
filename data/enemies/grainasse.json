@@ -1,0 +1,117 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grainasse",
+  "name": "Grainasse",
+  "description": "Un petit grain d'orage, un nuage noir gros comme un tonneau, qui suit les épaves. Il crève en averse au-dessus de toi, et de près sa bourrasque te repousse.",
+  "family": "flying",
+  "animation": "animations/grainasse.json",
+  "size": [
+    26,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 330,
+  "attackRange": 300,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "averse",
+      "name": "Averse",
+      "type": "rain",
+      "damage": 1,
+      "range": 750,
+      "telegraph": 0.7,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.46,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "mitraille",
+      "projectileSpeed": 420,
+      "gravity": 900,
+      "count": 5,
+      "spread": 40,
+      "lead": 0.6,
+      "rainHeight": 110,
+      "projectileRadius": 4,
+      "knockback": 130,
+      "warningEffect": "shockwave_dust",
+      "hitEffect": "rock_shatter",
+      "slow": 0.6,
+      "slowDuration": 1.2,
+      "sound": "sounds/story_tick.wav"
+    },
+    {
+      "id": "bourrasque",
+      "name": "Bourrasque",
+      "type": "gust",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 1.4,
+      "recover": 0.52,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_bourrasque",
+      "attackAnim": "bourrasque",
+      "pull": 120,
+      "duration": 1.4,
+      "burstInterval": 0.5,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 280,
+      "origin": [
+        0,
+        0
+      ],
+      "knockback": 150,
+      "projectile": "rafale",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}
