@@ -31,11 +31,11 @@
       "name": "Écrasement",
       "type": "lunge",
       "damage": 4,
-      "range": 160,
+      "range": 190,
       "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.7,
-      "cooldown": 1.17,
+      "cooldown": 0.98,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "lungeSpeed": 380,
@@ -51,11 +51,11 @@
       "name": "Jaillissement",
       "type": "eruption",
       "damage": 2,
-      "range": 620,
+      "range": 1100,
       "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.5,
-      "cooldown": 2.8,
+      "cooldown": 2.0,
       "telegraphAnim": "telegraph_jaillir",
       "attackAnim": "jaillir",
       "projectileSpeed": 320,
@@ -71,27 +71,6 @@
       "hitEffect": "crystal_shatter",
       "sound": "sounds/shell_shatter.wav",
       "stun": 0.5
-    },
-    {
-      "id": "roulade_de_geode",
-      "name": "Roulade de géode",
-      "type": "shell",
-      "damage": 3,
-      "range": 1600,
-      "telegraph": 0.675,
-      "active": 0.3,
-      "recover": 0.5,
-      "cooldown": 6.5,
-      "telegraphAnim": "telegraph_roulade",
-      "attackAnim": "roulade",
-      "lungeSpeed": 440,
-      "bounces": 1,
-      "duration": 1.3,
-      "vulnerability": 1.5,
-      "armor": 0.35,
-      "knockback": 320,
-      "weight": 0.6,
-      "sound": "sounds/story_stone.wav"
     },
     {
       "id": "onde_de_druse",
@@ -111,6 +90,27 @@
       "knockback": 220,
       "sound": "sounds/shell_shatter.wav",
       "stun": 0.5
+    },
+    {
+      "id": "roulade_de_geode",
+      "name": "Roulade de géode",
+      "type": "shell",
+      "damage": 3,
+      "range": 1600,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 440,
+      "bounces": 1,
+      "duration": 1.3,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 320,
+      "weight": 0.6,
+      "sound": "sounds/story_stone.wav"
     }
   ],
   "powers": {
@@ -160,7 +160,7 @@
         "attacks": [
           "ecrasement_de_geode",
           "jaillissement",
-          "roulade_de_geode"
+          "onde_de_druse"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -174,14 +174,14 @@
         "attacks": [
           "ecrasement_de_geode",
           "jaillissement",
-          "roulade_de_geode",
-          "onde_de_druse"
+          "onde_de_druse",
+          "roulade_de_geode"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.722,
         "combo": 3,
         "telegraphMultiplier": 1.0,
-        "enterText": "La Géode-Mère s'ouvre : ses ondes d'améthyste roulent !",
+        "enterText": "La Géode-Mère s'ouvre : elle se roule en boule de pierre !",
         "lightColor": "#f24fc8"
       }
     ]

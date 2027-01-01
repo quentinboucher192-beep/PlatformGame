@@ -67647,7 +67647,7 @@
    ]
   },
   {
-   "fr": "La Géode-Mère s'ouvre : ses ondes d'améthyste roulent !",
+   "fr": "La Géode-Mère s'ouvre : elle se roule en boule de pierre !",
    "where": [
     "data/enemies/geode_mere.json"
    ]
@@ -127128,12 +127128,6 @@
    ]
   },
   {
-   "fr": "Spirale de plasma",
-   "where": [
-    "data/enemies/rayonneur.json"
-   ]
-  },
-  {
    "fr": "Spirale de plumes",
    "where": [
     "data/enemies/phenix.json"
@@ -142157,7 +142151,7 @@
    ]
   },
   {
-   "fr": "Une grande lentille de quartz sur trois pieds de roche : elle croise ses lasers à travers la salle, tourne en spirale de plasma et t'enferme dans une cage de lumière.",
+   "fr": "Une grande lentille de quartz sur trois pieds de roche : elle croise ses lasers à travers la salle, lance ses perles de plasma en éventail et t'enferme dans une cage de lumière.",
    "where": [
     "data/enemies/rayonneur.json"
    ]
@@ -163690,6 +163684,12 @@
    "fr": "Éventail de nacre",
    "where": [
     "data/enemies/nacrelle.json"
+   ]
+  },
+  {
+   "fr": "Éventail de plasma",
+   "where": [
+    "data/enemies/rayonneur.json"
    ]
   },
   {
