@@ -23,10 +23,13 @@ Le plan, sur le chemin de l'entrée (la salle du bas de la couture, une halte) �
 pas) ; trois coffres hors du chemin (deux de bois, un de fer), leurs clés sur le chemin, avant eux.
 Ses propres tirages (random.Random(« outremonde coeur » + salle)) : rien d'autre du monde ne bouge.
 """
+import copy
+import os
 import random
 
 ID = "coeur"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir coeur to try it before)
+GRANDE = 760  # 1er janvier, 800 salles par région: a band of new rows under its grid (outremonde_grilles.bande), coeur_2, coeur_3...
 # Its rows of the grid, from its first row (outremonde.py: COEUR), 23 columns, the letters of GRID. 35 rooms, the chamber
 # of Le Cœur lui-même (Z) at the end, by a door on its side.
 GRILLE = [
@@ -48,11 +51,23 @@ GENRES = ("pouls", "souffle", "fils", "envol", "vannes")
 ENTREE = ("Le Cœur de l'Outremonde : tout ce que tu as trouvé sert ici. Chaque salle noue deux gestes de deux régions ; "
           "au fond, la chambre du Cœur.")
 
-# The creatures of the region (docs/OUTREMONDE.md, « Le Cœur de l'Outremonde »), by the way they move.
-SOL = ("nouette", "pulsine", "bobinelle")
+# The creatures of the region (docs/OUTREMONDE.md, « Le Cœur de l'Outremonde »), by the way they move; since the 1st of January
+# twelve more (tools/contentgen/outremonde_coeur_faune.py): twenty kinds, each met in turn from room to room.
+SOL = ("nouette", "pulsine", "bobinelle", "tressin", "grumelle", "battoir", "ganglion", "fuselle", "cordelle")
 ECHO = "redite"  # the echo follows Nova all over its room: one room in four, one at most
-RACINE = ("chapelet", "valvule")  # rooted on the floor
-AIR = ("tisseline", "navetine")
+RACINE = ("chapelet", "valvule", "saignee")  # rooted on the floor
+AIR = ("tisseline", "navetine", "plaquette", "globuline", "effilure", "batteline", "bouclette")
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_coeur_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur: the beast under its shell, three timed levers, the alcove; their entry « coeur »),
+# spread along the region from its entry to the far end of its band.
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
+BOUTIQUES = 110   # Lumen's stall (outremonde_salles.etal 1), one for about that many rooms of the band
+BOUTIQUE_ESSAIS = 30
+# The chests of the band (G.progression_bande: one for about 50 rooms, its bronze key before it on the way), in turn.
+BUTINS = [[["eclat", 30], ["gfiole", 1]], [["bombe", 3], ["eclat", 20]], [["fiole", 2], ["eclat", 25]],
+          [["frecep", 1], ["eclat", 20]], [["eclat", 40]]]
 
 _genre = {}  # room -> its kind (a neighbour is never of the same)
 
@@ -63,6 +78,12 @@ def _rng(R, quoi=""):
 
 
 def _salles(G):
+    """The rooms of its own grid (800 salles par région: those of its band, G.bande_neuve, have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and not neuve(r)), key=lambda r: (G.depth.get(r, 0), r))
+
+
+def _toutes(G):
     return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
 
 
@@ -83,7 +104,58 @@ def _plan(G):
     fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(COFFRES)]
     cles = (route + [r for r in hors if r not in coffres])[:len(coffres)]
-    return {"chemin": ch, "coffres": coffres, "cles": cles}
+    plan = {"chemin": ch, "coffres": coffres, "cles": cles, "bande_coffres": [], "bande_cles": []}
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its band's chests and keys
+        bande = G.progression_bande(ID)
+        plan["bande_coffres"], plan["bande_cles"] = bande["coffres"], bande["cles"]
+    if _candidats.get("G") is not G:  # one world: its candidates once (this plan is asked again at every room)
+        _candidats.update(G=G, boss=_boss_candidates(G, plan), boutiques=_boutiques(G, plan))
+    plan["boss"], plan["boutiques"] = _candidats["boss"], _candidats["boutiques"]
+    return plan
+
+
+_candidats = {}
+_ou = {}         # boss (type, variant) -> its room, in this pass of the world
+_vus = set()     # the rooms built in this pass
+_etals = set()   # the rooms Lumen's stall took, in this pass
+
+
+def _libres(G, plan):
+    """The rooms of one cell of the whole region that the plan keeps nothing in, by depth (the entry, a couture, a balise,
+    a hidden room aside)."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"]) | set(plan["bande_coffres"]) | set(plan["bande_cles"])
+    cachees = getattr(G, "hidden", ())
+    out = [r for r in _toutes(G) if G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises and r not in cachees
+           and not getattr(G.rooms[r], "couture", None)]
+    return sorted(out, key=lambda r: (G.depth.get(r, 0), r))
+
+
+def _boss_candidates(G, plan):
+    """The nine bosses besides Le Cœur lui-même: {(type, variant): [rooms]}. The free rooms of one cell, cut in nine stretches
+    from the entry to the far end: each boss its stretch, tried room after room in the order the rooms are built (the
+    first one its arena fits in takes it)."""
+    libres = _libres(G, plan)
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
+
+
+def _boutiques(G, plan):
+    """Lumen's stalls in the band: [[rooms tried], ...], one list for about BOUTIQUES rooms, by depth (never a boss's)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    boss = {r for rs in _boss_candidates(G, plan).values() for r in rs[:6]}
+    libres = [r for r in _libres(G, plan) if neuve(r) and r not in boss]
+    n = max(1, sum(1 for r in G.rooms if G.region(r) == ID and neuve(r)) // BOUTIQUES) if libres else 0
+    out = []
+    for i in range(n):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        out.append(libres[(a + b) // 2:b][:BOUTIQUE_ESSAIS] + libres[a:(a + b) // 2][:BOUTIQUE_ESSAIS])
+    return out
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -338,17 +410,89 @@ def _serrure(R, G):
     L.light(hx + W / 2, R.F - 4, ROSE, 90, 0.2)
 
 
+def _catalogue(R, G, kind, v, graine, musique=None):
+    """A room type of the catalogue (outremonde_salles: champion, seigneur, etal), laid as the catalogue lays it, in the
+    region's flesh-stone and braid ledges; False, all as before, if it does not fit. Such a room is chosen by the plan, not
+    drawn: the rules of the draw (how many of a type, how far apart) do not judge it here."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, K.essai
+    K.ROCK, K.BRANCH, K.essai = CHAIR, TRESSE, (kind, v)
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde coeur %s %s %s %d" % (graine, R.id, kind, v))
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        # Built, it is judged as K.verifier will judge it once the world is made (two rooms that shut Nova in, far apart…):
+        # a fault, and it is undone here, the boss going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_COEUR_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("coeur : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone" and musique:
+            o["props"]["music"] = musique
+    return True
+
+
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « coeur »), with the Cœur's lights."""
+    if not _catalogue(R, G, quoi[0], quoi[1], "boss", "music/singularis_boss.ogg"):
+        return False
+    rng = _rng(R, "arene")
+    for i in range(1 + R.cases[0] * 3):
+        G.L.light(R.X0 + 5 + i * 10, R.Y0 + 5 + (i % 3) * 7, FILS[rng.randrange(8)], 110, 0.18)
+    G.L.emitter(R.X0, R.Y0, R.x1, R.F, "fireflies", 0.9)
+    return True
+
+
 def batir(R, G):
     _serrure(R, G)
-    R.coeur_sols = []
     plan = _plan(G)
     rng = _rng(R)
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+        _etals.clear()
+    _vus.add(R.id)
+    R.__dict__.pop("coeur_sols", None)  # (peupler: nothing of the region's own in an arena)
+    for quoi, salles in plan["boss"].items():  # a boss, in the first room of its stretch its arena fits in
+        if R.id in salles and quoi not in _ou and _arene(R, G, quoi):
+            _ou[quoi] = R.id
+            _genre[R.id] = "arene"
+            print("coeur : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+            return
+    for i, salles in enumerate(plan["boutiques"]):  # Lumen's stall, in the first room of its stretch it fits in
+        if R.id in salles and not any(r in _etals for r in salles) and _catalogue(R, G, "etal", 1, "boutique %d" % i):
+            _etals.add(R.id)
+            _genre[R.id] = "etal"
+            return
+    R.coeur_sols = []
     gardes = []
     if R.id in plan["coffres"]:
         sorte, butin = COFFRES[plan["coffres"].index(R.id)]
         gardes.append(_coffre(R, G, sorte, butin))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G, CLE[COFFRES[plan["cles"].index(R.id)][0]]))
+    if R.id in plan["bande_coffres"]:
+        k = plan["bande_coffres"].index(R.id)
+        gardes.append(_coffre(R, G, "bois", BUTINS[k % len(BUTINS)]))
+    if R.id in plan["bande_cles"]:
+        gardes.append(_cle(R, G, "clebronze"))
     _ambiance(R, G, rng)
     if R.id == plan["chemin"][0]:  # the entry: a halte, a few pillars, nothing that bites, what the region asks
         _genre[R.id] = "entree"

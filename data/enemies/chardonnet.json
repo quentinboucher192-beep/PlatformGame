@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chardonnet",
+  "name": "Chardonnet",
+  "description": "Un chardon planté dans la terre, sa tête violette hérissée : il lâche ses aigrettes en éventail, et ses feuilles épineuses piquent qui s'approche (le poison).",
+  "family": "turret",
+  "animation": "animations/chardonnet.json",
+  "size": [
+    16,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 300,
+  "attackRange": 220,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "aigrettes",
+      "name": "Aigrettes",
+      "type": "spread",
+      "damage": 1,
+      "range": 225,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 0,
+      "projectileSpeed": 364,
+      "count": 5,
+      "spread": 40,
+      "origin": [
+        0,
+        -18
+      ],
+      "knockback": 130,
+      "projectile": "petale",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/slash.wav",
+      "lead": 0.85
+    },
+    {
+      "id": "feuilles_epineuses",
+      "name": "Feuilles épineuses",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_epines",
+      "attackAnim": "epines",
+      "knockback": 190,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#a848c8",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

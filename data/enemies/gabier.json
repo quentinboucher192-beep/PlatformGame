@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gabier",
+  "name": "Gabier",
+  "description": "Le fantôme d'un gabier, le marin des hunes, son coutelas entre les dents. Il bondit d'une vergue sur toi et frappe en retombant ; de loin, il lance ses épissoirs.",
+  "family": "ground",
+  "animation": "animations/gabier.json",
+  "size": [
+    14,
+    24
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 53,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 300,
+  "attackRange": 300,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bond_du_gabier",
+      "name": "Bond du gabier",
+      "type": "leap",
+      "damage": 3,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.38,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "leapTime": 0.51,
+      "lead": 0.6,
+      "minRange": 30,
+      "projectileSpeed": 220,
+      "knockback": 200,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "epissoirs",
+      "name": "Épissoirs",
+      "type": "spread",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_epissoirs",
+      "attackAnim": "epissoirs",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 22,
+      "origin": [
+        8,
+        -16
+      ],
+      "projectile": "clou_rouille",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/enemies/grande_valve.png",
+  "frameWidth": 124,
+  "frameHeight": 96,
+  "pivot": [62, 96],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "durations": [0.3, 0.1, 0.14, 0.1, 0.3, 0.35], "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 7, "loop": true},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.12, 0.14, 0.14, 0.15], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.08, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_pouls": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.16, 0.17], "loop": false},
+    "pouls": {"row": 5, "count": 4, "durations": [0.08, 0.12, 0.16, 0.2], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_crue": {"row": 6, "count": 4, "durations": [0.2, 0.22, 0.24, 0.24], "loop": false},
+    "crue": {"row": 7, "count": 4, "fps": 10, "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 8, "count": 3, "durations": [0.2, 0.24, 0.26], "loop": false},
+    "roar": {"row": 9, "count": 6, "fps": 8, "loop": false},
+    "hurt": {"row": 10, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 11, "count": 6, "durations": [0.1, 0.12, 0.14, 0.16, 0.2, 0.3], "loop": false}
+  }
+}

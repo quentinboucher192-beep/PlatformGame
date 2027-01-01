@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ronceline",
+  "name": "Ronceline",
+  "description": "Une boule de ronce qui roule au vent à l'envers : elle fonce sur toi (ses épines empoisonnent) et lance des épines en s'arrêtant.",
+  "family": "ground",
+  "animation": "animations/ronceline.json",
+  "size": [
+    16,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 53,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 270,
+  "attackRange": 182,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "epines_jetees",
+      "name": "Épines jetées",
+      "type": "spread",
+      "damage": 1,
+      "range": 175,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 364,
+      "count": 3,
+      "spread": 22,
+      "origin": [
+        8,
+        -8
+      ],
+      "knockback": 130,
+      "projectile": "epine_vive",
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/enemy_shoot.wav",
+      "lead": 0.85
+    },
+    {
+      "id": "roule_ronce",
+      "name": "Roule-ronce",
+      "type": "charge",
+      "damage": 2,
+      "range": 150,
+      "telegraph": 0.6,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_roule",
+      "attackAnim": "roule",
+      "minRange": 28,
+      "lungeSpeed": 364,
+      "knockback": 220,
+      "poison": 4.0,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#d8608e",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

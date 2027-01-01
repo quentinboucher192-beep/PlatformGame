@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "goudronnier",
+  "name": "Goudronnier",
+  "description": "Un seau de goudron renversé qui rampe sur le pont, son pinceau planté dedans. Il te barbouille de près et lance ses gouttes brûlantes qui collent : le goudron empoisonne.",
+  "family": "ground",
+  "animation": "animations/goudronnier.json",
+  "size": [
+    24,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 270,
+  "attackRange": 262,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_pinceau",
+      "name": "Coup de pinceau",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "poison": 3.0,
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "goutte_lancee",
+      "name": "Goutte lancée",
+      "type": "arc",
+      "damage": 1,
+      "range": 288,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph_goutte",
+      "attackAnim": "goutte",
+      "projectileSpeed": 420,
+      "gravity": 560,
+      "count": 2,
+      "spread": 16,
+      "origin": [
+        10,
+        -14
+      ],
+      "poison": 3.0,
+      "slow": 0.6,
+      "slowDuration": 1.2,
+      "projectile": "goutte_goudron",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "lead": 1.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}
