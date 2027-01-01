@@ -6049,6 +6049,12 @@
    ]
   },
   {
+   "fr": "Anneau de sang",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
    "fr": "Anneau des ancrages",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -8262,6 +8268,7 @@
   {
    "fr": "Aspiration",
    "where": [
+    "data/enemies/caillot.json",
     "data/enemies/tourbillonneur.json",
     "data/enemies/tournevent.json",
     "game/enemies/BossAttackSheet.cpp",
@@ -14515,6 +14522,12 @@
    ]
   },
   {
+   "fr": "Batteline",
+   "where": [
+    "data/enemies/batteline.json"
+   ]
+  },
+  {
    "fr": "Battement",
    "where": [
     "data/enemies/coeur_lui_meme.json"
@@ -14524,6 +14537,12 @@
    "fr": "Battement d'ailes",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Battement sourd",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -14548,6 +14567,12 @@
    "fr": "Battez-le pour le voir en entier",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Battoir",
+   "where": [
+    "data/enemies/battoir.json"
    ]
   },
   {
@@ -15414,11 +15439,14 @@
     "data/enemies/impatiente.json",
     "data/enemies/lava_stalker.json",
     "data/enemies/lingotin.json",
+    "data/enemies/nouette.json",
     "data/enemies/portejarre.json",
     "data/enemies/radicelle.json",
+    "data/enemies/redite.json",
     "data/enemies/roulebande.json",
     "data/enemies/snow_stalker.json",
     "data/enemies/stalker.json",
+    "data/enemies/ventricule.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
   },
@@ -15438,6 +15466,12 @@
    "fr": "Bond de gerboise",
    "where": [
     "data/enemies/chapardune.json"
+   ]
+  },
+  {
+   "fr": "Bond de l'araignée",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -16036,6 +16070,12 @@
    "fr": "Boucles temporelles : tout revient à son départ à chaque tour, sauf les joueurs, et un écho de Nova rejoue vos gestes du tour précédent, par exemple pour tenir une plaque de pression à votre place.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Bouclette",
+   "where": [
+    "data/enemies/bouclette.json"
    ]
   },
   {
@@ -17916,6 +17956,12 @@
    ]
   },
   {
+   "fr": "Cage de fils",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "Cage de Heartbreaker",
    "where": [
     "data/achievements/achievements.json"
@@ -17990,6 +18036,12 @@
    "fr": "Caillots brûlants",
    "where": [
     "data/enemies/heartbreaker.json"
+   ]
+  },
+  {
+   "fr": "Caillots lancés",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -22293,6 +22345,12 @@
    ]
   },
   {
+   "fr": "Chambre close",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "Chambre noyée",
    "where": [
     "data/levels/sylvanox_02.json"
@@ -24667,9 +24725,21 @@
    ]
   },
   {
+   "fr": "Chute de grumeau",
+   "where": [
+    "data/enemies/grumelle.json"
+   ]
+  },
+  {
    "fr": "Chute de gueuse",
    "where": [
     "data/enemies/gueusard.json"
+   ]
+  },
+  {
+   "fr": "Chute de la chambre",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -25127,6 +25197,12 @@
    "fr": "Clapotis de la surface",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Claque de valve",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -26217,6 +26293,12 @@
    "fr": "Cochez jusqu'à 5 succès dans Succès pour suivre leur avancée ici.",
    "where": [
     "ui/screens/PauseScene.cpp"
+   ]
+  },
+  {
+   "fr": "Cocon",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -29863,6 +29945,12 @@
    ]
   },
   {
+   "fr": "Cordelle",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "corne droite",
    "where": [
     "data/enemies/skullmaw.json"
@@ -30796,6 +30884,12 @@
    ]
   },
   {
+   "fr": "Coup de battoir",
+   "where": [
+    "data/enemies/battoir.json"
+   ]
+  },
+  {
    "fr": "Coup de bec",
    "where": [
     "data/enemies/brisaile.json"
@@ -30814,6 +30908,12 @@
    ]
   },
   {
+   "fr": "Coup de bulle",
+   "where": [
+    "data/enemies/globuline.json"
+   ]
+  },
+  {
    "fr": "Coup de bâton",
    "where": [
     "data/enemies/pelerin.json"
@@ -30823,6 +30923,12 @@
    "fr": "Coup de bélier",
    "where": [
     "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
+   "fr": "Coup de caillot",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -31057,8 +31163,15 @@
    ]
   },
   {
+   "fr": "Coup de pointe",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "Coup de queue",
    "where": [
+    "data/enemies/artere_vive.json",
     "data/enemies/ecrevine.json",
     "data/enemies/lezardune.json",
     "data/enemies/murene_cuivre.json",
@@ -31147,6 +31260,12 @@
    "fr": "Coup de tonnerre",
    "where": [
     "data/enemies/tonnebond.json"
+   ]
+  },
+  {
+   "fr": "Coup de tresse",
+   "where": [
+    "data/enemies/tressin.json"
    ]
   },
   {
@@ -32632,6 +32751,12 @@
    "fr": "Crue d'égout",
    "where": [
     "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "Crue de sang",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -36843,6 +36968,12 @@
    ]
   },
   {
+   "fr": "Diastole",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Didacticiel",
    "where": [
     "ui/screens/FilmCatalog.cpp",
@@ -37969,7 +38100,8 @@
   {
    "fr": "Double frappe",
    "where": [
-    "data/enemies/monolithe.json"
+    "data/enemies/monolithe.json",
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -37982,6 +38114,12 @@
    "fr": "Double méandre",
    "where": [
     "data/enemies/meandrine.json"
+   ]
+  },
+  {
+   "fr": "Double onde",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -41403,6 +41541,12 @@
    ]
   },
   {
+   "fr": "Détente",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "Détruire l'abdomen chasse ses parasites : plus de renforts.",
    "where": [
     "data/raids/asterion.json"
@@ -41733,6 +41877,12 @@
    "fr": "Effeuillage",
    "where": [
     "data/enemies/eperviere.json"
+   ]
+  },
+  {
+   "fr": "Effilure",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -44778,6 +44928,7 @@
   {
    "fr": "Enroulement",
    "where": [
+    "data/enemies/bouclette.json",
     "data/enemies/manchonne.json"
    ]
   },
@@ -49033,9 +49184,27 @@
    ]
   },
   {
+   "fr": "Fil balayeur",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
+   "fr": "Fil craché",
+   "where": [
+    "data/enemies/tressin.json"
+   ]
+  },
+  {
    "fr": "Fil d'argent",
    "where": [
     "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "Fil de mémoire",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -49141,6 +49310,18 @@
    "fr": "Fils collants",
    "where": [
     "data/enemies/tisseline.json"
+   ]
+  },
+  {
+   "fr": "Fils d'or",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "Fils en spirale",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -50486,6 +50667,12 @@
    ]
   },
   {
+   "fr": "Fouet",
+   "where": [
+    "data/enemies/effilure.json"
+   ]
+  },
+  {
    "fr": "Fouet caudal",
    "where": [
     "data/enemies/scolopendre.json"
@@ -50519,6 +50706,12 @@
    "fr": "Fouet tendu",
    "where": [
     "data/enemies/cuscute.json"
+   ]
+  },
+  {
+   "fr": "Fouets de tresse",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -51115,6 +51308,18 @@
    ]
   },
   {
+   "fr": "Fuseau fou",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
+   "fr": "Fuselle",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
    "fr": "Fusiblette",
    "where": [
     "data/enemies/fusiblette.json"
@@ -51605,6 +51810,12 @@
     "data/tutorial/premier_envol.json",
     "game/levels/LevelData.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Ganglion",
+   "where": [
+    "data/enemies/ganglion.json"
    ]
   },
   {
@@ -53485,6 +53696,12 @@
    ]
   },
   {
+   "fr": "Globuline",
+   "where": [
+    "data/enemies/globuline.json"
+   ]
+  },
+  {
    "fr": "Gloop",
    "where": [
     "data/enemies/gloop.json"
@@ -53512,6 +53729,12 @@
    "fr": "Glowmite",
    "where": [
     "data/enemies/glowmite.json"
+   ]
+  },
+  {
+   "fr": "Glu crachée",
+   "where": [
+    "data/enemies/grumelle.json"
    ]
   },
   {
@@ -53643,9 +53866,27 @@
    ]
   },
   {
+   "fr": "Goutte en cloche",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
+   "fr": "Gouttes",
+   "where": [
+    "data/enemies/batteline.json"
+   ]
+  },
+  {
    "fr": "Gouttes de cœur",
    "where": [
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Gouttes en spirale",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -54932,6 +55173,18 @@
    ]
   },
   {
+   "fr": "Grumeaux",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Grumelle",
+   "where": [
+    "data/enemies/grumelle.json"
+   ]
+  },
+  {
    "fr": "Grèce",
    "where": [
     "data/online/countries.json",
@@ -55049,6 +55302,7 @@
   {
    "fr": "Gueule ouverte",
    "where": [
+    "data/enemies/grande_valve.json",
     "data/raids/asterion_sheets.json"
    ]
   },
@@ -56474,6 +56728,18 @@
    "fr": "Huit par huit, tous les clans frappèrent le cœur d'Asterion, au même instant.",
    "where": [
     "data/raids/asterion_victoire.json"
+   ]
+  },
+  {
+   "fr": "Huit tresses serrées sur une pierre chair, grosses comme des troncs : ce qu'il attrape, il le serre jusqu'au sang, et il roule sur tout ce qui reste au sol.",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "Huitième nœud",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -60203,6 +60469,12 @@
    ]
   },
   {
+   "fr": "Jet de sang",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
    "fr": "Jet de sève",
    "where": [
     "data/raids/essais/jardinier/zone_1.json",
@@ -61662,6 +61934,24 @@
    "where": [
     "game/raid/bots/BossTactic.cpp",
     "game/raid/bots/TacticHeart.cpp"
+   ]
+  },
+  {
+   "fr": "L'Artère vive",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "L'Artère vive s'emballe : le sang tourne autour d'elle !",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "L'ARTÈRE VIVE, FLEUVE DU CŒUR",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -64306,6 +64596,18 @@
    ]
   },
   {
+   "fr": "La Chambre close",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
+   "fr": "LA CHAMBRE CLOSE, OÙ LE CŒUR SE FERME",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "La chambre de phase !",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -64315,6 +64617,12 @@
    "fr": "La chambre forte de la tour !",
    "where": [
     "data/levels/glacior_03.json"
+   ]
+  },
+  {
+   "fr": "La Chambre se ferme sur toi : ses fils tissent la cage !",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -65546,6 +65854,24 @@
    ]
   },
   {
+   "fr": "La Grande Valve",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "La Grande Valve s'ouvre en grand : le sang monte !",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "LA GRANDE VALVE, PORTE DU SANG",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
    "fr": "La gravité d'un secteur s'inverse · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -66413,6 +66739,30 @@
    ]
   },
   {
+   "fr": "La Navette d'or",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "La Navette d'or file : la trame se referme sur toi !",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "LA NAVETTE D'OR, QUI TISSE LE MONDE CACHÉ",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "La navette du grand métier du Cœur, longue comme une barque et dorée : elle passe dans la trame, ressort juste derrière toi et pique, ses fils collent et ses perles pleuvent.",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "La niche du fondeur !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -67001,6 +67351,24 @@
    "fr": "LA RECHERCHE EN CE MOMENT",
    "where": [
     "ui/screens/AdminTasMind.cpp"
+   ]
+  },
+  {
+   "fr": "La Redite-Mère",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "La Redite-Mère se souvient de tout : laquelle est la vraie ?",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "LA REDITE-MÈRE, MÉMOIRE DES PAS",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -67821,6 +68189,24 @@
    ]
   },
   {
+   "fr": "La Tresseuse",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
+   "fr": "La Tresseuse tire ses huit fils : le cocon se ferme !",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
+   "fr": "LA TRESSEUSE, QUI NOUE LES HUIT FILS",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "La troisième loi",
    "where": [
     "data/enemies/innomme.json"
@@ -67872,6 +68258,12 @@
    "fr": "La tête serpent crache son venin !",
    "where": [
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "La valve qui ferme le Cœur, trois lèvres de pierre chair sur un gouffre : ses lèvres mordent, et quand elle s'ouvre, la salle se remplit d'un sang noir. Grimpe et attends qu'il redescende.",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -69165,6 +69557,24 @@
    "fr": "Le cadre de base, sur le profil et dans les classements.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Le Caillot",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Le Caillot gonfle : tout colle à lui !",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "LE CAILLOT, CE QUI BOUCHE LE CŒUR",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -71370,6 +71780,24 @@
    "fr": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
    "where": [
     "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Nœud",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Nœud se desserre : ses tresses fouettent !",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "LE GRAND NŒUD, GARDE DU CŒUR",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -74490,6 +74918,12 @@
    ]
   },
   {
+   "fr": "Le sol saigne",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
    "fr": "Le sol se couvre de verglas : le Léviathan pâle frappe deux coups de suite ! Décide tôt, bouge peu.",
    "where": [
     "data/enemies/leviathan_pale.json"
@@ -75129,6 +75563,24 @@
    "fr": "Le ventre se retourne : l'acide va monter, grimpez sur les racines !",
    "where": [
     "data/raids/asterion/abdomen/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Le Ventricule",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
+   "fr": "Le Ventricule s'emballe : ba-boum, ba-boum !",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
+   "fr": "LE VENTRICULE, LE DOUBLE BATTEMENT",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -80562,6 +81014,12 @@
    ]
   },
   {
+   "fr": "Lèvres de la plaie",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
    "fr": "Légendaire",
    "where": [
     "data/raids/asterion.json"
@@ -84935,10 +85393,12 @@
     "data/enemies/ember_weaver.json",
     "data/enemies/frost_mite.json",
     "data/enemies/frost_weaver.json",
+    "data/enemies/ganglion.json",
     "data/enemies/glowmite.json",
     "data/enemies/ice_burrower.json",
     "data/enemies/lava_burrower.json",
     "data/enemies/plombeline.json",
+    "data/enemies/tresseuse.json",
     "data/enemies/weaver.json",
     "data/enemies/wyverne.json",
     "game/enemies/EnemyDefinition.h",
@@ -84970,6 +85430,12 @@
    "fr": "Morsure d'arc",
    "where": [
     "data/enemies/serpentarc.json"
+   ]
+  },
+  {
+   "fr": "Morsure d'artère",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -85018,6 +85484,12 @@
    "fr": "Morsure des abysses",
    "where": [
     "data/enemies/dragonnet_abysse.json"
+   ]
+  },
+  {
+   "fr": "Morsure des lèvres",
+   "where": [
+    "data/enemies/grande_valve.json"
    ]
   },
   {
@@ -89357,6 +89829,7 @@
   {
    "fr": "Nuage",
    "where": [
+    "data/enemies/globuline.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/levels/ObjectTypes.cpp"
    ]
@@ -89396,6 +89869,12 @@
    "fr": "Nuage du morillon",
    "where": [
     "data/enemies/morillon.json"
+   ]
+  },
+  {
+   "fr": "Nuage noir",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -89697,6 +90176,7 @@
   {
    "fr": "Nœud coulant",
    "where": [
+    "data/enemies/grand_noeud.json",
     "data/enemies/nouette.json"
    ]
   },
@@ -89711,6 +90191,18 @@
    "fr": "Nœud de ronces",
    "where": [
     "game/raid/bots/TacticInnomme.cpp"
+   ]
+  },
+  {
+   "fr": "Nœud qui se défait",
+   "where": [
+    "data/enemies/grand_noeud.json"
+   ]
+  },
+  {
+   "fr": "Nœud serré",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -90630,6 +91122,12 @@
    "fr": "Onde de chaleur",
    "where": [
     "data/enemies/miroitine.json"
+   ]
+  },
+  {
+   "fr": "Onde de chambre",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -95408,7 +95906,8 @@
   {
    "fr": "Pas repris",
    "where": [
-    "data/enemies/redite.json"
+    "data/enemies/redite.json",
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -96293,6 +96792,12 @@
    ]
   },
   {
+   "fr": "Passe dans la trame",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "Passe dans les tuyaux et les fissures d'une case, marche sur les fils.",
    "where": [
     "game/outremonde/Formes.cpp"
@@ -96995,6 +97500,18 @@
    "fr": "Perles de caverne",
    "where": [
     "data/enemies/leviathan_pale.json"
+   ]
+  },
+  {
+   "fr": "Perles lancées",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
+   "fr": "Perles qui suivent",
+   "where": [
+    "data/enemies/bouclette.json"
    ]
   },
   {
@@ -98011,6 +98528,7 @@
     "data/enemies/alevine.json",
     "data/enemies/ash_wing.json",
     "data/enemies/astrarque.json",
+    "data/enemies/batteline.json",
     "data/enemies/charognette.json",
     "data/enemies/cryowyrm.json",
     "data/enemies/echo_cryowyrm.json",
@@ -98020,6 +98538,7 @@
     "data/enemies/howling_wyrm.json",
     "data/enemies/ignivore.json",
     "data/enemies/nightwing.json",
+    "data/enemies/plaquette.json",
     "data/enemies/wyverne.json",
     "ui/studio/StudioDoc.cpp"
    ]
@@ -98066,6 +98585,12 @@
    "fr": "Piqué de libelline",
    "where": [
     "data/enemies/libelline.json"
+   ]
+  },
+  {
+   "fr": "Piqué de navette",
+   "where": [
+    "data/enemies/navette_or.json"
    ]
   },
   {
@@ -99159,6 +99684,12 @@
    ]
   },
   {
+   "fr": "Plaquette",
+   "where": [
+    "data/enemies/plaquette.json"
+   ]
+  },
+  {
    "fr": "Plaqué au sol",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -99635,6 +100166,12 @@
    "where": [
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Pluie de perles",
+   "where": [
+    "data/enemies/navette_or.json"
    ]
   },
   {
@@ -101760,7 +102297,26 @@
   {
    "fr": "Pouls",
    "where": [
+    "data/enemies/battoir.json",
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Pouls emballé",
+   "where": [
+    "data/enemies/artere_vive.json"
+   ]
+  },
+  {
+   "fr": "Pouls en anneau",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Pouls lent",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -102451,6 +103007,12 @@
    "fr": "premier niveau publié",
    "where": [
     "ui/screens/PlayerProfileScene.cpp"
+   ]
+  },
+  {
+   "fr": "Premier nœud",
+   "where": [
+    "data/enemies/tresseuse.json"
    ]
   },
   {
@@ -108652,6 +109214,12 @@
    ]
   },
   {
+   "fr": "Redites jumelles",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Refaire le didacticiel",
    "where": [
     "ui/screens/PauseScene.cpp"
@@ -112052,6 +112620,12 @@
    ]
   },
   {
+   "fr": "Retour en arrière",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Retour vers : Aorte cosmique",
    "where": [
     "data/raids/asterion/coeur/armory_lair.json"
@@ -113098,6 +113672,12 @@
    ]
   },
   {
+   "fr": "Ronde des perles",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "Ronde des piqués",
    "where": [
     "data/enemies/pyrrhax.json",
@@ -113358,6 +113938,12 @@
    "fr": "Roulade de noyau",
    "where": [
     "data/enemies/noyelle.json"
+   ]
+  },
+  {
+   "fr": "Roulade du nœud",
+   "where": [
+    "data/enemies/grand_noeud.json"
    ]
   },
   {
@@ -113724,6 +114310,12 @@
    ]
   },
   {
+   "fr": "Ruée du Cœur",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
    "fr": "Ruée du fourneau",
    "where": [
     "data/enemies/forgeron_fourneau.json"
@@ -113733,6 +114325,12 @@
    "fr": "Ruée du Jardinier",
    "where": [
     "data/enemies/jardinier.json"
+   ]
+  },
+  {
+   "fr": "Ruée du sang",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -116710,6 +117308,12 @@
    ]
   },
   {
+   "fr": "Saignée",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
    "fr": "Saint-Barthélemy",
    "where": [
     "data/online/countries.json",
@@ -117122,6 +117726,24 @@
    "fr": "Sanctuaires sans chute",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Sang jailli",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
+   "fr": "Sang noir",
+   "where": [
+    "data/enemies/caillot.json"
+   ]
+  },
+  {
+   "fr": "Sang épais",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -119108,6 +119730,7 @@
   {
    "fr": "Serrage",
    "where": [
+    "data/enemies/grand_noeud.json",
     "data/enemies/jointier.json"
    ]
   },
@@ -122571,6 +123194,18 @@
    ]
   },
   {
+   "fr": "Souvenir pâle",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
+   "fr": "Souvenirs",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Soyez bienveillants : les messages signalés sont relus par les modérateurs.",
    "where": [
     "server/site/communaute.js"
@@ -122823,6 +123458,7 @@
    "where": [
     "data/enemies/cinder_bloom.json",
     "data/enemies/frost_bloom.json",
+    "data/enemies/ganglion.json",
     "data/enemies/sporeflower.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
@@ -125134,6 +125770,12 @@
    ]
   },
   {
+   "fr": "Systole",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Système",
    "where": [
     "server/site/journal.js",
@@ -125765,6 +126407,12 @@
    "fr": "Tablettes de pouvoir",
    "where": [
     "server/site/outremonde.js"
+   ]
+  },
+  {
+   "fr": "Tachycardie",
+   "where": [
+    "data/enemies/ventricule.json"
    ]
   },
   {
@@ -130541,6 +131189,12 @@
    ]
   },
   {
+   "fr": "Tous les pas",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Tous les passages de la course en {0} s ont été cherchés.",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -130626,6 +131280,12 @@
    "fr": "Tout annuler",
    "where": [
     "server/site/editor.js"
+   ]
+  },
+  {
+   "fr": "Tout ce que le Cœur se rappelle de ceux qui sont passés, noué en une seule silhouette de fils pâles : elle se dédouble, ressort derrière toi, et ses âmes te suivent.",
+   "where": [
+    "data/enemies/redite_mere.json"
    ]
   },
   {
@@ -131504,6 +132164,18 @@
    ]
   },
   {
+   "fr": "Trame lâche",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
+   "fr": "Trame serrée",
+   "where": [
+    "data/enemies/navette_or.json"
+   ]
+  },
+  {
    "fr": "Tranche",
    "where": [
     "ui/screens/StatisticsLevels.cpp",
@@ -131880,6 +132552,12 @@
    "fr": "Tresse tendue",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tressin",
+   "where": [
+    "data/enemies/tressin.json"
    ]
   },
   {
@@ -133664,6 +134342,12 @@
    ]
   },
   {
+   "fr": "Un bout de tresse tombé du Cœur, qui rampe comme un ver : il fouette de sa tête nouée (ses fils collent) et crache un fil de loin.",
+   "where": [
+    "data/enemies/tressin.json"
+   ]
+  },
+  {
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
@@ -133746,6 +134430,12 @@
    "fr": "Un cadre porte déjà ce nom : choisissez-en un autre.",
    "where": [
     "server/src/creations.ts"
+   ]
+  },
+  {
+   "fr": "Un caillot de sang gros comme une barrique, qui flotte dans le Cœur en bouchant tout : il aspire ce qui passe, et son nuage noir empoisonne.",
+   "where": [
+    "data/enemies/caillot.json"
    ]
   },
   {
@@ -134136,6 +134826,12 @@
    ]
   },
   {
+   "fr": "Un disque de sang qui plane au-dessus du Cœur : il tire un éventail d'éclats et pique droit sur toi (le choc paralyse).",
+   "where": [
+    "data/enemies/plaquette.json"
+   ]
+  },
+  {
    "fr": "Un dossier porte déjà ce nom ici.",
    "where": [
     "editors/shared/EditorExplorer.cpp"
@@ -134388,6 +135084,12 @@
    ]
   },
   {
+   "fr": "Un fuseau de tisserand qui roule sur lui-même, du fil d'or plein le ventre : il fonce droit sur toi et lance des perles.",
+   "where": [
+    "data/enemies/fuselle.json"
+   ]
+  },
+  {
    "fr": "Un fuseau qui flotte, quatre longs fils pour bras. Elle lance un éventail de fils qui collent et ralentissent.",
    "where": [
     "data/enemies/tisseline.json"
@@ -134524,6 +135226,12 @@
    "fr": "Un groupe ne réunit que vos amis.",
    "where": [
     "server/src/social.ts"
+   ]
+  },
+  {
+   "fr": "Un grumeau de sang caillé qui saute de dalle en dalle : elle retombe de tout son poids (le choc paralyse) et crache une glu qui colle.",
+   "where": [
+    "data/enemies/grumelle.json"
    ]
   },
   {
@@ -134902,6 +135610,12 @@
    ]
   },
   {
+   "fr": "Un nodule de pierre chair sur six pattes fines : il court vers toi, mord (le sang noué empoisonne) et crache une poignée de spores.",
+   "where": [
+    "data/enemies/ganglion.json"
+   ]
+  },
+  {
    "fr": "un nombre de reliques entre 0 et 999",
    "where": [
     "server/src/campaignUnlocks.ts"
@@ -135128,6 +135842,12 @@
    "fr": "Un petit cerf-volant de papier qui vole tout seul. Son fil balaie le ciel à ta hauteur : saute par-dessus.",
    "where": [
     "data/enemies/voletine.json"
+   ]
+  },
+  {
+   "fr": "Un petit cœur de pierre chair sur deux pattes courtes : il frappe le sol à chaque battement (le choc paralyse), et son pouls part en anneau.",
+   "where": [
+    "data/enemies/battoir.json"
    ]
   },
   {
@@ -135700,6 +136420,12 @@
    ]
   },
   {
+   "fr": "Un serpent de corde de huit brins : il se love, puis se détend d'un coup sur toi (le sang noué empoisonne), ou lance une goutte en cloche.",
+   "where": [
+    "data/enemies/cordelle.json"
+   ]
+  },
+  {
    "fr": "Un serpent de glace ! Gardons nos distances.",
    "where": [
     "data/levels/glacior_01.json"
@@ -136214,6 +136940,12 @@
    ]
   },
   {
+   "fr": "Une araignée de pierre chair aux huit pattes de huit couleurs, une par fil : c'est elle qui noue l'Outremonde. Ses perles tournent, son fil d'or balaie, et ce qu'elle attrape, elle l'enferme.",
+   "where": [
+    "data/enemies/tresseuse.json"
+   ]
+  },
+  {
    "fr": "Une araignée de poussière pendue à son fil. Elle tend deux rideaux de soie autour de toi et laisse tomber ses fils entre eux : sors avant qu'ils se ferment.",
    "where": [
     "data/enemies/fileuse.json"
@@ -136236,6 +136968,12 @@
    "fr": "Une articulation de basalte où le titan fond le métal des mondes avalés. Deux soufflets attisent la forge : détruisez-les ensemble, à 3 s près, le groupe partagé en deux. La coulée de magma revient sans cesse.",
    "where": [
     "data/raids/asterion/bras_droit/zone_4.json"
+   ]
+  },
+  {
+   "fr": "Une artère arrachée au Cœur qui nage dans son air comme un serpent : sa morsure empoisonne, et le sang qu'elle crache balaie la salle d'un bout à l'autre.",
+   "where": [
+    "data/enemies/artere_vive.json"
    ]
   },
   {
@@ -136365,6 +137103,12 @@
    ]
   },
   {
+   "fr": "Une boucle de fil d'or qui vole en se tordant : ses perles la suivent et te suivent, puis elle se jette sur toi pour t'enrouler (ça ralentit).",
+   "where": [
+    "data/enemies/bouclette.json"
+   ]
+  },
+  {
    "fr": "Une boule d'herbes sèches que les courants d'air font rouler : elle rebondit partout, de plus en plus vite. Tombe sur sa tête, elle te relance vers le haut.",
    "where": [
     "data/enemies/virevolte.json"
@@ -136416,6 +137160,12 @@
    "fr": "Une bulle de plasma qui flotte entre les cristaux. Elle t'attire doucement vers son cœur : ne t'arrête pas près d'elle.",
    "where": [
     "data/enemies/plasmide.json"
+   ]
+  },
+  {
+   "fr": "Une bulle de sang noir qui flotte en tremblant : elle crache un nuage qui empoisonne, puis vient cogner.",
+   "where": [
+    "data/enemies/globuline.json"
    ]
   },
   {
@@ -136518,6 +137268,18 @@
    ]
   },
   {
+   "fr": "Une chambre du Cœur debout sur quatre piliers de pierre chair : ses valves claquent sur ce qui passe, et quand elle retombe de tout son poids, ses fils tissent une cage autour de toi.",
+   "where": [
+    "data/enemies/chambre_close.json"
+   ]
+  },
+  {
+   "fr": "Une chambre du Cœur qui a appris à marcher : elle bat à deux temps, et chaque battement frappe le sol deux fois. Saute au premier, encore au second.",
+   "where": [
+    "data/enemies/ventricule.json"
+   ]
+  },
+  {
    "fr": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
    "where": [
     "data/enemies/pulsine.json"
@@ -136533,6 +137295,12 @@
    "fr": "Une chauve-souris de cuir mouillé et de zinc de gouttière : elle lâche une pluie de gouttes d'égout qui empoisonnent et rase le sol sur toi.",
    "where": [
     "data/enemies/suintelle.json"
+   ]
+  },
+  {
+   "fr": "Une chauve-souris dont le corps est un petit cœur qui bat : elle fait pleuvoir des gouttes brûlantes et pique sur toi (le sang noué empoisonne).",
+   "where": [
+    "data/enemies/batteline.json"
    ]
   },
   {
@@ -137726,6 +138494,12 @@
    ]
   },
   {
+   "fr": "Une plaie de pierre chair ouverte dans le sol : elle fait jaillir un sang brûlant autour d'elle et pique de ses lèvres qui s'approche trop.",
+   "where": [
+    "data/enemies/saignee.json"
+   ]
+  },
+  {
    "fr": "Une plante-urne pleine de sève lumineuse : ses bulles montent de plus en plus vite et traversent les branches.",
    "where": [
     "data/enemies/lumignon.json"
@@ -138314,6 +139088,12 @@
    "fr": "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
    "where": [
     "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Une touffe de fils effilochés qui flotte comme une méduse : ses fils tournent en spirale autour d'elle (ils collent) et elle fouette ce qui passe.",
+   "where": [
+    "data/enemies/effilure.json"
    ]
   },
   {
@@ -139997,6 +140777,24 @@
    "fr": "Validés",
    "where": [
     "ui/screens/AdminModeration.cpp"
+   ]
+  },
+  {
+   "fr": "Valve close",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Valve ouverte",
+   "where": [
+    "data/enemies/grande_valve.json"
+   ]
+  },
+  {
+   "fr": "Valves ouvertes",
+   "where": [
+    "data/enemies/chambre_close.json"
    ]
   },
   {
@@ -154825,6 +155623,12 @@
    ]
   },
   {
+   "fr": "Âmes qui suivent",
+   "where": [
+    "data/enemies/redite_mere.json"
+   ]
+  },
+  {
    "fr": "Åland",
    "where": [
     "data/online/countries.json",
@@ -155925,6 +156729,7 @@
    "where": [
     "data/enemies/aurorax.json",
     "data/enemies/echo_aurorax.json",
+    "data/enemies/plaquette.json",
     "server/site/communaute.js",
     "ui/screens/OutremondeCoffre.cpp"
    ]
@@ -156246,6 +157051,7 @@
   {
    "fr": "Écrasement",
    "where": [
+    "data/enemies/caillot.json",
     "data/enemies/echo_prime_sentinel.json",
     "data/enemies/grand_piston.json",
     "data/enemies/laminoir.json",
@@ -158029,6 +158835,12 @@
    "where": [
     "data/enemies/kraken.json",
     "data/enemies/meduse_cloche.json"
+   ]
+  },
+  {
+   "fr": "Étreinte des huit racines",
+   "where": [
+    "data/enemies/coeur_lui_meme.json"
    ]
   },
   {

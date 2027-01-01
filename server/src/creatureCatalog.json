@@ -637,6 +637,114 @@
    ]
   },
   {
+   "id": "batteline",
+   "name": "Batteline",
+   "region": "coeur",
+   "animation": "animations/batteline.json",
+   "size": [
+    20,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "gouttes_de_batteline",
+     "name": "Gouttes",
+     "type": "rain",
+     "damage": 1,
+     "range": 225,
+     "telegraph": 0.65,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.56,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 396,
+     "count": 4,
+     "spread": 36,
+     "lead": 0.6,
+     "rainHeight": 90,
+     "knockback": 120,
+     "warningEffect": "eruption_warning_spore",
+     "projectile": "goutte_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "burn": 1.8,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "pique_de_batteline",
+     "name": "Piqué",
+     "type": "dive",
+     "damage": 2,
+     "range": 200,
+     "telegraph": 0.55,
+     "active": 0.5,
+     "recover": 0.45,
+     "cooldown": 1.69,
+     "telegraphAnim": "telegraph_pique",
+     "attackAnim": "pique",
+     "lungeSpeed": 494,
+     "count": 1,
+     "radius": 40,
+     "lead": 0.5,
+     "knockback": 200,
+     "poison": 4,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "battoir",
+   "name": "Battoir",
+   "region": "coeur",
+   "animation": "animations/battoir.json",
+   "size": [
+    18,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "pouls_du_battoir",
+     "name": "Pouls",
+     "type": "ring",
+     "damage": 1,
+     "range": 140,
+     "telegraph": 0.8,
+     "active": 1,
+     "recover": 0.6,
+     "cooldown": 1.66,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 270,
+     "radius": 130,
+     "spread": 80,
+     "knockback": 170,
+     "sound": "sounds/golem_slam.wav",
+     "des": 0
+    },
+    {
+     "id": "coup_de_battoir",
+     "name": "Coup de battoir",
+     "type": "slam",
+     "damage": 2,
+     "range": 80,
+     "telegraph": 0.6,
+     "active": 0.3,
+     "recover": 0.6,
+     "cooldown": 1.69,
+     "telegraphAnim": "telegraph_frappe",
+     "attackAnim": "frappe",
+     "projectileSpeed": 324,
+     "knockback": 220,
+     "sound": "sounds/golem_slam.wav",
+     "stun": 0.4,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "bechon",
    "name": "Bêchon",
    "region": "sables",
@@ -804,6 +912,7 @@
      "lungeSpeed": 286,
      "knockback": 200,
      "sound": "sounds/dash.wav",
+     "lead": 0.5,
      "des": 0
     }
    ]
@@ -854,6 +963,66 @@
      "outremondeDes": 3,
      "lead": 0.5,
      "des": 3
+    }
+   ]
+  },
+  {
+   "id": "bouclette",
+   "name": "Bouclette",
+   "region": "coeur",
+   "animation": "animations/bouclette.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "perles_qui_suivent",
+     "name": "Perles qui suivent",
+     "type": "projectile",
+     "damage": 2,
+     "range": 225,
+     "telegraph": 0.6,
+     "active": 0.3,
+     "recover": 0.45,
+     "cooldown": 1.66,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 140,
+     "count": 2,
+     "spread": 30,
+     "homing": 2,
+     "homingTime": 2.2,
+     "origin": [
+      0,
+      -4
+     ],
+     "knockback": 130,
+     "projectile": "perle_huit",
+     "projectileRadius": 5,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/inhale.wav",
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "enroulement",
+     "name": "Enroulement",
+     "type": "lunge",
+     "damage": 2,
+     "range": 70,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.43,
+     "telegraphAnim": "telegraph_boucle",
+     "attackAnim": "boucle",
+     "lungeSpeed": 416,
+     "knockback": 180,
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "lead": 0.5,
+     "des": 0
     }
    ]
   },
@@ -2337,6 +2506,67 @@
    ]
   },
   {
+   "id": "cordelle",
+   "name": "Cordelle",
+   "region": "coeur",
+   "animation": "animations/cordelle.json",
+   "size": [
+    20,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "goutte_en_cloche",
+     "name": "Goutte en cloche",
+     "type": "arc",
+     "damage": 2,
+     "range": 188,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 24,
+     "projectileSpeed": 319,
+     "gravity": 520,
+     "count": 1,
+     "spread": 0,
+     "lead": 1,
+     "origin": [
+      10,
+      -8
+     ],
+     "knockback": 140,
+     "projectile": "goutte_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "burn": 1.8,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "detente",
+     "name": "Détente",
+     "type": "lunge",
+     "damage": 2,
+     "range": 80,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.43,
+     "telegraphAnim": "telegraph_love",
+     "attackAnim": "love",
+     "lungeSpeed": 442,
+     "knockback": 200,
+     "poison": 4,
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "cornevent",
    "name": "Cornevent",
    "region": "conduits",
@@ -3236,6 +3466,62 @@
    ]
   },
   {
+   "id": "effilure",
+   "name": "Effilure",
+   "region": "coeur",
+   "animation": "animations/effilure.json",
+   "size": [
+    16,
+    18
+   ],
+   "attacks": [
+    {
+     "id": "fils_en_spirale",
+     "name": "Fils en spirale",
+     "type": "spiral",
+     "damage": 2,
+     "range": 200,
+     "telegraph": 0.7,
+     "active": 1.2,
+     "recover": 0.45,
+     "cooldown": 1.66,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 344,
+     "arms": 3,
+     "spread": 18,
+     "burstInterval": 0.18,
+     "duration": 1.2,
+     "knockback": 120,
+     "projectile": "fil_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/spore_spit.wav",
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "fouet_d_effilure",
+     "name": "Fouet",
+     "type": "melee",
+     "damage": 2,
+     "range": 30,
+     "telegraph": 0.45,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.04,
+     "telegraphAnim": "telegraph_fouet",
+     "attackAnim": "fouet",
+     "knockback": 170,
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "enclumot",
    "name": "Enclumot",
    "region": "forge",
@@ -3796,6 +4082,66 @@
    ]
   },
   {
+   "id": "fuselle",
+   "name": "Fuselle",
+   "region": "coeur",
+   "animation": "animations/fuselle.json",
+   "size": [
+    18,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "perles_lancees",
+     "name": "Perles lancées",
+     "type": "projectile",
+     "damage": 2,
+     "range": 200,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 420,
+     "origin": [
+      10,
+      -6
+     ],
+     "knockback": 140,
+     "projectile": "perle_huit",
+     "projectileRadius": 5,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/inhale.wav",
+     "stun": 0.3,
+     "lead": 0.85,
+     "bursts": 2,
+     "burstInterval": 0.35,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "fuseau_fou",
+     "name": "Fuseau fou",
+     "type": "charge",
+     "damage": 2,
+     "range": 120,
+     "telegraph": 0.6,
+     "active": 0.9,
+     "recover": 0.6,
+     "cooldown": 1.82,
+     "telegraphAnim": "telegraph_roule",
+     "attackAnim": "roule",
+     "minRange": 26,
+     "lungeSpeed": 312,
+     "knockback": 200,
+     "sound": "sounds/dash.wav",
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "fusiblette",
    "name": "Fusiblette",
    "region": "conduits",
@@ -3899,6 +4245,63 @@
      "lungeSpeed": 312,
      "minRange": 0,
      "knockback": 200,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "ganglion",
+   "name": "Ganglion",
+   "region": "coeur",
+   "animation": "animations/ganglion.json",
+   "size": [
+    16,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "spores_du_ganglion",
+     "name": "Spores",
+     "type": "spread",
+     "damage": 1,
+     "range": 188,
+     "telegraph": 0.6,
+     "active": 0.25,
+     "recover": 0.38,
+     "cooldown": 1.35,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 405,
+     "count": 3,
+     "spread": 30,
+     "origin": [
+      8,
+      -6
+     ],
+     "knockback": 130,
+     "projectile": "spore",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "poison": 4,
+     "lead": 0.85,
+     "des": 0,
+     "projectileSheet": "animations/projectiles.json"
+    },
+    {
+     "id": "morsure_du_ganglion",
+     "name": "Morsure",
+     "type": "melee",
+     "damage": 2,
+     "range": 24,
+     "telegraph": 0.4,
+     "active": 0.15,
+     "recover": 0.34,
+     "cooldown": 0.91,
+     "telegraphAnim": "telegraph_morsure",
+     "attackAnim": "morsure",
+     "knockback": 160,
+     "poison": 4,
      "des": 0
     }
    ]
@@ -4101,6 +4504,68 @@
      "outremondeDes": 2,
      "stun": 0.35,
      "des": 2
+    }
+   ]
+  },
+  {
+   "id": "globuline",
+   "name": "Globuline",
+   "region": "coeur",
+   "animation": "animations/globuline.json",
+   "size": [
+    14,
+    14
+   ],
+   "attacks": [
+    {
+     "id": "nuage_de_globuline",
+     "name": "Nuage",
+     "type": "cloud_shot",
+     "damage": 2,
+     "range": 212,
+     "telegraph": 0.6,
+     "active": 0.25,
+     "recover": 0.45,
+     "cooldown": 1.56,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectile": "spore_big",
+     "projectileSpeed": 200,
+     "gravity": 300,
+     "count": 1,
+     "spread": 0,
+     "lead": 0.6,
+     "radius": 34,
+     "duration": 2.8,
+     "look": "ash",
+     "projectileRadius": 5,
+     "origin": [
+      0,
+      -2
+     ],
+     "knockback": 120,
+     "hitEffect": "slam_dust",
+     "poison": 4,
+     "des": 0,
+     "projectileSheet": "animations/projectiles.json"
+    },
+    {
+     "id": "coup_de_bulle",
+     "name": "Coup de bulle",
+     "type": "lunge",
+     "damage": 2,
+     "range": 60,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.43,
+     "telegraphAnim": "telegraph_cogne",
+     "attackAnim": "cogne",
+     "lungeSpeed": 390,
+     "knockback": 180,
+     "poison": 4,
+     "lead": 0.5,
+     "des": 0
     }
    ]
   },
@@ -4557,6 +5022,69 @@
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
      "knockback": 180,
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "grumelle",
+   "name": "Grumelle",
+   "region": "coeur",
+   "animation": "animations/grumelle.json",
+   "size": [
+    14,
+    12
+   ],
+   "attacks": [
+    {
+     "id": "glu_crachee",
+     "name": "Glu crachée",
+     "type": "arc",
+     "damage": 2,
+     "range": 162,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.25,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "minRange": 24,
+     "projectileSpeed": 300,
+     "gravity": 520,
+     "count": 1,
+     "spread": 0,
+     "lead": 1,
+     "origin": [
+      9,
+      -8
+     ],
+     "knockback": 150,
+     "projectile": "sticky_glob",
+     "projectileRadius": 5,
+     "hitEffect": "splash_water",
+     "sound": "sounds/spore_spit.wav",
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "des": 0,
+     "projectileSheet": "animations/projectiles.json"
+    },
+    {
+     "id": "chute_de_grumeau",
+     "name": "Chute de grumeau",
+     "type": "leap",
+     "damage": 2,
+     "range": 110,
+     "telegraph": 0.5,
+     "active": 0.6,
+     "recover": 0.38,
+     "cooldown": 1.82,
+     "telegraphAnim": "telegraph_saut",
+     "attackAnim": "saut",
+     "minRange": 20,
+     "lead": 0.5,
+     "leapTime": 0.51,
+     "knockback": 200,
+     "stun": 0.35,
      "des": 0
     }
    ]
@@ -6461,6 +6989,26 @@
      "attackAnim": "attack",
      "knockback": 150,
      "des": 0
+    },
+    {
+     "id": "bond_vise",
+     "name": "Bond",
+     "type": "leap",
+     "damage": 2,
+     "range": 200,
+     "telegraph": 0.6,
+     "active": 0.6,
+     "recover": 0.5,
+     "cooldown": 4,
+     "weight": 0.5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "leapTime": 0.6,
+     "lead": 0.6,
+     "minRange": 40,
+     "projectileSpeed": 220,
+     "des": 0
     }
    ]
   },
@@ -6978,6 +7526,66 @@
    ]
   },
   {
+   "id": "plaquette",
+   "name": "Plaquette",
+   "region": "coeur",
+   "animation": "animations/plaquette.json",
+   "size": [
+    16,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "eclats_de_plaquette",
+     "name": "Éclats",
+     "type": "spread",
+     "damage": 1,
+     "range": 212,
+     "telegraph": 0.6,
+     "active": 0.25,
+     "recover": 0.38,
+     "cooldown": 1.35,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 405,
+     "count": 3,
+     "spread": 30,
+     "origin": [
+      8,
+      -2
+     ],
+     "knockback": 130,
+     "projectile": "goutte_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "spores",
+     "sound": "sounds/spore_spit.wav",
+     "lead": 0.85,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "pique_de_plaquette",
+     "name": "Piqué",
+     "type": "dive",
+     "damage": 2,
+     "range": 180,
+     "telegraph": 0.55,
+     "active": 0.5,
+     "recover": 0.45,
+     "cooldown": 1.69,
+     "telegraphAnim": "telegraph_pique",
+     "attackAnim": "pique",
+     "lungeSpeed": 468,
+     "count": 1,
+     "radius": 40,
+     "lead": 0.5,
+     "knockback": 200,
+     "stun": 0.35,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "plasmide",
    "name": "Plasmide",
    "region": "cristal",
@@ -7348,7 +7956,7 @@
      "cooldown": 2.08,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectileSpeed": 225,
+     "projectileSpeed": 270,
      "knockback": 220,
      "sound": "sounds/golem_slam.wav",
      "stun": 0.4,
@@ -7547,6 +8155,26 @@
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
      "knockback": 150,
+     "des": 0
+    },
+    {
+     "id": "bond_vise",
+     "name": "Bond",
+     "type": "leap",
+     "damage": 2,
+     "range": 200,
+     "telegraph": 0.6,
+     "active": 0.6,
+     "recover": 0.5,
+     "cooldown": 4,
+     "weight": 0.5,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "knockback": 150,
+     "leapTime": 0.6,
+     "lead": 0.6,
+     "minRange": 40,
+     "projectileSpeed": 220,
      "des": 0
     }
    ]
@@ -8101,6 +8729,61 @@
      "lungeSpeed": 273,
      "knockback": 230,
      "sound": "sounds/story_stone.wav",
+     "des": 0
+    }
+   ]
+  },
+  {
+   "id": "saignee",
+   "name": "Saignée",
+   "region": "coeur",
+   "animation": "animations/saignee.json",
+   "size": [
+    20,
+    16
+   ],
+   "attacks": [
+    {
+     "id": "sang_jailli",
+     "name": "Sang jailli",
+     "type": "eruption",
+     "damage": 1,
+     "range": 212,
+     "telegraph": 0.8,
+     "active": 0.3,
+     "recover": 0.45,
+     "cooldown": 1.66,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 420,
+     "gravity": 430,
+     "count": 3,
+     "spread": 40,
+     "lead": 0.6,
+     "knockback": 170,
+     "projectile": "goutte_coeur",
+     "projectileRadius": 5,
+     "warningEffect": "eruption_warning_spore",
+     "eruptionEffect": "spores",
+     "hitEffect": "spores",
+     "burn": 1.8,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "levres_de_la_plaie",
+     "name": "Lèvres de la plaie",
+     "type": "melee",
+     "damage": 2,
+     "range": 30,
+     "telegraph": 0.45,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.04,
+     "telegraphAnim": "telegraph_pique",
+     "attackAnim": "pique",
+     "knockback": 180,
+     "poison": 4,
      "des": 0
     }
    ]
@@ -9015,13 +9698,13 @@
      "telegraph": 0.7,
      "active": 0.3,
      "recover": 0.45,
-     "cooldown": 1.82,
+     "cooldown": 1.46,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectileSpeed": 255,
+     "projectileSpeed": 344,
      "count": 3,
      "spread": 36,
-     "lead": 0,
+     "lead": 0.85,
      "slow": 0.5,
      "slowDuration": 1.2,
      "origin": [
@@ -9228,6 +9911,67 @@
    ]
   },
   {
+   "id": "tressin",
+   "name": "Tressin",
+   "region": "coeur",
+   "animation": "animations/tressin.json",
+   "size": [
+    16,
+    10
+   ],
+   "attacks": [
+    {
+     "id": "fil_crache",
+     "name": "Fil craché",
+     "type": "projectile",
+     "damage": 2,
+     "range": 188,
+     "telegraph": 0.55,
+     "active": 0.2,
+     "recover": 0.38,
+     "cooldown": 1.14,
+     "telegraphAnim": "telegraph",
+     "attackAnim": "attack",
+     "projectileSpeed": 405,
+     "origin": [
+      9,
+      -5
+     ],
+     "knockback": 130,
+     "projectile": "fil_coeur",
+     "projectileRadius": 4,
+     "hitEffect": "hit_spark",
+     "sound": "sounds/spore_spit.wav",
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "lead": 0.85,
+     "bursts": 2,
+     "burstInterval": 0.35,
+     "des": 0,
+     "projectileSheet": "animations/outremonde_projectiles_coeur.json"
+    },
+    {
+     "id": "coup_de_tresse",
+     "name": "Coup de tresse",
+     "type": "lunge",
+     "damage": 2,
+     "range": 60,
+     "telegraph": 0.5,
+     "active": 0.3,
+     "recover": 0.38,
+     "cooldown": 1.56,
+     "telegraphAnim": "telegraph_fouet",
+     "attackAnim": "fouet",
+     "lungeSpeed": 390,
+     "knockback": 180,
+     "slow": 0.55,
+     "slowDuration": 1.4,
+     "lead": 0.5,
+     "des": 0
+    }
+   ]
+  },
+  {
    "id": "tufarque",
    "name": "Tufarque",
    "region": "lacs",
@@ -9356,10 +10100,10 @@
      "telegraph": 0.95,
      "active": 1.15,
      "recover": 0.68,
-     "cooldown": 2.47,
+     "cooldown": 1.98,
      "telegraphAnim": "telegraph",
      "attackAnim": "attack",
-     "projectileSpeed": 145,
+     "projectileSpeed": 200,
      "radius": 130,
      "spread": 80,
      "knockback": 170,
