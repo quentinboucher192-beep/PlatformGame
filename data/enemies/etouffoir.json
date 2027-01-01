@@ -188,7 +188,8 @@
         "attacks": [
           "pique_de_suie",
           "coup_d_aile",
-          "nuee_de_suie"
+          "nuee_de_suie",
+          "pluie_de_suie"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
