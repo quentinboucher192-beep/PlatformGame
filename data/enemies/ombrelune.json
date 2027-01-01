@@ -1,0 +1,80 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ombrelune",
+  "name": "Ombrelune",
+  "description": "Une grande phalène de nuit, des lunes pâles sur les ailes. Elle s'efface et reparaît contre toi : sa poudre empoisonne.",
+  "family": "flying",
+  "animation": "animations/ombrelune.json",
+  "size": [
+    20,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 51,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 220,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 102,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pas_de_phalene",
+      "name": "Pas de phalène",
+      "type": "blink",
+      "damage": 2,
+      "range": 220,
+      "telegraph": 0.75,
+      "active": 0.4,
+      "recover": 0.52,
+      "cooldown": 2.21,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "minRange": 60,
+      "radius": 36,
+      "knockback": 150,
+      "poison": 4.0,
+      "projectile": "eclat_lune",
+      "sound": "sounds/teleport_in.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#b48cff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

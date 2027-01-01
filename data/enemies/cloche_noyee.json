@@ -1,0 +1,183 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cloche_noyee",
+  "name": "La Cloche noyée",
+  "description": "La grande cloche fondue pour la forge, tombée dans la lave avant d'être pendue : elle sonne un glas qui roule sur le sol, saute et retombe de tout son poids.",
+  "family": "miniboss",
+  "animation": "animations/cloche_noyee.json",
+  "size": [
+    48,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 81,
+  "contactDamage": 3,
+  "speed": 43,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_battant",
+      "name": "Coup de battant",
+      "type": "melee",
+      "damage": 3,
+      "range": 64,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "sound": "sounds/story_tock.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "glas",
+      "name": "Glas",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 3.8,
+      "telegraphAnim": "telegraph_glas",
+      "attackAnim": "glas",
+      "projectileSpeed": 250,
+      "radius": 700,
+      "spread": 44,
+      "knockback": 220,
+      "sound": "sounds/story_tock.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "chute_de_cloche",
+      "name": "Chute de cloche",
+      "type": "skyfall",
+      "damage": 3,
+      "range": 1800,
+      "telegraph": 0.585,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_chute",
+      "attackAnim": "chute",
+      "count": 1,
+      "duration": 0.9,
+      "radius": 30,
+      "projectileSpeed": 320,
+      "projectileRadius": 10,
+      "burstInterval": 0.4,
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "cage_de_chaines",
+      "name": "Cage de chaînes",
+      "type": "cage",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 7.5,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "duration": 3.4,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200,
+      "projectile": "etincelle_fer",
+      "projectileSpeed": 200,
+      "burstInterval": 0.45,
+      "sound": "sounds/story_chain.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA CLOCHE NOYÉE, GLAS DE LA FORGE",
+    "barColor": "#ffc24a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Bronze",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_battant",
+          "glas",
+          "chute_de_cloche"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Glas",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_battant",
+          "glas",
+          "chute_de_cloche",
+          "cage_de_chaines"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Cloche noyée sonne le glas : ses chaînes t'enferment !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

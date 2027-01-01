@@ -1,0 +1,86 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grelinette",
+  "name": "Grêlinette",
+  "description": "Une petite fée de grêle aux ailes de givre. Elle lance trois éclats de glace qui engourdissent les jambes.",
+  "family": "flying",
+  "animation": "animations/grelinette.json",
+  "size": [
+    16,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 57,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 300,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclats_de_grele",
+      "name": "Éclats de grêle",
+      "type": "spread",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.65,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "ice_shard",
+      "projectileSpeed": 405,
+      "count": 3,
+      "spread": 16,
+      "gravity": 0,
+      "projectileRadius": 4,
+      "knockback": 120,
+      "slow": 0.5,
+      "slowDuration": 1.6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/freeze.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#a8d8ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

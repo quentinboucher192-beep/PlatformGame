@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "coulee_mere",
+  "name": "La Coulée-Mère",
+  "description": "La première coulée de la forge, levée comme une femme de lave : quand elle gonfle, toute la salle se noie. Monte sur les grilles et attends qu'elle retombe.",
+  "family": "miniboss",
+  "animation": "animations/coulee_mere.json",
+  "size": [
+    52,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 78,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "gifle_de_lave",
+      "name": "Gifle de lave",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "sound": "sounds/lava_bubble.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "jets_de_fonte",
+      "name": "Jets de fonte",
+      "type": "arc",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.585,
+      "active": 0.8,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_jets",
+      "attackAnim": "jets",
+      "minRange": 90,
+      "projectileSpeed": 300,
+      "gravity": 620,
+      "count": 3,
+      "spread": 60,
+      "bursts": 2,
+      "burstInterval": 0.6,
+      "lead": 0.4,
+      "origin": [
+        10,
+        -46
+      ],
+      "knockback": 140,
+      "projectile": "goutte_fonte",
+      "projectileRadius": 5,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/spore_spit.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "maree_de_lave",
+      "name": "Marée de lave",
+      "type": "flood",
+      "damage": 3,
+      "range": 2000,
+      "telegraph": 0.9,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 10.0,
+      "telegraphAnim": "telegraph_maree",
+      "attackAnim": "maree",
+      "duration": 3.5,
+      "height": 56,
+      "sound": "sounds/lava_rise.wav"
+    },
+    {
+      "id": "couronne_de_fonte",
+      "name": "Couronne de fonte",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.63,
+      "active": 3.0,
+      "recover": 0.8,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "projectile": "magma_glob",
+      "count": 5,
+      "spread": 120,
+      "radius": 62,
+      "duration": 3.0,
+      "projectileRadius": 7,
+      "knockback": 160,
+      "sound": "sounds/lava_bubble.wav",
+      "burn": 2.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA COULÉE-MÈRE, SOURCE DE LA LAVE",
+    "barColor": "#ff7a3a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Coulée lente",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "gifle_de_lave",
+          "jets_de_fonte",
+          "maree_de_lave"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Coulée folle",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "gifle_de_lave",
+          "jets_de_fonte",
+          "maree_de_lave",
+          "couronne_de_fonte"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Coulée-Mère bouillonne : une couronne de fonte tourne autour d'elle !",
+        "lightColor": "#fff2d0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

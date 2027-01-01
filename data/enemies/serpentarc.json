@@ -1,0 +1,226 @@
+{
+  "format": "cosmic.enemy",
+  "id": "serpentarc",
+  "name": "Le Serpentarc",
+  "description": "Un long serpent aux écailles de toutes les couleurs, qui nage dans le ciel après la pluie. Son rayon brûle, sa morsure empoisonne, et sa queue fouette tout le ciel.",
+  "family": "miniboss",
+  "animation": "animations/serpentarc.json",
+  "size": [
+    84,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 104,
+  "contactDamage": 3,
+  "speed": 189,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 520,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_d_arc",
+      "name": "Morsure d'arc",
+      "type": "lunge",
+      "damage": 3,
+      "range": 130,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 380,
+      "lead": 0.5,
+      "knockback": 220,
+      "poison": 6.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "rayon_d_arc",
+      "name": "Rayon d'arc-en-ciel",
+      "type": "laser",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.81,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 520,
+      "sweepDegrees": 70,
+      "color": "#ff9ad0",
+      "beamTexture": "prism",
+      "beamWidth": 14,
+      "knockback": 200,
+      "burn": 2.0,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "eclats_de_prisme",
+      "name": "Éclats de prisme",
+      "type": "prism",
+      "damage": 3,
+      "range": 700,
+      "telegraph": 0.81,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "bounces": 2,
+      "laserLength": 1100,
+      "color": "#b4f0ff",
+      "beamTexture": "prism",
+      "beamWidth": 12,
+      "knockback": 200
+    },
+    {
+      "id": "coup_de_queue",
+      "name": "Coup de queue",
+      "type": "sweep",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.765,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 2.93,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "count": 1,
+      "projectile": "eclat_prisme",
+      "projectileSpeed": 320,
+      "height": 30,
+      "projectileRadius": 5,
+      "burstInterval": 1.1,
+      "knockback": 200,
+      "hitEffect": "hit_spark",
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "pluie_d_arc",
+      "name": "Pluie d'arc-en-ciel",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 340,
+      "lead": 0.85,
+      "count": 5,
+      "spread": 14,
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/laser_fire.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7cc0",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "LE SERPENTARC, SERPENT D'ARC-EN-CIEL",
+    "barColor": "#ff7cc0",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Après la pluie",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_d_arc",
+          "pluie_d_arc",
+          "rayon_d_arc"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff7cc0"
+      },
+      {
+        "name": "L'arc se tend",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "morsure_d_arc",
+          "pluie_d_arc",
+          "rayon_d_arc",
+          "coup_de_queue"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Serpentarc fouette le ciel : saute sa queue !",
+        "lightColor": "#ffe0f2"
+      },
+      {
+        "name": "Le prisme",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "morsure_d_arc",
+          "pluie_d_arc",
+          "rayon_d_arc",
+          "coup_de_queue",
+          "eclats_de_prisme"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Ses écailles se brisent en éclats qui rebondissent !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}

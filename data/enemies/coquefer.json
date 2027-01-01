@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "coquefer",
+  "name": "Coquefer",
+  "description": "Un crabe sous une carapace de fonte rivetée. Il pince fort, puis se ferme et roule sur toi : frappe-le quand il se rouvre.",
+  "family": "heavy",
+  "animation": "animations/coquefer.json",
+  "size": [
+    32,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 2,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 270,
+  "attackRange": 220,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pince_de_fer",
+      "name": "Pince de fer",
+      "type": "melee",
+      "damage": 3,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/shield_block.wav"
+    },
+    {
+      "id": "carapace_roulante",
+      "name": "Carapace roulante",
+      "type": "shell",
+      "damage": 3,
+      "range": 240,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_carapace",
+      "attackAnim": "carapace",
+      "lungeSpeed": 330,
+      "bounces": 1,
+      "duration": 1.0,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 240,
+      "burn": 1.2,
+      "sound": "sounds/dash.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

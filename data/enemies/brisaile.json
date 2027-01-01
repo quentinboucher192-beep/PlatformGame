@@ -1,0 +1,98 @@
+{
+  "format": "cosmic.enemy",
+  "id": "brisaile",
+  "name": "Brisaile",
+  "description": "Un goéland de grain, gris et blanc. Sa rafale te pousse vers le bord du nuage, puis il fond sur toi.",
+  "family": "flying",
+  "animation": "animations/brisaile.json",
+  "size": [
+    22,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 68,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 220,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rafale_de_grain",
+      "name": "Rafale de grain",
+      "type": "gust",
+      "damage": 0,
+      "range": 220,
+      "telegraph": 0.8,
+      "active": 1.6,
+      "recover": 0.45,
+      "cooldown": 3.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 70,
+      "duration": 1.6,
+      "burstInterval": 0.6,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 80,
+      "projectile": "rafale",
+      "knockback": 0
+    },
+    {
+      "id": "coup_de_bec",
+      "name": "Coup de bec",
+      "type": "lunge",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 338,
+      "knockback": 160,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

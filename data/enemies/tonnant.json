@@ -1,0 +1,221 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tonnant",
+  "name": "Le Tonnant",
+  "description": "Un taureau noir aux ailes de nuée, les cornes chargées d'éclairs. Il fonce tête basse à travers le ciel, et son tonnerre roule jusqu'à toi.",
+  "family": "miniboss",
+  "animation": "animations/tonnant.json",
+  "size": [
+    58,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 107,
+  "contactDamage": 3,
+  "speed": 176,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 460,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_cornes",
+      "name": "Coup de cornes",
+      "type": "melee",
+      "damage": 3,
+      "range": 90,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "knockback": 260,
+      "stun": 0.8,
+      "weight": 2.0
+    },
+    {
+      "id": "ruee_d_orage",
+      "name": "Ruée d'orage",
+      "type": "lunge",
+      "damage": 3,
+      "range": 380,
+      "telegraph": 0.765,
+      "active": 0.5,
+      "recover": 0.9,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 420,
+      "lead": 0.5,
+      "minRange": 60,
+      "knockback": 260,
+      "stun": 0.7,
+      "weight": 2.0
+    },
+    {
+      "id": "onde_de_tonnerre",
+      "name": "Onde de tonnerre",
+      "type": "ring",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.765,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "radius": 280,
+      "spread": 70,
+      "knockback": 200,
+      "stun": 0.6,
+      "sound": "sounds/golem_slam.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "colonnes_d_eclairs",
+      "name": "Colonnes d'éclairs",
+      "type": "sunbeam",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.765,
+      "active": 0.5,
+      "recover": 0.5,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 3,
+      "spread": 90,
+      "stagger": 0.2,
+      "burstInterval": 0.6,
+      "arms": 1,
+      "lead": 0.6,
+      "radius": 18,
+      "duration": 0.35,
+      "knockback": 200
+    },
+    {
+      "id": "eclairs_fourchus",
+      "name": "Éclairs fourchus",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 340,
+      "lead": 0.85,
+      "count": 3,
+      "spread": 16,
+      "projectile": "etincelle_orage",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/laser_fire.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffe066",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "LE TONNANT, TAUREAU D'ORAGE",
+    "barColor": "#ffe066",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le grondement",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_cornes",
+          "ruee_d_orage",
+          "eclairs_fourchus"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffe066"
+      },
+      {
+        "name": "Le tonnerre",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "coup_de_cornes",
+          "ruee_d_orage",
+          "eclairs_fourchus",
+          "onde_de_tonnerre"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Tonnant mugit : son tonnerre roule en cercle !",
+        "lightColor": "#fffbe0"
+      },
+      {
+        "name": "La foudre",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "coup_de_cornes",
+          "ruee_d_orage",
+          "eclairs_fourchus",
+          "onde_de_tonnerre",
+          "colonnes_d_eclairs"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La foudre tombe en colonnes : ne reste pas sous lui !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}

@@ -74,9 +74,10 @@
       "telegraph": 0.585,
       "active": 0.3,
       "recover": 0.5,
-      "cooldown": 2.6,
+      "cooldown": 1.6,
       "telegraphAnim": "telegraph_gravats",
       "attackAnim": "gravats",
+      "weight": 3.0,
       "minRange": 70,
       "projectileSpeed": 320,
       "gravity": 700,
@@ -163,7 +164,8 @@
         "attacks": [
           "pince_broyeuse",
           "ruee_de_cote",
-          "gravats_de_tuf"
+          "gravats_de_tuf",
+          "coup_de_meule"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

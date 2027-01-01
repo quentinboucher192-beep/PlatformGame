@@ -1,0 +1,82 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bulleciel",
+  "name": "Bulleciel",
+  "description": "Une méduse transparente qui souffle des bulles de brume : elles tournent autour d'elle et crèvent sur toi.",
+  "family": "flying",
+  "animation": "animations/bulleciel.json",
+  "size": [
+    20,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 390,
+  "attackRange": 100,
+  "loseRange": 858,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ronde_de_bulles",
+      "name": "Ronde de bulles",
+      "type": "orbit",
+      "damage": 1,
+      "range": 100,
+      "telegraph": 0.8,
+      "active": 2.6,
+      "recover": 0.52,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 4,
+      "spread": 120,
+      "radius": 46,
+      "duration": 2.6,
+      "projectileRadius": 6,
+      "knockback": 140,
+      "projectile": "bulle_brume",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#dcd8f8",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "nuages"
+}

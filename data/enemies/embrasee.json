@@ -1,0 +1,239 @@
+{
+  "format": "cosmic.enemy",
+  "id": "embrasee",
+  "name": "L'Embrasée",
+  "description": "Une grande grue aux ailes de braise, la gorge rouge comme un soir d'orage. Elle plonge en laissant le feu derrière elle, et ses serres brûlent longtemps.",
+  "family": "miniboss",
+  "animation": "animations/embrasee.json",
+  "size": [
+    62,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 101,
+  "contactDamage": 3,
+  "speed": 189,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 560,
+  "attackRange": 460,
+  "loseRange": 2400,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "serres_ardentes",
+      "name": "Serres ardentes",
+      "type": "melee",
+      "damage": 3,
+      "range": 80,
+      "telegraph": 0.72,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "knockback": 220,
+      "burn": 2.6,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "pique_de_braise",
+      "name": "Piqué de braise",
+      "type": "dive",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.765,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 500,
+      "radius": 140,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 200,
+      "burn": 2.6,
+      "trail": "fire",
+      "trailDuration": 2.0,
+      "trailSpacing": 18,
+      "trailDamage": 1,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "plumes_de_feu",
+      "name": "Plumes de feu",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.72,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 320,
+      "lead": 0.85,
+      "count": 4,
+      "spread": 12,
+      "knockback": 140,
+      "burn": 2.0,
+      "projectile": "ember",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/fireball.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "couronne_de_flammes",
+      "name": "Couronne de flammes",
+      "type": "orbit",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.765,
+      "active": 3.0,
+      "recover": 0.7,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "count": 6,
+      "spread": 150,
+      "radius": 70,
+      "duration": 3.0,
+      "knockback": 180,
+      "burn": 2.0,
+      "projectile": "solar_flame",
+      "gravity": 0,
+      "projectileRadius": 6,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/fireball.wav"
+    },
+    {
+      "id": "boule_de_couchant",
+      "name": "Boule de couchant",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.765,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.8,
+      "radius": 50,
+      "duration": 3.0,
+      "knockback": 160,
+      "burn": 2.0,
+      "projectile": "fireball",
+      "gravity": 420,
+      "projectileRadius": 7,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/fireball.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 4000,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff8a3c",
+    "radius": 110
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_nuages.wav",
+    "alert": "sounds/roar_nuages.wav"
+  },
+  "boss": {
+    "title": "L'EMBRASÉE, GRUE DU COUCHANT",
+    "barColor": "#ff8a3c",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le soir tombe",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "serres_ardentes",
+          "pique_de_braise",
+          "plumes_de_feu"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff8a3c"
+      },
+      {
+        "name": "Le ciel rougeoie",
+        "hpThreshold": 0.66,
+        "attacks": [
+          "serres_ardentes",
+          "pique_de_braise",
+          "plumes_de_feu",
+          "couronne_de_flammes"
+        ],
+        "speedMultiplier": 1.1,
+        "cooldownMultiplier": 0.9,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Embrasée s'enflamme : sa couronne tourne !",
+        "lightColor": "#ffc870"
+      },
+      {
+        "name": "Le couchant",
+        "hpThreshold": 0.33,
+        "attacks": [
+          "serres_ardentes",
+          "pique_de_braise",
+          "plumes_de_feu",
+          "couronne_de_flammes",
+          "boule_de_couchant"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le couchant déborde : le feu tombe en nuages !",
+        "lightColor": "#fff0c0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "nuages"
+}
