@@ -5044,6 +5044,14 @@ CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cab
 SEIGNEURS["ciel"] = {1: ("timonier", 28, 16, "coeur", False), 2: ("albatros", 30, 18, "cle", True),
                      3: ("noeud_coulant", 28, 16, "coeur", False), 4: ("lanterne_mere", 28, 18, "cle", False),
                      5: ("brise_mats", 30, 16, "coeur", False)}
+# 1er janvier : les Jardins à l'envers à dix boss (tools/contentgen/outremonde_jardins_boss.py) ; leurs arènes sont posées par le
+# module de la région (outremonde_jardins.BOSS), dans les salles qu'il choisit.
+CHAMPION["jardins"] = "mante_orchidee"
+CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("herisson_ronces", 28, 14, "coeur", False, False),
+                        4: ("chauve_fleur", 30, 18, "coeur", True, True)}
+SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
+                        3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
+                        5: ("mere_chenille", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
