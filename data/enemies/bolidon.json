@@ -1,0 +1,110 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bolidon",
+  "name": "Bolidon",
+  "description": "Un bolide grand comme un poing, qui fume encore de sa chute : il crache des comètes et pique droit sur toi.",
+  "family": "flying",
+  "animation": "animations/bolidon.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 2,
+  "speed": 99,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 345,
+  "attackRange": 325,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_bolide",
+      "name": "Piqué de bolide",
+      "type": "dive",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 50,
+      "lead": 0.5,
+      "knockback": 170,
+      "sound": "sounds/dash.wav",
+      "burn": 1.4
+    },
+    {
+      "id": "crachat_de_comete2",
+      "name": "Crachat de comète",
+      "type": "projectile",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "origin": [
+        8,
+        -4
+      ],
+      "projectile": "comete",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "burn": 1.4,
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0a04a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

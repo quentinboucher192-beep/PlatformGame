@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fusetoile",
+  "name": "Fusétoile",
+  "description": "Une étoile filante tombée trop bas : elle lâche ses éclats en rafale et pique en brûlant, plus vite que ton saut.",
+  "family": "flying",
+  "animation": "animations/fusetoile.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 2,
+  "speed": 106,
+  "chaseSpeedMultiplier": 1.3,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 345,
+  "attackRange": 325,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_filant",
+      "name": "Piqué filant",
+      "type": "dive",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 54,
+      "lead": 0.5,
+      "knockback": 160,
+      "sound": "sounds/dash.wav",
+      "burn": 1.4
+    },
+    {
+      "id": "rafale_d_etoile",
+      "name": "Rafale d'étoile",
+      "type": "spread",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.5,
+      "active": 0.5,
+      "recover": 0.34,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 16,
+      "bursts": 2,
+      "burstInterval": 0.25,
+      "origin": [
+        8,
+        -2
+      ],
+      "projectile": "comete",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd27a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

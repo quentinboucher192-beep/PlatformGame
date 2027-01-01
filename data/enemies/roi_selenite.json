@@ -1,0 +1,219 @@
+{
+  "format": "cosmic.enemy",
+  "id": "roi_selenite",
+  "name": "Le Roi-Sélénite",
+  "description": "Un colosse de pierre de lune assis sur le plus vieux rocher de l'Archipel : ses presses tombent du ciel, le sol s'ouvre en cratères de feu et son rayon rebondit d'une paroi à l'autre.",
+  "family": "miniboss",
+  "animation": "animations/roi_selenite.json",
+  "size": [
+    48,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 104,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "poing_de_selenite",
+      "name": "Poing de sélénite",
+      "type": "melee",
+      "damage": 4,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "presses_lunaires",
+      "name": "Presses lunaires",
+      "type": "press",
+      "damage": 3,
+      "range": 1500,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_presses",
+      "attackAnim": "presses",
+      "count": 3,
+      "arms": 1,
+      "burstInterval": 0.7,
+      "duration": 0.5,
+      "knockback": 320,
+      "sound": "sounds/golem_slam.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0
+    },
+    {
+      "id": "crateres_en_feu",
+      "name": "Cratères en feu",
+      "type": "eruption",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_presses",
+      "attackAnim": "presses",
+      "projectile": "comete",
+      "projectileSpeed": 300,
+      "gravity": 300,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.7,
+      "projectileRadius": 6,
+      "knockback": 200,
+      "warningEffect": "eruption_warning_fire",
+      "eruptionEffect": "eruption_fire",
+      "hitEffect": "fire_burst",
+      "sound": "sounds/lava_rise.wav",
+      "burn": 2.2,
+      "stun": 0.5
+    },
+    {
+      "id": "rayon_de_selenite",
+      "name": "Rayon de sélénite",
+      "type": "prism",
+      "damage": 3,
+      "range": 360,
+      "telegraph": 0.675,
+      "active": 0.5,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 340,
+      "bounces": 2,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 8,
+      "color": "#86d8d2",
+      "origin": [
+        0,
+        -56
+      ],
+      "knockback": 160,
+      "sound": "sounds/prism.wav",
+      "stun": 0.6
+    },
+    {
+      "id": "eclats_de_pierre",
+      "name": "Éclats de pierre",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.6,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "projectileSpeed": 300,
+      "radius": 600,
+      "spread": 40,
+      "knockback": 220,
+      "sound": "sounds/story_stone.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE ROI-SÉLÉNITE, TRÔNE DE PIERRE DE LUNE",
+    "barColor": "#ddd8c4",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pierre pâle",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "poing_de_selenite",
+          "presses_lunaires",
+          "crateres_en_feu"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ddd8c4"
+      },
+      {
+        "name": "Pierre vive",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "poing_de_selenite",
+          "presses_lunaires",
+          "crateres_en_feu",
+          "rayon_de_selenite",
+          "eclats_de_pierre"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Roi-Sélénite se lève : ses cratères s'embrasent !",
+        "lightColor": "#ffd27a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}
