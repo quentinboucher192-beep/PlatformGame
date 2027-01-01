@@ -46,35 +46,6 @@
       "burn": 2.6
     },
     {
-      "id": "echardes",
-      "name": "Échardes",
-      "type": "spread",
-      "damage": 2,
-      "range": 440,
-      "telegraph": 0.55,
-      "active": 0.25,
-      "recover": 0.5,
-      "cooldown": 2.4,
-      "telegraphAnim": "telegraph_echardes",
-      "attackAnim": "echardes",
-      "count": 5,
-      "spread": 50,
-      "projectileSpeed": 360,
-      "lead": 0.5,
-      "origin": [
-        18,
-        -40
-      ],
-      "knockback": 140,
-      "projectile": "clou_rouille",
-      "gravity": 0,
-      "projectileRadius": 4,
-      "hitEffect": "hit_spark",
-      "sound": "sounds/shield_block.wav",
-      "slow": 0.5,
-      "slowDuration": 1.8
-    },
-    {
       "id": "plongeon_de_proue",
       "name": "Plongeon de proue",
       "type": "leap",
@@ -116,6 +87,35 @@
       "burstInterval": 0.4,
       "knockback": 300,
       "sound": "sounds/story_stone.wav"
+    },
+    {
+      "id": "echardes",
+      "name": "Échardes",
+      "type": "spread",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_echardes",
+      "attackAnim": "echardes",
+      "count": 5,
+      "spread": 50,
+      "projectileSpeed": 360,
+      "lead": 0.5,
+      "origin": [
+        18,
+        -40
+      ],
+      "knockback": 140,
+      "projectile": "clou_rouille",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
     }
   ],
   "powers": {
@@ -164,8 +164,8 @@
         "hpThreshold": 1.0,
         "attacks": [
           "eperonnage",
-          "echardes",
-          "plongeon_de_proue"
+          "plongeon_de_proue",
+          "chute_de_vergues"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -178,9 +178,9 @@
         "hpThreshold": 0.5,
         "attacks": [
           "eperonnage",
-          "echardes",
           "plongeon_de_proue",
-          "chute_de_vergues"
+          "chute_de_vergues",
+          "echardes"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.722,
