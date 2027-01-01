@@ -1,0 +1,220 @@
+{
+  "format": "cosmic.enemy",
+  "id": "saule_envers",
+  "name": "Le Saule renversé",
+  "description": "Un saule pleureur pendu au plafond par ses racines : ses branches remontent au lieu de pendre, elles t'attirent à lui, fouettent, et ses pleurs tombent vers le haut.",
+  "family": "miniboss",
+  "animation": "animations/saule_envers.json",
+  "size": [
+    56,
+    72
+  ],
+  "scale": 1.0,
+  "hp": 106,
+  "contactDamage": 3,
+  "speed": 78,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 300,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "rameaux_fouetteurs",
+      "name": "Rameaux fouetteurs",
+      "type": "melee",
+      "damage": 5,
+      "range": 70,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "etreinte_des_branches",
+      "name": "Étreinte des branches",
+      "type": "vortex",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_etreinte",
+      "attackAnim": "etreinte",
+      "pull": 170,
+      "duration": 1.6,
+      "knockback": 200,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "pleurs_montants",
+      "name": "Pleurs montants",
+      "type": "spread",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph_pleurs",
+      "attackAnim": "pleurs",
+      "minRange": 0,
+      "projectileSpeed": 380,
+      "count": 5,
+      "spread": 44,
+      "lead": 0.6,
+      "origin": [
+        0,
+        20
+      ],
+      "gravity": -300,
+      "knockback": 150,
+      "projectile": "goutte_montante",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "couronne_de_feuilles",
+      "name": "Couronne de feuilles",
+      "type": "orbit",
+      "damage": 3,
+      "range": 400,
+      "telegraph": 0.5,
+      "active": 1.2,
+      "recover": 0.35,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_etreinte",
+      "attackAnim": "etreinte",
+      "count": 5,
+      "spread": 90,
+      "radius": 90,
+      "duration": 1.2,
+      "knockback": 200,
+      "projectile": "petale",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/slash.wav",
+      "poison": 5.0
+    },
+    {
+      "id": "chute_du_saule",
+      "name": "Chute du saule",
+      "type": "dive",
+      "damage": 4,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_pleurs",
+      "attackAnim": "pleurs",
+      "lungeSpeed": 540,
+      "count": 1,
+      "radius": 70,
+      "lead": 0.5,
+      "burstInterval": 0.3,
+      "knockback": 260,
+      "stun": 0.5,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#9fe0b8",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE SAULE RENVERSÉ, PLEURS QUI MONTENT",
+    "barColor": "#9fe0b8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Saule pleureur",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "rameaux_fouetteurs",
+          "etreinte_des_branches",
+          "pleurs_montants",
+          "chute_du_saule"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#9fe0b8"
+      },
+      {
+        "name": "Averse à l'envers",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "rameaux_fouetteurs",
+          "etreinte_des_branches",
+          "pleurs_montants",
+          "couronne_de_feuilles",
+          "chute_du_saule"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Saule renversé pleure de plus belle : l'averse remonte !",
+        "lightColor": "#9ff0ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "jardins"
+}

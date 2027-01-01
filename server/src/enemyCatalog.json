@@ -133,6 +133,10 @@
    "name": "Boulonne"
   },
   {
+   "id": "bourdon_pendu",
+   "name": "Le Bourdon pendu"
+  },
+  {
    "id": "bourdonne",
    "name": "Bourdonne"
   },
@@ -243,6 +247,10 @@
   {
    "id": "chaudronnier",
    "name": "Le Chaudronnier"
+  },
+  {
+   "id": "chauve_fleur",
+   "name": "La Chauve-Fleur"
   },
   {
    "id": "cinder_bloom",
@@ -407,6 +415,10 @@
   {
    "id": "deracine",
    "name": "Le Déraciné"
+  },
+  {
+   "id": "dionee",
+   "name": "La Dionée"
   },
   {
    "id": "drageonne",
@@ -639,6 +651,10 @@
   {
    "id": "epinette",
    "name": "Épinette"
+  },
+  {
+   "id": "epouvantail",
+   "name": "L'Épouvantail pendu"
   },
   {
    "id": "etincelle",
@@ -913,6 +929,10 @@
    "name": "Plaque d'armure de Heartbreaker"
   },
   {
+   "id": "herisson_ronces",
+   "name": "Le Hérisson de ronces"
+  },
+  {
    "id": "horloge_sans_aiguilles",
    "name": "L'Horloge sans aiguilles"
   },
@@ -1125,6 +1145,10 @@
    "name": "Le Manomètre"
   },
   {
+   "id": "mante_orchidee",
+   "name": "La Mante-Orchidée"
+  },
+  {
    "id": "marcotte",
    "name": "Marcotte"
   },
@@ -1147,6 +1171,10 @@
   {
    "id": "mere_brume",
    "name": "La Mère-Brume"
+  },
+  {
+   "id": "mere_chenille",
+   "name": "La Mère-Chenille"
   },
   {
    "id": "mere_vase",
@@ -1473,6 +1501,10 @@
    "name": "Sarabande"
   },
   {
+   "id": "saule_envers",
+   "name": "Le Saule renversé"
+  },
+  {
    "id": "sautelune",
    "name": "Sautelune"
   },
@@ -1731,6 +1763,10 @@
   {
    "id": "vigie",
    "name": "Vigie"
+  },
+  {
+   "id": "vigne_serpent",
+   "name": "La Vigne-Serpent"
   },
   {
    "id": "virebise",

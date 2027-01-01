@@ -1,0 +1,214 @@
+{
+  "format": "cosmic.enemy",
+  "id": "vigne_serpent",
+  "name": "La Vigne-Serpent",
+  "description": "Une vigne qui s'est mise à ramper comme un serpent : ses racines courent sous le sol jusqu'à toi, ses sarments t'enferment, et sa tête de grappes mord.",
+  "family": "miniboss",
+  "animation": "animations/vigne_serpent.json",
+  "size": [
+    64,
+    32
+  ],
+  "scale": 1.0,
+  "hp": 102,
+  "contactDamage": 3,
+  "speed": 70,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 280,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_grappe",
+      "name": "Morsure de grappe",
+      "type": "melee",
+      "damage": 5,
+      "range": 60,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 0.98,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "poison": 6.0,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0
+    },
+    {
+      "id": "elan_de_sarment",
+      "name": "Élan de sarment",
+      "type": "lunge",
+      "damage": 4,
+      "range": 420,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_elan",
+      "attackAnim": "elan",
+      "minRange": 70,
+      "lungeSpeed": 480,
+      "knockback": 260,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "racine_courante",
+      "name": "Racine courante",
+      "type": "tracker",
+      "damage": 3,
+      "range": 480,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_racine",
+      "attackAnim": "racine",
+      "projectile": "epine_vive",
+      "projectileSpeed": 260,
+      "duration": 2.4,
+      "radius": 12,
+      "height": 40,
+      "hitEffect": "burrow_dirt",
+      "knockback": 200,
+      "poison": 5.0
+    },
+    {
+      "id": "cage_de_sarments",
+      "name": "Cage de sarments",
+      "type": "cage",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_racine",
+      "attackAnim": "racine",
+      "duration": 3.4,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200,
+      "projectile": "epine_vive",
+      "projectileSpeed": 180,
+      "burstInterval": 0.4
+    },
+    {
+      "id": "grappes_lancees",
+      "name": "Grappes lancées",
+      "type": "arc",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.7,
+      "telegraphAnim": "telegraph_elan",
+      "attackAnim": "elan",
+      "minRange": 90,
+      "projectileSpeed": 360,
+      "gravity": 780,
+      "count": 3,
+      "spread": 26,
+      "lead": 0.8,
+      "origin": [
+        24,
+        -20
+      ],
+      "knockback": 150,
+      "projectile": "baie_acide",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/poison_hit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7cf0a8",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LA VIGNE-SERPENT, SARMENT QUI RAMPE",
+    "barColor": "#7cf0a8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Sous la treille",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_de_grappe",
+          "elan_de_sarment",
+          "racine_courante",
+          "grappes_lancees"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7cf0a8"
+      },
+      {
+        "name": "Vendange",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_de_grappe",
+          "elan_de_sarment",
+          "racine_courante",
+          "grappes_lancees",
+          "cage_de_sarments"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Vigne-Serpent se noue : ses sarments t'enferment !",
+        "lightColor": "#8e3460"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "jardins"
+}

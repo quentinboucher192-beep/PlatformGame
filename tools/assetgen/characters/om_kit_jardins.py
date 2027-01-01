@@ -48,6 +48,86 @@ def poussiere(col, pts):
     return [Em(col, x, y, x + 1, y, "poussière") for x, y in pts]
 
 
+# ------------------------------------------------------------------ the bosses of the gardens (1er janvier: nine more, the champions
+# and the lords of the place, tools/contentgen/outremonde_jardins_boss.py): one way of animating them all, each script its drawing.
+class BossJardin(Bete):
+    """A boss of the gardens. Its script gives its drawing (MARKS, COEUR) and the pieces that move, as (selectors, pivot):
+    ARME the limb that strikes (telegraph, attack), TETE its head, AILES its wings (flyers: they beat), PATTES its legs (they
+    step), PIED the point its body squashes on (the feet); A, B the names of its two other moves (telegraph_A, A ...) and
+    fx_a(k), fx_b(k) (k = 0, 1, 2) the marks they throw. VOL: it flies (its clip « move », else « walk »). TERNE: the colours
+    of its death ({selector: colour}), POUSSIERE: what is left of it (marks)."""
+    REGION = "jardins"
+    COEUR = COEUR
+    ARME = TETE = AILES = PATTES = None
+    PIED = None
+    A, B = "tir", "special"
+    VOL = False
+    TERNE = {}
+    POUSSIERE = ()
+    SWING = (-35, 40)  # the limb back at the telegraph, forward at the strike (degrees)
+
+    def fx_a(self, k):
+        return []
+
+    def fx_b(self, k):
+        return []
+
+    def _m(self, arme=0.0, tete=0.0, ailes=0.0, pattes=0.0, sx=1.0, sy=1.0):
+        out = []
+        if (sx, sy) != (1.0, 1.0):
+            out.append(("*", scale(self.PIED or ((self.BOX[0] + self.BOX[2]) // 2, self.BOX[3]), sx, sy)))
+        for piece, a in ((self.ARME, arme), (self.TETE, tete), (self.AILES, ailes), (self.PATTES, pattes)):
+            if piece and a:
+                out.append((piece[0], turn(piece[1], a)))
+        return out
+
+    def rangees(self):
+        F, m = self.f, self._m
+        s0, s1 = self.SWING
+        bat = (lambda i: (-18, 0, 18, 0)[i % 4]) if self.AILES else (lambda i: 0)
+        idle = [F(dy=(0, 0, 1, 1, 0, 0)[i] if not self.VOL else (0, -1, -1, 0, 1, 1)[i], coeur=1 if i == 2 else 0,
+                  moves=m(ailes=bat(i), tete=(0, 2, 3, 2, 0, -2)[i], sx=(1.0, 1.01, 1.02, 1.01, 1.0, 1.0)[i],
+                          sy=(1.0, 0.99, 0.98, 0.99, 1.0, 1.0)[i])) for i in range(6)]
+        walk = [F(dy=(0, -1, 0, 0, -1, 0)[i], moves=m(pattes=(12, 6, 0, -12, -6, 0)[i], ailes=bat(i),
+                                                      tete=(2, 0, -2, 2, 0, -2)[i])) for i in range(6)]
+        tele = [F(coeur=c, dx=tremble(i, 4), moves=m(arme=s0 * t, tete=-6 * t, ailes=bat(i)))
+                for i, (t, c) in enumerate(((0.4, 1), (0.8, 1), (1.0, 2), (1.0, 2)))]
+        attack = [F(dx=3, coeur=2, moves=m(arme=s1, tete=6, ailes=bat(0))), F(dx=2, coeur=1, moves=m(arme=s1 * 0.6, tete=3)),
+                  F(dx=1, moves=m(arme=s1 * 0.2)), F()]
+        tele_a = [F(coeur=c, dx=tremble(i, 4), moves=m(sx=1.0 + 0.04 * t, sy=1.0 - 0.06 * t, tete=-10 * t, ailes=bat(i)))
+                  for i, (t, c) in enumerate(((0.4, 1), (0.8, 1), (1.0, 2), (1.0, 2)))]
+        a = [F(dx=2, coeur=2 - min(k, 2) // 2, moves=m(sx=0.97, sy=1.04, tete=8, arme=s1 * 0.5, ailes=bat(k)), add=self.fx_a(min(k, 2)))
+             for k in range(4)]
+        tele_b = [F(coeur=c, dx=tremble(i, 4), tilt=-3 * t, moves=m(tete=-14 * t, arme=s0 * 0.6 * t, ailes=bat(i)))
+                  for i, (t, c) in enumerate(((0.4, 1), (0.8, 1), (1.0, 2), (1.0, 2)))]
+        b = [F(coeur=2 if k < 2 else 1, tilt=4, moves=m(tete=10, arme=s1 * 0.7, sx=1.03, sy=0.97, ailes=bat(k)), add=self.fx_b(min(k, 2)))
+             for k in range(4)]
+        recover = [F(dy=1, coeur=1, moves=m(tete=-4)), F(dy=1, moves=m(tete=-2)), F()]
+        roar = [F(), F(moves=m(tete=-12, arme=s0 * 0.5), coeur=1), F(dx=1, moves=m(tete=-18, arme=s0, ailes=-18), coeur=2),
+                F(dx=-1, moves=m(tete=-18, arme=s0, ailes=18), coeur=2), F(moves=m(tete=-8), coeur=1), F()]
+        hurt = [F(dx=-3, coeur="h", moves=m(tete=-8, sx=1.03, sy=0.96)), F(dx=-1, moves=m(tete=-3))]
+        t = self.TERNE
+        death = [F(dx=-3, coeur="h", cols=t, moves=m(tete=-10)), F(coeur=-1, cols=t, moves=m(tete=16, arme=s1, sx=1.04, sy=0.94)),
+                 F(coeur=-2, cols=t, dy=2, moves=m(tete=24, arme=s1, sx=1.08, sy=0.86)),
+                 F(coeur=-2, cols=t, dy=3, moves=m(tete=28, arme=s1, sx=1.1, sy=0.8), keep={"*": 0.6}),
+                 F(coeur=-2, cols=t, dy=4, moves=m(tete=28, arme=s1, sx=1.12, sy=0.76), keep={"*": 0.3}),
+                 self.vide(list(self.POUSSIERE))]
+        return [
+            clip("idle", idle, fps=6),
+            clip("move" if self.VOL else "walk", walk, fps=8),
+            clip("telegraph", tele, durations=[0.12, 0.14, 0.14, 0.14]),
+            clip("attack", attack, durations=[0.05, 0.07, 0.1, 0.12], events=[(0, "hit")]),
+            clip("telegraph_" + self.A, tele_a, durations=[0.12, 0.14, 0.16, 0.16]),
+            clip(self.A, a, durations=[0.06, 0.08, 0.1, 0.12], loop=False, events=[(0, "fire")]),
+            clip("telegraph_" + self.B, tele_b, durations=[0.14, 0.16, 0.18, 0.18]),
+            clip(self.B, b, durations=[0.08, 0.1, 0.12, 0.14], loop=False, events=[(0, "fire")]),
+            clip("recover", recover, durations=[0.16, 0.2, 0.22]),
+            clip("roar", roar, fps=8),
+            clip("hurt", hurt, fps=12, loop=False),
+            clip("death", death, durations=[0.1, 0.12, 0.14, 0.16, 0.2, 0.3], loop=False),
+        ]
+
+
 def _selfcheck():
     import numpy as np
     assert not set(ADDED) & set(kit.STYLE[:len(kit.STYLE) - len(ADDED)]), "a colour of the gardens is already in the style sheet"
