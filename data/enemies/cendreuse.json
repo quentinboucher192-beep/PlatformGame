@@ -1,0 +1,116 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cendreuse",
+  "name": "Cendreuse",
+  "description": "Un voile de cendre chaude qui a gardé la forme d'une robe. Son nuage alourdit chaque pas ; son souffle te pousse vers la lave.",
+  "family": "flying",
+  "animation": "animations/cendreuse.json",
+  "size": [
+    24,
+    32
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.1,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 315,
+  "attackRange": 250,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "voile_de_cendre",
+      "name": "Voile de cendre",
+      "type": "cloud_shot",
+      "damage": 1,
+      "range": 225,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "magma_glob",
+      "projectileSpeed": 260,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.6,
+      "radius": 36,
+      "duration": 2.6,
+      "look": "ash",
+      "projectileRadius": 6,
+      "origin": [
+        0,
+        -8
+      ],
+      "knockback": 150,
+      "hitEffect": "burrow_dirt",
+      "slow": 0.55,
+      "slowDuration": 1.6,
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "souffle_de_cendre",
+      "name": "Souffle de cendre",
+      "type": "gust",
+      "damage": 1,
+      "range": 190,
+      "telegraph": 0.8,
+      "active": 2.0,
+      "recover": 0.45,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_souffle",
+      "attackAnim": "souffle",
+      "pull": 110,
+      "duration": 2.0,
+      "burstInterval": 0.6,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 90,
+      "knockback": 150,
+      "projectile": "ember",
+      "projectileRadius": 4,
+      "hitEffect": "fire_burst"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 180,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#cfc6b0",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

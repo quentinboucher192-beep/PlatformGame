@@ -1,0 +1,188 @@
+{
+  "format": "cosmic.enemy",
+  "id": "creuset_roi",
+  "name": "Le Creuset-Roi",
+  "description": "Le plus grand creuset de la forge, couronné de ses propres coulures : il verse un trait de fonte qui balaie la salle, et ses lingots rouges tombent là où tu étais.",
+  "family": "miniboss",
+  "animation": "animations/creuset_roi.json",
+  "size": [
+    44,
+    50
+  ],
+  "scale": 1.0,
+  "hp": 78,
+  "contactDamage": 3,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_louche",
+      "name": "Coup de louche",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "coulee_droite",
+      "name": "Coulée droite",
+      "type": "laser",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.2,
+      "recover": 0.7,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_coulee",
+      "attackAnim": "coulee",
+      "laserLength": 380,
+      "sweepDegrees": 60,
+      "beamTexture": "flame",
+      "beamWidth": 14,
+      "color": "#ff9a3a",
+      "origin": [
+        18,
+        -40
+      ],
+      "sound": "sounds/supernova.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "lingots_rouges",
+      "name": "Lingots rouges",
+      "type": "missile",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_lingots",
+      "attackAnim": "lingots",
+      "count": 3,
+      "burstInterval": 0.7,
+      "stagger": 0.3,
+      "duration": 0.8,
+      "radius": 30,
+      "knockback": 240,
+      "sound": "sounds/lava_rise.wav"
+    },
+    {
+      "id": "couronne_de_braises",
+      "name": "Couronne de braises",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.63,
+      "active": 3.0,
+      "recover": 0.8,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_couronne",
+      "attackAnim": "couronne",
+      "projectile": "ember",
+      "count": 6,
+      "spread": 130,
+      "radius": 60,
+      "duration": 3.0,
+      "projectileRadius": 6,
+      "knockback": 160,
+      "sound": "sounds/fireball.wav",
+      "burn": 2.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffc24a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE CREUSET-ROI, COURONNÉ DE FONTE",
+    "barColor": "#ffc24a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Fonte dorée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_louche",
+          "coulee_droite",
+          "lingots_rouges"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Couronne de feu",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_louche",
+          "coulee_droite",
+          "lingots_rouges",
+          "couronne_de_braises"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Creuset-Roi déborde : sa couronne de braises tourne !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}

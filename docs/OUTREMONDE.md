@@ -675,6 +675,36 @@ Le Fondeur porte deux creusets au bout d'un joug qui a poussé dans ses épaules
   les murs) et à 80 px d'une fosse de lave ; Gueusard une fois au moins à 40 à 60 px d'une fosse (il y bascule) ;
   Croquepalan après la première tablette de pouvoir ; dans l'antre du Fondeur, des perchoirs de 144 px de haut au plus.
 
+
+#### La Forge noyée, seconde vague : neuf boss et onze créatures
+
+Neuf boss de plus (`tools/contentgen/outremonde_forge_boss.py`), chacun seul dans son arène sous une carapace que trois
+leviers à minuterie mettent à nu (`arene_de_bete`), dans neuf salles de la suite (`outremonde_forge.py`, `ARENES`,
+rangées 290 à 342, aucune qui garde un secret ou un mécanisme livré) : les champions le Marteleur, la Soufflerie, le
+Laminoir et la Crassière, les seigneurs des lieux la Coulée-mère, le Tisonnier, la Cloche noyée, le Creuset-roi et la
+Grue noyée. Ils brûlent, frappent de près et tirent vite (la passe des boss plus durs, `outremonde_boss_durs.py`).
+
+Onze créatures ordinaires de plus (`tools/contentgen/outremonde_forge_creatures.py`), vingt en tout avec la Scorielle,
+chacune une attaque de près et une de loin, avec brûlure, étourdissement ou ralentissement :
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bullefonte | vol, dans la lave | elle gonfle puis éclate en anneau de gouttes : s'éloigner pendant qu'elle gonfle |
+| Nagefonte | vol, dans la lave | elle mord en passant, puis crache trois scories : sortir de sa ligne |
+| Braisillon | vol, au ras de la lave et dedans | ses braises en éventail, puis son piqué : frapper quand il remonte |
+| Fondelle | sol | sa morsure brûle, ses gouttes retombent où Nova va : changer de sens |
+| Mâchelot | sol | son bond étourdit : l'attendre, puis frapper pendant qu'il se relève |
+| Enclumot | sol, lourd | son onde file au sol : sauter par-dessus |
+| Rivelame | sol | elle fonce, puis projette ses rivets : l'éviter par le haut |
+| Coquefer | sol, lourd | il se ferme et roule : frapper quand il se rouvre |
+| Tuyaulin | tuyau fixe | ses braises en rafales, la fonte qui jaillit sous Nova : ne pas rester en place |
+| Cendreuse | vol | son nuage ralentit, son souffle pousse vers la lave : garder le bord |
+| Crochetier | vol | il tire Nova vers lui, puis plonge : courir contre le treuil |
+
+Elles s'ajoutent après les créatures de la première vague, tirées à part (`_seconde_vague`) : aucune créature posée avant
+ne bouge. La Lingotière, le Creusard et la Roulebande y reviennent plus souvent ; les salles noyées, vides jusque-là, ont
+deux à quatre nageuses (`_peupler_noyee`).
+
 ### Les Lacs du dessous (2.199)
 
 Le bestiaire de la cinquième région est livré avant ses salles, comme les trois précédents : ses créatures sont dans les

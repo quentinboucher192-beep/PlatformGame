@@ -1,0 +1,190 @@
+{
+  "format": "cosmic.enemy",
+  "id": "marteleur",
+  "name": "Le Marteleur",
+  "description": "Un martinet de forge qui a appris à marcher : il frappe tout ce qui passe comme il battait le fer, et la voûte retombe en presses à chaque coup.",
+  "family": "miniboss",
+  "animation": "animations/marteleur.json",
+  "size": [
+    48,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 75,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_marteau",
+      "name": "Coup de marteau",
+      "type": "melee",
+      "damage": 3,
+      "range": 66,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "etincelles_d_enclume",
+      "name": "Étincelles d'enclume",
+      "type": "spread",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.585,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_etincelles",
+      "attackAnim": "etincelles",
+      "projectileSpeed": 340,
+      "count": 5,
+      "spread": 56,
+      "lead": 0.5,
+      "origin": [
+        20,
+        -30
+      ],
+      "knockback": 140,
+      "projectile": "etincelle_fer",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav",
+      "burn": 2.0
+    },
+    {
+      "id": "bond_d_enclume",
+      "name": "Bond d'enclume",
+      "type": "leap",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "minRange": 70,
+      "projectileSpeed": 260,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "martinets",
+      "name": "Martinets",
+      "type": "press",
+      "damage": 3,
+      "range": 1500,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_martinets",
+      "attackAnim": "martinets",
+      "count": 3,
+      "arms": 1,
+      "burstInterval": 0.7,
+      "duration": 0.5,
+      "knockback": 320,
+      "sound": "sounds/golem_slam.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_forge.wav",
+    "alert": "sounds/roar_forge.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE MARTELEUR, MARTINET DE LA FORGE NOYÉE",
+    "barColor": "#ff7a3a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Fer chaud",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_marteau",
+          "etincelles_d_enclume",
+          "bond_d_enclume"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffc24a"
+      },
+      {
+        "name": "Fer blanc",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_marteau",
+          "etincelles_d_enclume",
+          "bond_d_enclume",
+          "martinets"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Marteleur bat la mesure : la voûte tombe en presses !",
+        "lightColor": "#fff2d0"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "forge"
+}
