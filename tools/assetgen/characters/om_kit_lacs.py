@@ -10,7 +10,7 @@ added, each for one thing of the deep waters:
   VENOM  the venom and the mud that poisons (a sick green);
   SPARK  the charge of an electric beast (yellow white);
   BOIL   the boiling water of a hot spring (orange: it burns).
-Hearts: `corail` (the region's, of om_kit_racines2), `abysse` (#7fe8ff) and `venin` (#b8e05a). A creature says `REGION = "lacs"`
+Hearts: `corail` (the region's, of om_kit_racines2), `abysse` (#7fe8ff) and `vase` (#b8e05a, not `venin`: that name is the Sables' poison green). A creature says `REGION = "lacs"`
 (its contact sheet's background).
 
     python3 tools/assetgen/characters/om_kit_lacs.py      the self-check: every colour added is new, the hearts draw
@@ -38,7 +38,7 @@ kit.STYLE = kit.STYLE + tuple(c for c in ADDED if c not in kit.STYLE and c not i
                               and c not in kit.STYLE_FORGE)   # `ink` reads the kit's STYLE when it draws
 STYLE = kit.STYLE
 kit.COEURS["abysse"] = ("#7fe8ff", "#e6fbff", "#1c5a7e", "#0c2a40")     # bright, clear, out, out at last
-kit.COEURS["venin"] = ("#b8e05a", "#eef8c8", "#4e6a24", "#2a3a16")
+kit.COEURS["vase"] = ("#b8e05a", "#eef8c8", "#4e6a24", "#2a3a16")
 kit._LIGHT.update({"#e6fbff", "#7fe8ff", "#b8e05a", "#eef8c8", "#fffde8", "#fff27a", "#fff0d8", "#ffb45a", "#f0e2ff", "#c9a8e8"})
 COEURS = kit.COEURS
 # The Lacs' own colours, as om_kit_racines2 names them: the flesh, the water, the gills, the coral (STYLE_LACS), the tuf, the nacre
@@ -74,7 +74,7 @@ def _selfcheck():
     known = set(kit.STYLE[:len(kit.STYLE) - len(ADDED)]) | set(kit.STYLE_LACS) | set(kit.STYLE_LACS2) | set(kit.STYLE_FORGE)
     assert not set(ADDED) & known, "a colour of the Lacs' kit is already in the style sheet: %s" % sorted(set(ADDED) & known)
     heart = ("logement du coeur", "coeur", "point blanc")
-    for kind in ("abysse", "venin", "corail"):
+    for kind in ("abysse", "vase", "corail"):
         vif, clair, o1, o2 = COEURS[kind]
         marks = lis("""P #3b5766 1,1 16,1 16,16 1,16 [corps]
 E #1c5a7e 4,4 12,12 [logement du coeur]
@@ -88,7 +88,7 @@ E %s 6,6 8,8 [point blanc]""" % (vif, clair))
             allowed = set(STYLE) | set(kit.STYLE_LACS) | set(kit.STYLE_LACS2) | set(kit.STYLE_FORGE)
             assert cols <= allowed, (kind, n, sorted(cols - allowed))
             assert set(np.unique(img[..., 3])) <= {0, 255}
-    print("om_kit_lacs: ok (%d colours added, hearts abysse, venin and corail)" % len(ADDED))
+    print("om_kit_lacs: ok (%d colours added, hearts abysse, vase and corail)" % len(ADDED))
 
 
 if __name__ == "__main__":

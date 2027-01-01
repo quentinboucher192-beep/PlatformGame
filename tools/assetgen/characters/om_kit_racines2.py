@@ -159,6 +159,20 @@ COEURS = {  # bright, clear, out, out at last
     "menthe": ("#7cf0a8", "#eafff4", "#1f6b45", "#143d2c"),
     "corail": ("#ff9a8c", "#ffe6df", "#6b1f2a", "#2c1f26"),  # 2.236: the Lacs' heart (outremonde_common, PAL["lacs"].coral)
     "braise": ("#ff9a3a", "#fff2d0", "#c2481c", "#5a1a0c")}  # 2.242: the Forge's heart (PAL["forge"].flare)
+
+
+class _Coeurs(dict):
+    """2.248: the Sables and the Lacs both named their heart `venin`, and the kit imported last won without a word (the other's
+    creatures then failed to build): a heart's name is taken once."""
+
+    def __setitem__(self, name, value):
+        if name in self and tuple(self[name]) != tuple(value):
+            fail("racines2: the heart %r is already %s: give this one another name" % (name, self[name][0]))
+        dict.__setitem__(self, name, value)
+
+
+COEURS = _Coeurs(COEURS)
+
 _LIGHT = {"#ffc24a", "#fff2b0", "#ff7cc0", "#ffe0f2", "#7cf0a8", "#eafff4", "#e08a2c", "#ff9a8c", "#ffe6df", "#ff9a3a", "#fff2d0",
           "#ff7a3a"}
 _INKS = {}

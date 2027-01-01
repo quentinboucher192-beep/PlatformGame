@@ -11,7 +11,7 @@ found: gold, blue, turquoise, green, coral, sun, violet, white) round a heart th
     knot comes undone (the threads drop loose, the stone splits).
 
 Everything of om_kit_racines2 works as there (marks, `dessine`, `Bete`, the hearts, the x1 / x4 rules); added here: the colours
-below, the heart `orchidee`, `fils(...)` a braid of threads as marks, `battement(k)` the double beat of the idle, and the hit
+below, the heart `orchidee_du_coeur` (the Jardins already name theirs `orchidee`), `fils(...)` a braid of threads as marks, `battement(k)` the double beat of the idle, and the hit
 parts of a guardian (`Gardien`: each mark's part read from its label, `PARTS`).
 
     python3 tools/assetgen/characters/om_kit_coeur.py      the self-check: every colour added is new, the heart draws at its levels
@@ -38,7 +38,7 @@ ADDED = tuple(dict.fromkeys(STONE + FLESH + list(THREADS.values()) + [KNOT] + li
 
 kit.STYLE = kit.STYLE + tuple(c for c in ADDED if c not in kit.STYLE)   # `ink` reads the kit's STYLE when it draws
 STYLE = kit.STYLE
-kit.COEURS["orchidee"] = HEART
+kit.COEURS["orchidee_du_coeur"] = HEART
 kit._LIGHT.update({HEART[0], HEART[1]} | set(THREADS.values()))
 om.BACKDROPS["coeur"] = (om.hex_rgba("#140a1c"), om.hex_rgba("#24122e"), om.hex_rgba("#5a3a6a"), om.hex_rgba("#f4d0de"))
 COEURS = kit.COEURS
@@ -144,7 +144,7 @@ E #fbe8ff 6,6 8,8 [point blanc]""") + fils((1, 14), (16, 14), ORDER[:3])
         cols = {"#%02x%02x%02x" % tuple(px[:3]) for px in img.reshape(-1, 4) if px[3]}
         assert cols <= set(STYLE), (n, sorted(cols - set(STYLE)))
         assert set(np.unique(img[..., 3])) <= {0, 255}
-    print("om_kit_coeur: ok (%d colours added, heart orchidee, braid of %d threads)" % (len(ADDED), len(ORDER)))
+    print("om_kit_coeur: ok (%d colours added, heart orchidee_du_coeur, braid of %d threads)" % (len(ADDED), len(ORDER)))
 
 
 __all__ = [n for n in kit.__all__] + ["STONE", "FLESH", "THREADS", "ORDER", "KNOT", "HEART", "HEART_LABELS", "fils", "battement",
