@@ -64,9 +64,11 @@ def _bete(id, name, title, desc, size, hp, attacks, phases, light, **kw):
     return d
 
 
-def _deux(nom1, nom2, texte, attaques, light1, light2):
-    """Deux phases : les trois premières attaques, puis toutes, plus vite, deux coups par enchaînement."""
-    return [phase(nom1, 1.0, attaques[:3], lightColor=light1),
+def _deux(nom1, nom2, texte, attaques, light1, light2, premiere=3):
+    """Deux phases : les `premiere` premières attaques (trois ; quatre pour un volant qui garde ses distances, sinon son
+    coup de près n'est jamais choisi contre un joueur qui court : tests/test_bosses.cpp), puis toutes, plus vite, deux coups
+    par enchaînement."""
+    return [phase(nom1, 1.0, attaques[:premiere], lightColor=light1),
             phase(nom2, 0.5, attaques, 1.2, 0.85, texte, combo=2, lightColor=light2)]
 
 
@@ -90,7 +92,7 @@ def bouc_meteore():
                  "Un bouc de régolithe dont les cornes sont deux météorites tombées sur lui : il fonce tête baissée, "
                  "ouvre un cratère à chaque coup de sabot, et le ciel lui renvoie ses pierres.", [52, 44], 50, atk,
                  _deux("Cornes froides", "Cornes brûlantes", "Le Bouc-Météore frappe le sol : le ciel lui rend ses pierres !",
-                       [a["id"] for a in atk], LUNE, BRAISE),
+                       [a["id"] for a in atk], LUNE, BRAISE, premiere=4),
                  LUNE, movement="guard", speed=46, chase=1.5, attack_range=160, preferred=60,
                  mult={"charge_shot": 1.2})
 
@@ -111,7 +113,7 @@ def mante_eclipse():
                  "Une mante faite de l'ombre d'une lune sur une autre, ses faux bordées de la couronne du soleil : elle "
                  "disparaît et reparaît dans ton dos, et ses éclats tournent en brûlant.", [36, 48], 44, atk,
                  _deux("Pénombre", "Éclipse totale", "La Mante d'éclipse éteint le ciel : ses éclats tournent en spirale !",
-                       [a["id"] for a in atk], NUIT, BRAISE),
+                       [a["id"] for a in atk], NUIT, BRAISE, premiere=4),  # la spirale dès la phase 1
                  BRAISE, flying=True, movement="fly", reaction="chase", speed=70, chase=1.4, attack_range=240,
                  preferred=70, mult={"wave": 1.2})
 
@@ -125,15 +127,15 @@ def carapace_lune():
              weight=0.6, sound="sounds/story_stone.wav", **CHOC),
         _atk("gravite", "Gravité", "vortex", 1, 640, 0.7, 0.2, 0.7, 6.0, "telegraph_gravite", "gravite", pull=120,
              duration=2.4, knockback=240, sound="sounds/inhale.wav", **LOURD),
-        _atk("crachat_de_poussiere", "Crachat de poussière", "arc", 1, 560, 0.55, 0.3, 0.45, 2.2, "telegraph_gravite",
-             "gravite", minRange=0, projectileSpeed=360, gravity=760, count=4, spread=30, lead=0.8, origin=[24, -16],
+        _atk("crachat_de_poussiere", "Crachat de poussière", "arc", 1, 900, 0.55, 0.3, 0.45, 1.5, "telegraph_gravite",
+             "gravite", minRange=0, projectileSpeed=480, gravity=760, count=4, spread=30, lead=0.8, origin=[24, -16],
              knockback=140, **MOTTES, **POUDRE),
     ]
     return _bete("carapace_lune", "La Carapace-Lune", "LA CARAPACE-LUNE, TORTUE DES ORBITES",
                  "Une tortue si vieille que sa carapace est devenue une petite lune, avec ses cratères et sa gravité : "
                  "elle s'y roule en boule, tire le vide vers elle et crache une poussière qui empoisonne.", [56, 40], 52, atk,
                  _deux("Lune pleine", "Lune lourde", "La Carapace-Lune s'alourdit : tout le vide tombe vers elle !",
-                       [a["id"] for a in atk], LUNE, OPALE),
+                       [a["id"] for a in (atk[0], atk[3], atk[2], atk[1])], LUNE, OPALE),  # la roulade (longue) en phase 2
                  LUNE, movement="guard", speed=36, chase=1.4, attack_range=160, preferred=60,
                  mult={"charge_shot": 1.3})
 
@@ -156,7 +158,8 @@ def albatros_orbite():
                  "Un albatros d'opale qui fait le tour des lunes sans jamais se poser : deux petites lunes tournent "
                  "autour de lui, il pique droit sur toi et son coup d'ailes te rejette dans le vide.", [56, 36], 46, atk,
                  _deux("Vol plané", "Orbite basse", "L'Albatros d'orbite resserre son vol : ses lunes tournent autour de lui !",
-                       [a["id"] for a in (atk[0], atk[1], atk[4], atk[2], atk[3])], OPALE, LUNE),  # la volée dès la phase 1
+                       [a["id"] for a in (atk[0], atk[1], atk[4], atk[2], atk[3])], OPALE, LUNE,
+                       premiere=4),  # la volée et le coup d'ailes dès la phase 1
                  OPALE, flying=True, movement="fly", reaction="chase", speed=72, chase=1.4, attack_range=260,
                  preferred=80, mult={"wave": 1.2})
 
@@ -166,10 +169,14 @@ def mere_marees():
     atk = [
         _atk("filaments", "Filaments", "melee", 2, 72, 0.55, 0.3, 0.6, 1.8, *CLASSIC, knockback=240,
              sound="sounds/slime_split.wav", **CHOC),
-        _atk("maree_d_opale", "Marée d'opale", "flood", 1, 2000, 1.0, 0.5, 0.6, 9.0, "telegraph_maree", "maree",
-             duration=3.0, height=40, sound="sounds/lava_rise.wav", **LOURD),
+        _atk("maree_d_opale", "Marée d'opale", "flood", 2, 2000, 1.0, 0.5, 0.6, 7.0, "telegraph_maree", "maree",
+             duration=3.5, height=56, sound="sounds/lava_rise.wav", **LOURD),
+        # (du haut d'une corniche, on n'est pas à l'abri : tests/test_bosses.cpp, le joueur perché)
+        _atk("jet_d_opale", "Jet d'opale", "arc", 1, 1200, 0.55, 0.25, 0.5, 2.2, "telegraph_onde", "onde",
+             minRange=0, projectileSpeed=500, count=3, spread=24, lead=0.8, origin=[0, -12], knockback=140,
+             **dict(ECLATS, gravity=760), **LOURD),
         _atk("onde_de_maree", "Onde de marée", "ring", 1, 900, 0.6, 0.2, 0.5, 2.6, "telegraph_onde", "onde",
-             projectileSpeed=340, radius=240, spread=44, knockback=220, sound="sounds/story_tock.wav", **LOURD),
+             projectileSpeed=340, radius=420, spread=44, knockback=220, sound="sounds/story_tock.wav", **LOURD),
         _atk("etreinte_de_lune", "Étreinte de lune", "lunge", 2, 170, 0.6, 0.25, 0.7, 2.0, "telegraph_onde", "onde",
              lungeSpeed=380, lead=0.6, knockback=280, sound="sounds/slime_split.wav", **CHOC),
         _atk("perles_de_maree", "Perles de marée", "orbit", 1, 110, 0.7, 3.0, 0.8, 4.5, "telegraph_maree", "maree",
@@ -179,7 +186,7 @@ def mere_marees():
                  "Une méduse grande comme une lune, qui tire les marées de tout l'Archipel : quand elle se gonfle, la "
                  "salle se remplit d'opale. Monte sur les éclats et attends qu'elle retombe.", [52, 56], 52, atk,
                  _deux("Marée basse", "Grande marée", "La Mère des marées se gonfle : ses perles tournent autour d'elle !",
-                       [a["id"] for a in atk], OPALE, GLACE),
+                       [a["id"] for a in atk], OPALE, GLACE, premiere=4),
                  OPALE, movement="guard", speed=32, chase=1.4, attack_range=160, preferred=70,
                  mult={"wave": 1.2})
 
@@ -252,7 +259,7 @@ def avaleur_astres():
                  "Un ver des cratères, une gueule ronde bordée de dents de régolithe : il avale le vide et tout ce qui "
                  "y flotte, et recrache une poussière de lune qui empoisonne.", [56, 44], 54, atk,
                  _deux("Faim lente", "Faim d'astres", "L'Avaleur d'astres ouvre grand : il avale tout le vide !",
-                       [a["id"] for a in atk], LUNE, OPALE),
+                       [a["id"] for a in atk], LUNE, OPALE, premiere=4),
                  LUNE, movement="guard", speed=38, chase=1.5, attack_range=180, preferred=60,
                  mult={"ground_pound": 1.3})
 

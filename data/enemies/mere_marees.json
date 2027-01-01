@@ -49,19 +49,50 @@
       "id": "maree_d_opale",
       "name": "Marée d'opale",
       "type": "flood",
-      "damage": 2,
+      "damage": 3,
       "range": 2000,
       "telegraph": 0.9,
       "active": 0.5,
       "recover": 0.6,
-      "cooldown": 9.0,
+      "cooldown": 7.0,
       "telegraphAnim": "telegraph_maree",
       "attackAnim": "maree",
-      "duration": 3.0,
-      "height": 40,
+      "duration": 3.5,
+      "height": 56,
       "sound": "sounds/lava_rise.wav",
       "slow": 0.5,
       "slowDuration": 2.0
+    },
+    {
+      "id": "jet_d_opale",
+      "name": "Jet d'opale",
+      "type": "arc",
+      "damage": 2,
+      "range": 1200,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_onde",
+      "attackAnim": "onde",
+      "minRange": 0,
+      "projectileSpeed": 500,
+      "count": 3,
+      "spread": 24,
+      "lead": 0.8,
+      "origin": [
+        0,
+        -12
+      ],
+      "knockback": 140,
+      "projectile": "eclat_lune",
+      "gravity": 760,
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shield_block.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "stun": 0.5
     },
     {
       "id": "onde_de_maree",
@@ -76,13 +107,12 @@
       "telegraphAnim": "telegraph_onde",
       "attackAnim": "onde",
       "projectileSpeed": 340,
-      "radius": 240,
+      "radius": 420,
       "spread": 44,
       "knockback": 220,
       "sound": "sounds/story_tock.wav",
       "slow": 0.5,
-      "slowDuration": 2.0,
-      "stun": 0.5
+      "slowDuration": 2.0
     },
     {
       "id": "etreinte_de_lune",
@@ -177,6 +207,7 @@
         "attacks": [
           "filaments",
           "maree_d_opale",
+          "jet_d_opale",
           "onde_de_maree"
         ],
         "speedMultiplier": 1.0,
@@ -191,6 +222,7 @@
         "attacks": [
           "filaments",
           "maree_d_opale",
+          "jet_d_opale",
           "onde_de_maree",
           "etreinte_de_lune",
           "perles_de_maree"

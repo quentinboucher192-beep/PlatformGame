@@ -1514,9 +1514,13 @@ Prête à ouvrir, laissée fermée (`OUVERTE = False`) : la session qui livre l'
   mène) ; 24 « BOUCHÉ » sont des chambres de recoin sous une façade (`facade_…`, sans collision) que `mures` ne connaît pas ;
   les 10 fragments « hors d'atteinte » tournent autour d'une mini-planète (l'accès ne connaît pas la gravité) : le solveur les
   prend tous (6 à 241 s). Les neuf arènes au solveur (boss battu, alcôve, leviers, ressortir, les « sans ») : 93 preuves sur
-  96, sept arènes entières. Pas trouvées en 12 à 15 minutes : la Mère des marées battue (r-5_431, depuis E0 et B0 ; son onde
-  ramenée de 420 à 240 px, sa marée à 40 px de haut, 1 de dégâts toutes les 9 s, sans changer le verdict) et, chez le
-  Roi-Sélénite (r7_472), la traversée E0 → H0 (H0 → E0 et le boss battu passent). « Pas trouvé » ne prouve pas l'impossible.
+  96, sept arènes entières. Pas trouvées en 12 à 15 minutes : la Mère des marées battue (r-5_431, depuis E0 et B0) et, chez
+  le Roi-Sélénite (r7_472), la traversée E0 → H0 (H0 → E0 et le boss battu passent). « Pas trouvé » ne prouve pas l'impossible.
+* **Ils lisent le combat** (`cosmic_tests "bosses:"`, le joueur qui court et celui qui campe sur une corniche) : un volant qui
+  garde ses distances, ou une bête du sol sans coup qui monte, a quatre attaques dès sa phase 1 (`_deux(..., premiere=4)`) :
+  la Mante (sa spirale), l'Albatros (son coup d'ailes), le Bouc (son bond), l'Avaleur (son surgissement), la Mère des marées
+  (un jet d'opale en cloche, qui atteint la corniche). La Carapace-Lune garde sa roulade, longue, pour la phase 2 ; son
+  crachat en cloche porte à 900 px, toutes les 1,5 s.
 
 ### Le trou noir (simulation 47)
 

@@ -197,7 +197,8 @@
         "attacks": [
           "coup_de_bec",
           "pique_d_orbite",
-          "volee_d_opale"
+          "volee_d_opale",
+          "coup_d_ailes"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

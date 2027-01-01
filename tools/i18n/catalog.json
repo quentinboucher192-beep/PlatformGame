@@ -61835,6 +61835,12 @@
    ]
   },
   {
+   "fr": "Jet d'opale",
+   "where": [
+    "data/enemies/mere_marees.json"
+   ]
+  },
+  {
    "fr": "Jet de braise",
    "where": [
     "data/enemies/tuyaulin.json"

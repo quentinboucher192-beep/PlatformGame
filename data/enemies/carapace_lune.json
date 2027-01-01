@@ -93,15 +93,15 @@
       "name": "Crachat de poussière",
       "type": "arc",
       "damage": 2,
-      "range": 560,
+      "range": 900,
       "telegraph": 0.55,
       "active": 0.3,
       "recover": 0.45,
-      "cooldown": 2.2,
+      "cooldown": 1.5,
       "telegraphAnim": "telegraph_gravite",
       "attackAnim": "gravite",
       "minRange": 0,
-      "projectileSpeed": 360,
+      "projectileSpeed": 480,
       "gravity": 760,
       "count": 4,
       "spread": 30,
@@ -165,7 +165,7 @@
         "hpThreshold": 1.0,
         "attacks": [
           "morsure_de_tortue",
-          "roulade_lunaire",
+          "crachat_de_poussiere",
           "gravite"
         ],
         "speedMultiplier": 1.0,
@@ -179,9 +179,9 @@
         "hpThreshold": 0.5,
         "attacks": [
           "morsure_de_tortue",
-          "roulade_lunaire",
+          "crachat_de_poussiere",
           "gravite",
-          "crachat_de_poussiere"
+          "roulade_lunaire"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.722,
