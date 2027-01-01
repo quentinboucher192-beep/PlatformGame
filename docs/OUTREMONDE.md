@@ -675,6 +675,36 @@ Le Fondeur porte deux creusets au bout d'un joug qui a poussé dans ses épaules
   les murs) et à 80 px d'une fosse de lave ; Gueusard une fois au moins à 40 à 60 px d'une fosse (il y bascule) ;
   Croquepalan après la première tablette de pouvoir ; dans l'antre du Fondeur, des perchoirs de 144 px de haut au plus.
 
+
+#### La Forge noyée, seconde vague : neuf boss et onze créatures
+
+Neuf boss de plus (`tools/contentgen/outremonde_forge_boss.py`), chacun seul dans son arène sous une carapace que trois
+leviers à minuterie mettent à nu (`arene_de_bete`), dans neuf salles de la suite (`outremonde_forge.py`, `ARENES`,
+rangées 290 à 342, aucune qui garde un secret ou un mécanisme livré) : les champions le Marteleur, la Soufflerie, le
+Laminoir et la Crassière, les seigneurs des lieux la Coulée-mère, le Tisonnier, la Cloche noyée, le Creuset-roi et la
+Grue noyée. Ils brûlent, frappent de près et tirent vite (la passe des boss plus durs, `outremonde_boss_durs.py`).
+
+Onze créatures ordinaires de plus (`tools/contentgen/outremonde_forge_creatures.py`), vingt en tout avec la Scorielle,
+chacune une attaque de près et une de loin, avec brûlure, étourdissement ou ralentissement :
+
+| Créature | Déplacement | Ce qu'elle demande au joueur |
+|---|---|---|
+| Bullefonte | vol, dans la lave | elle gonfle puis éclate en anneau de gouttes : s'éloigner pendant qu'elle gonfle |
+| Nagefonte | vol, dans la lave | elle mord en passant, puis crache trois scories : sortir de sa ligne |
+| Braisillon | vol, au ras de la lave et dedans | ses braises en éventail, puis son piqué : frapper quand il remonte |
+| Fondelle | sol | sa morsure brûle, ses gouttes retombent où Nova va : changer de sens |
+| Mâchelot | sol | son bond étourdit : l'attendre, puis frapper pendant qu'il se relève |
+| Enclumot | sol, lourd | son onde file au sol : sauter par-dessus |
+| Rivelame | sol | elle fonce, puis projette ses rivets : l'éviter par le haut |
+| Coquefer | sol, lourd | il se ferme et roule : frapper quand il se rouvre |
+| Tuyaulin | tuyau fixe | ses braises en rafales, la fonte qui jaillit sous Nova : ne pas rester en place |
+| Cendreuse | vol | son nuage ralentit, son souffle pousse vers la lave : garder le bord |
+| Crochetier | vol | il tire Nova vers lui, puis plonge : courir contre le treuil |
+
+Elles s'ajoutent après les créatures de la première vague, tirées à part (`_seconde_vague`) : aucune créature posée avant
+ne bouge. La Lingotière, le Creusard et la Roulebande y reviennent plus souvent ; les salles noyées, vides jusque-là, ont
+deux à quatre nageuses (`_peupler_noyee`).
+
 ### Les Lacs du dessous (2.199)
 
 Le bestiaire de la cinquième région est livré avant ses salles, comme les trois précédents : ses créatures sont dans les
@@ -787,6 +817,27 @@ travers, mais ses attaques continuent.
   garde apparaît près de la porte à sa défaite.
 * Décor : roche `pale_limestone` (calcaire mauve pâle), corniches `calcite_ledge`, fonds `backgrounds/outremonde_lacs`
   (`tools/assetgen/environment/outremonde_lacs.py`, `tools/levelgen/outremonde_decors.py`).
+* **Les boss des Lacs (neuf de plus)** : quatre champions — la Torpille noire (raie électrique, décharge qui paralyse,
+  ruée qui laisse la foudre dans l'eau), le Crabe-Meule (pince qui broie et paralyse, ruée de côté, gravats de tuf), la
+  Méduse-Cloche (filaments et pluie urticante qui empoisonnent, étreinte qui attire), le Brochet-Lame (morsure, dents de
+  verre en éventail, traversées en piqué) — et cinq seigneurs des lieux : la Mère-Vase (vase qui empoisonne, marée de
+  vase), le Tourbillonneur (aspiration, remous qui paralyse, écailles en spirale), l'Ammonite reine (tentacules qui
+  ralentissent, roulade de coquille, encre), la Geysire (ébouillantage et colonnes qui brûlent) et le Silure aveugle
+  (gueule qui empoisonne, saut hors de l'eau, vague de boue). Définis dans `tools/contentgen/outremonde_lacs_boss.py`,
+  durcis comme les autres (`outremonde_boss_durs`) ; leurs arènes dans `tools/levelgen/outremonde_lacs_boss.py`
+  (`SALLES`) : neuf grandes salles 2 × 2 de la région, un bassin profond de 8 cases pour les boss de l'eau (ils se battent
+  dedans et au-dessus), un sol sec et une mare contre le mur du fond pour les autres, un treillis de corniches de
+  calcite, les portes fermées pendant le combat ; les éclats de la salle y sont reposés (autant), les recoins livrés
+  gardent leur place. À la victoire, un cœur de cristal caché (« coeur ») ou une ligne de cinq éclats cachée (« cle »)
+  paraît près de l'entrée. Aucune règle nouvelle du moteur.
+* **Onze créatures de plus** (`tools/contentgen/outremonde_lacs_faune.py`) : au sol le Vasard (crachat de vase qui
+  ralentit, s'enfonce et ressort près de Nova), l'Écrevine (pinces levées : bouclier de face), la Grenouve (bonds, langue
+  qui colle), la Limnette (deux plaques de tuf, crachat qui empoisonne), la Bouillonne (jets bouillants qui brûlent) ;
+  dans l'eau et l'air l'Alevine (piqué, rage), la Médusette (par moments intouchable, aiguilles qui empoisonnent), la
+  Lampriole (vole un pouvoir), l'Anguillette (étincelle qui paralyse), la Nacrelle (éventail de nacre, libère deux
+  Alevines) et la Leurrine (déguisée en éclat). Elles prennent, dans les salles ordinaires, la place d'une créature déjà
+  tirée de la même allure, sur les mêmes pieds (`nouvelles`) ; Tirecoques et Tufarques y gagnent aussi des places où
+  leurs règles tiennent, et les abysses reçoivent des Plombelines de plus et des nageuses (`abysse`).
 
 ### La Cité des engrenages
 

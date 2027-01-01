@@ -53,7 +53,7 @@ def creatures():
         "ecrevine", "Écrevine",
         "Une écrevisse pâle des grottes : ses pinces levées devant elle arrêtent les coups de face. Passe-lui dans le dos.",
         "ground", [20, 12], 5,
-        [_atk("pince_d_ecrevine", "Pince", "melee", 1, 30, 0.45, 0.2, 0.5, 1.6, *CLASSIC, knockback=190,
+        [_atk("pince_d_ecrevine", "Coup de pinces", "melee", 1, 30, 0.45, 0.2, 0.5, 1.6, *CLASSIC, knockback=190,
               sound="sounds/shell_shatter.wav"),
          _atk("recul_d_ecrevine", "Coup de queue", "lunge", 1, 90, 0.5, 0.3, 0.6, 3.0, "telegraph", "attack",
               lungeSpeed=300, minRange=20, knockback=200)],

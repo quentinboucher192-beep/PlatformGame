@@ -1,0 +1,210 @@
+{
+  "format": "cosmic.enemy",
+  "id": "murene_cuivre",
+  "name": "La Murène de cuivre",
+  "description": "Une anguille faite de tuyaux de cuivre qui nage dans l'air des conduits : sa morsure crépite et paralyse, et son arc électrique court d'un bout à l'autre de la salle.",
+  "family": "miniboss",
+  "animation": "animations/murene_cuivre.json",
+  "size": [
+    60,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 61,
+  "contactDamage": 3,
+  "speed": 94,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_electrique",
+      "name": "Morsure électrique",
+      "type": "dive",
+      "damage": 3,
+      "range": 320,
+      "telegraph": 0.55,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_plonge",
+      "attackAnim": "plonge",
+      "lungeSpeed": 520,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 220,
+      "stun": 0.7,
+      "weight": 2.0
+    },
+    {
+      "id": "coup_de_queue",
+      "name": "Coup de queue",
+      "type": "melee",
+      "damage": 3,
+      "range": 56,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "arc_electrique",
+      "name": "Arc électrique",
+      "type": "laser",
+      "damage": 3,
+      "range": 240,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 0.6,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_arc",
+      "attackAnim": "arc",
+      "laserLength": 240,
+      "sweepDegrees": 70,
+      "origin": [
+        26,
+        -12
+      ],
+      "beamWidth": 10,
+      "knockback": 190,
+      "color": "#a9e4ff",
+      "beamTexture": "plasma",
+      "stun": 0.6,
+      "burn": 2.0
+    },
+    {
+      "id": "etincelles",
+      "name": "Étincelles",
+      "type": "spiral",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.63,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_arc",
+      "attackAnim": "arc",
+      "projectileSpeed": 200,
+      "arms": 4,
+      "spread": 16,
+      "burstInterval": 0.14,
+      "duration": 1.6,
+      "knockback": 150,
+      "projectile": "etincelle_fer",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks"
+    },
+    {
+      "id": "anneau_de_foudre",
+      "name": "Anneau de foudre",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.675,
+      "active": 2.6,
+      "recover": 0.6,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_arc",
+      "attackAnim": "arc",
+      "count": 4,
+      "spread": 90,
+      "radius": 84,
+      "duration": 2.6,
+      "knockback": 170,
+      "projectile": "etincelle_fer",
+      "projectileRadius": 4,
+      "hitEffect": "block_sparks"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "LA MURÈNE DE CUIVRE, FIL DES CONDUITS",
+    "barColor": "#6fc4ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Courant faible",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_electrique",
+          "coup_de_queue",
+          "arc_electrique"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#6fc4ff"
+      },
+      {
+        "name": "Haute tension",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_electrique",
+          "coup_de_queue",
+          "arc_electrique",
+          "etincelles",
+          "anneau_de_foudre"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Murène se charge : l'air crépite !",
+        "lightColor": "#a9e4ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}

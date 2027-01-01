@@ -1,0 +1,203 @@
+{
+  "format": "cosmic.enemy",
+  "id": "vanne_mere",
+  "name": "La Vanne-Mère",
+  "description": "Une vieille chaudière sur quatre pattes de tuyau, la grande vanne rouge du collecteur sur le dos : sa clé à molette serre ce qu'elle attrape, et son volant lâché roule sur tout ce qui traîne.",
+  "family": "miniboss",
+  "animation": "animations/vanne_mere.json",
+  "size": [
+    52,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 67,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 180,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tour_de_cle",
+      "name": "Tour de clé",
+      "type": "melee",
+      "damage": 3,
+      "range": 58,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 250,
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "volant_lache",
+      "name": "Volant lâché",
+      "type": "charge",
+      "damage": 3,
+      "range": 460,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.2,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_roue",
+      "attackAnim": "roue",
+      "minRange": 80,
+      "lungeSpeed": 300,
+      "knockback": 260,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "appel_d_air",
+      "name": "Appel d'air",
+      "type": "vortex",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 1.8,
+      "recover": 0.8,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_appel",
+      "attackAnim": "appel",
+      "minRange": 40,
+      "pull": 135,
+      "duration": 1.8,
+      "knockback": 230
+    },
+    {
+      "id": "coup_de_belier",
+      "name": "Coup de bélier",
+      "type": "ring",
+      "damage": 3,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_belier",
+      "attackAnim": "belier",
+      "projectileSpeed": 250,
+      "radius": 220,
+      "spread": 80,
+      "knockback": 200,
+      "stun": 0.6,
+      "burn": 2.0
+    },
+    {
+      "id": "fuites_du_sol",
+      "name": "Fuites du sol",
+      "type": "eruption",
+      "damage": 3,
+      "range": 600,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_belier",
+      "attackAnim": "belier",
+      "projectileSpeed": 300,
+      "gravity": 430,
+      "count": 3,
+      "spread": 44,
+      "lead": 0.8,
+      "knockback": 190,
+      "projectile": "colonne",
+      "projectileRadius": 6,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "steam_burst",
+      "hitEffect": "steam_puff",
+      "burn": 2.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e39a5c",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "LA VANNE-MÈRE, MAÎTRESSE DU COLLECTEUR",
+    "barColor": "#e39a5c",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Vanne serrée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "tour_de_cle",
+          "volant_lache",
+          "appel_d_air"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#6fc4ff"
+      },
+      {
+        "name": "Pleine pression",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "tour_de_cle",
+          "volant_lache",
+          "appel_d_air",
+          "coup_de_belier",
+          "fuites_du_sol"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Vanne-Mère ouvre tout : le collecteur cogne !",
+        "lightColor": "#e39a5c"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}

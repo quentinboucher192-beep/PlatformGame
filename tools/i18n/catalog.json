@@ -4847,6 +4847,24 @@
    ]
   },
   {
+   "fr": "Aiguille au repos",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
+   "fr": "Aiguille brûlante",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
+   "fr": "Aiguille dans le rouge",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Aiguille du Pèlerin",
    "where": [
     "data/enemies/pelerin_aiguille.json",
@@ -4913,6 +4931,12 @@
    "fr": "Ailes de Drakonys",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Ailette",
+   "where": [
+    "data/enemies/ailette.json"
    ]
   },
   {
@@ -6019,6 +6043,12 @@
    ]
   },
   {
+   "fr": "Anneau de foudre",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
    "fr": "Anneau des ancrages",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -6699,6 +6729,12 @@
    ]
   },
   {
+   "fr": "Appel d'air",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "appel d'une fonction virtuelle pure (objet en cours de destruction ?)",
    "where": [
     "engine/core/CrashGuard.cpp"
@@ -7224,6 +7260,12 @@
    "fr": "Arc : un soin",
    "where": [
     "data/levels/confins_06.json"
+   ]
+  },
+  {
+   "fr": "Arc électrique",
+   "where": [
+    "data/enemies/murene_cuivre.json"
    ]
   },
   {
@@ -8224,6 +8266,12 @@
     "data/enemies/tournevent.json",
     "game/enemies/BossAttackSheet.cpp",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Aspiration des meules",
+   "where": [
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -14412,6 +14460,7 @@
   {
    "fr": "Basse pression",
    "where": [
+    "data/enemies/grand_piston.json",
     "data/enemies/ver_conduits.json"
    ]
   },
@@ -14643,6 +14692,18 @@
    "fr": "Bavard cosmique",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Bave acide",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "Bave du tartrier",
+   "where": [
+    "data/enemies/tartrier.json"
    ]
   },
   {
@@ -15356,6 +15417,12 @@
    ]
   },
   {
+   "fr": "Bond d'enclume",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
    "fr": "Bond de belladone",
    "where": [
     "data/enemies/belladone.json"
@@ -15916,6 +15983,12 @@
    ]
   },
   {
+   "fr": "Bouchons fous",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Boucl.",
    "where": [
     "ui/screens/ReplayScene.cpp"
@@ -15999,6 +16072,12 @@
    ]
   },
   {
+   "fr": "Bouffée de braises",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
    "fr": "Bouffée de poudre",
    "where": [
     "data/enemies/fumerose.json"
@@ -16066,6 +16145,12 @@
    ]
   },
   {
+   "fr": "Boule de plaques",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
    "fr": "Boule roulante",
    "where": [
     "data/enemies/bousier.json"
@@ -16094,6 +16179,12 @@
    "fr": "Boulets ramés",
    "where": [
     "data/enemies/amiral_fantome.json"
+   ]
+  },
+  {
+   "fr": "Boulonne",
+   "where": [
+    "data/enemies/boulonne.json"
    ]
   },
   {
@@ -16277,9 +16368,16 @@
     "data/cosmetics/cosmetics.json",
     "data/enemies/flammeche.json",
     "data/enemies/pyrrhax.json",
+    "data/enemies/soufflerie.json",
     "game/companion/Companion.cpp",
     "game/online/Clans.cpp",
     "game/online/Gifts.cpp"
+   ]
+  },
+  {
+   "fr": "Braise traçante",
+   "where": [
+    "data/enemies/tisonnier.json"
    ]
   },
   {
@@ -16287,6 +16385,7 @@
    "where": [
     "data/enemies/dragon_braise.json",
     "data/enemies/echo_dragon_braise.json",
+    "data/enemies/tisonnier.json",
     "editors/enemy_editor/EnemyEditorProperties.cpp"
    ]
   },
@@ -16309,6 +16408,12 @@
     "data/enemies/echo_crucible_heart.json",
     "data/enemies/echo_magmaroth.json",
     "data/enemies/magmaroth.json"
+   ]
+  },
+  {
+   "fr": "Braisillon",
+   "where": [
+    "data/enemies/braisillon.json"
    ]
   },
   {
@@ -16552,6 +16657,12 @@
    "fr": "Bras gauche tombé : plus de balayages des artères",
    "where": [
     "game/raid/AsterionHeartRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Bras levé",
+   "where": [
+    "data/enemies/grue_noyee.json"
    ]
   },
   {
@@ -16933,6 +17044,7 @@
    "fr": "Bronze",
    "where": [
     "data/cosmetics/cosmetics.json",
+    "data/enemies/cloche_noyee.json",
     "editors/level_editor/LevelEditorDialogs.cpp",
     "game/gameplay/Hud.cpp",
     "game/levels/LevelData.cpp",
@@ -17042,6 +17154,12 @@
    "fr": "BROUILLON · ÉVÉNEMENT MONDIAL",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Broyage",
+   "where": [
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -17220,6 +17338,12 @@
    "fr": "Bulleciel",
    "where": [
     "data/enemies/bulleciel.json"
+   ]
+  },
+  {
+   "fr": "Bullefonte",
+   "where": [
+    "data/enemies/bullefonte.json"
    ]
   },
   {
@@ -17771,6 +17895,18 @@
    "fr": "Cage d'os",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Cage de chaînes",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
+   "fr": "Cage de copeaux",
+   "where": [
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -18611,6 +18747,7 @@
   {
    "fr": "Carapace roulante",
    "where": [
+    "data/enemies/coquefer.json",
     "data/enemies/monolithe.json",
     "game/enemies/EnemyDefinition.cpp"
    ]
@@ -20915,6 +21052,12 @@
    ]
   },
   {
+   "fr": "Cendreuse",
+   "where": [
+    "data/enemies/cendreuse.json"
+   ]
+  },
+  {
    "fr": "Cent ennemis lourds vaincus.",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -22980,6 +23123,12 @@
    ]
   },
   {
+   "fr": "Charge de bielle",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
    "fr": "Charge de cristal",
    "where": [
     "data/enemies/aurorax.json",
@@ -23444,6 +23593,13 @@
    ]
   },
   {
+   "fr": "Chauffé à blanc",
+   "where": [
+    "data/enemies/chaudronnier.json",
+    "data/enemies/tisonnier.json"
+   ]
+  },
+  {
    "fr": "Chauve-souris des ruines aux ailes veinées de lumière. Tournoie puis plonge sur sa proie.",
    "where": [
     "data/enemies/nightwing.json"
@@ -23459,6 +23615,12 @@
    "fr": "Chauve-souris des ruines aux ailes veinées de lumière. Tournoie puis plonge sur sa proie. Variante de Pyralis forgée dans la lave : plus résistante et plus rapide.",
    "where": [
     "data/enemies/ash_wing.json"
+   ]
+  },
+  {
+   "fr": "Chaîne tendue",
+   "where": [
+    "data/enemies/grue_noyee.json"
    ]
   },
   {
@@ -24474,6 +24636,18 @@
    ]
   },
   {
+   "fr": "Chute de chaudière",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
+   "fr": "Chute de cloche",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
    "fr": "Chute de débris",
    "where": [
     "data/raids/asterion/jambe_gauche/zone_8.json",
@@ -24938,9 +25112,21 @@
    ]
   },
   {
+   "fr": "Clapette",
+   "where": [
+    "data/enemies/clapette.json"
+   ]
+  },
+  {
    "fr": "Clapotis de la surface",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Claque du clapet",
+   "where": [
+    "data/enemies/clapette.json"
    ]
   },
   {
@@ -29641,6 +29827,12 @@
    ]
   },
   {
+   "fr": "Coquefer",
+   "where": [
+    "data/enemies/coquefer.json"
+   ]
+  },
+  {
    "fr": "coquille",
    "where": [
     "data/enemies/singularis.json"
@@ -30505,11 +30697,29 @@
    ]
   },
   {
+   "fr": "Coulée droite",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
    "fr": "Coulée en ligne",
    "where": [
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
+   ]
+  },
+  {
+   "fr": "Coulée folle",
+   "where": [
+    "data/enemies/coulee_mere.json"
+   ]
+  },
+  {
+   "fr": "Coulée lente",
+   "where": [
+    "data/enemies/coulee_mere.json"
    ]
   },
   {
@@ -30519,9 +30729,22 @@
    ]
   },
   {
+   "fr": "Coup d'aiguille",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Coup d'aile",
    "where": [
-    "data/enemies/cirrelle.json"
+    "data/enemies/cirrelle.json",
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "Coup d'enclume",
+   "where": [
+    "data/enemies/enclumot.json"
    ]
   },
   {
@@ -30561,6 +30784,12 @@
    ]
   },
   {
+   "fr": "Coup de battant",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
    "fr": "Coup de bec",
    "where": [
     "data/enemies/brisaile.json"
@@ -30573,15 +30802,33 @@
    ]
   },
   {
+   "fr": "Coup de brides",
+   "where": [
+    "data/enemies/jointier.json"
+   ]
+  },
+  {
    "fr": "Coup de bâton",
    "where": [
     "data/enemies/pelerin.json"
    ]
   },
   {
+   "fr": "Coup de bélier",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "Coup de carapace",
    "where": [
     "data/enemies/scorielle.json"
+   ]
+  },
+  {
+   "fr": "Coup de chalumeau",
+   "where": [
+    "data/enemies/soudeuse.json"
    ]
   },
   {
@@ -30639,6 +30886,12 @@
    "fr": "Coup de couronne",
    "where": [
     "data/enemies/ancrelle.json"
+   ]
+  },
+  {
+   "fr": "Coup de crochet",
+   "where": [
+    "data/enemies/grue_noyee.json"
    ]
   },
   {
@@ -30704,9 +30957,17 @@
    ]
   },
   {
+   "fr": "Coup de louche",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
    "fr": "Coup de marteau",
    "where": [
-    "data/enemies/forgeron_fourneau.json"
+    "data/enemies/chaudronnier.json",
+    "data/enemies/forgeron_fourneau.json",
+    "data/enemies/marteleur.json"
    ]
   },
   {
@@ -30731,6 +30992,12 @@
    "fr": "Coup de noyau",
    "where": [
     "data/enemies/noyelle.json"
+   ]
+  },
+  {
+   "fr": "Coup de pale",
+   "where": [
+    "data/enemies/ailette.json"
    ]
   },
   {
@@ -30759,6 +31026,18 @@
    ]
   },
   {
+   "fr": "Coup de pinces",
+   "where": [
+    "data/enemies/ecrevine.json"
+   ]
+  },
+  {
+   "fr": "Coup de piston",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
    "fr": "Coup de plaque",
    "where": [
     "data/enemies/ecaillon.json"
@@ -30776,6 +31055,7 @@
    "where": [
     "data/enemies/ecrevine.json",
     "data/enemies/lezardune.json",
+    "data/enemies/murene_cuivre.json",
     "data/enemies/serpentarc.json"
    ]
   },
@@ -30828,6 +31108,12 @@
    ]
   },
   {
+   "fr": "Coup de soufflet",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
    "fr": "Coup de sécateur",
    "where": [
     "data/enemies/jardinier_renverse.json"
@@ -30843,6 +31129,12 @@
    "fr": "Coup de tarière",
    "where": [
     "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
+   "fr": "Coup de tisonnier",
+   "where": [
+    "data/enemies/tisonnier.json"
    ]
   },
   {
@@ -31047,6 +31339,12 @@
    ]
   },
   {
+   "fr": "Courant faible",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
    "fr": "Courant fort",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -31183,6 +31481,12 @@
    ]
   },
   {
+   "fr": "Couronne de braises",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
    "fr": "Couronne de débris",
    "where": [
     "data/enemies/graviton.json"
@@ -31191,6 +31495,7 @@
   {
    "fr": "Couronne de feu",
    "where": [
+    "data/enemies/creuset_roi.json",
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/pyrogyre.json"
    ]
@@ -31207,6 +31512,12 @@
    "fr": "Couronne de flammes entre {0} et {1} de son centre",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Couronne de fonte",
+   "where": [
+    "data/enemies/coulee_mere.json"
    ]
   },
   {
@@ -31676,6 +31987,12 @@
    ]
   },
   {
+   "fr": "Court-circuit",
+   "where": [
+    "data/enemies/fusiblette.json"
+   ]
+  },
+  {
    "fr": "Courtilière",
    "where": [
     "data/enemies/courtiliere.json"
@@ -31833,8 +32150,15 @@
    ]
   },
   {
+   "fr": "Crachat d'égout",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
    "fr": "Crachat de boue",
    "where": [
+    "data/enemies/clapette.json",
     "data/enemies/vasard.json"
    ]
   },
@@ -31854,9 +32178,27 @@
    ]
   },
   {
+   "fr": "Crachat de bulle",
+   "where": [
+    "data/enemies/bullefonte.json"
+   ]
+  },
+  {
    "fr": "Crachat de comète",
    "where": [
     "data/enemies/cometon.json"
+   ]
+  },
+  {
+   "fr": "Crachat de fonte",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
+   "fr": "Crachat de mâchefer",
+   "where": [
+    "data/enemies/machelot.json"
    ]
   },
   {
@@ -31882,6 +32224,7 @@
   {
    "fr": "Crachat de scorie",
    "where": [
+    "data/enemies/nagefonte.json",
     "data/enemies/scorielle.json"
    ]
   },
@@ -31940,6 +32283,18 @@
    "fr": "Crans par tour (0 = continu)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Crasse froide",
+   "where": [
+    "data/enemies/crassiere.json"
+   ]
+  },
+  {
+   "fr": "Crasse vive",
+   "where": [
+    "data/enemies/crassiere.json"
    ]
   },
   {
@@ -32153,6 +32508,12 @@
    ]
   },
   {
+   "fr": "Croc",
+   "where": [
+    "data/enemies/crochetier.json"
+   ]
+  },
+  {
    "fr": "Croc de levage",
    "where": [
     "data/enemies/croquepalan.json"
@@ -32162,6 +32523,12 @@
    "fr": "Crochet jeté",
    "where": [
     "data/enemies/gaffeline.json"
+   ]
+  },
+  {
+   "fr": "Crochetier",
+   "where": [
+    "data/enemies/crochetier.json"
    ]
   },
   {
@@ -32253,6 +32620,12 @@
    "fr": "Croûte d'étoile",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Crue d'égout",
+   "where": [
+    "data/enemies/siphon.json"
    ]
   },
   {
@@ -33107,6 +33480,12 @@
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp",
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Cylindres rouges",
+   "where": [
+    "data/enemies/laminoir.json"
    ]
   },
   {
@@ -36186,6 +36565,12 @@
    "fr": "Deux crochets au sol, un sur la couronne au-dessus de lui : un joueur sur chacun, au même moment. Avec peu de joueurs, un crochet tient plus longtemps : × {0} à deux, × {1} seul.",
    "where": [
     "data/raids/asterion_sheets.json"
+   ]
+  },
+  {
+   "fr": "Deux cylindres rougis qui roulent encore l'un contre l'autre : il écrase, fonce, se roule en boule brûlante, et le sol de sa salle se met à défiler.",
+   "where": [
+    "data/enemies/laminoir.json"
    ]
   },
   {
@@ -43451,6 +43836,12 @@
    ]
   },
   {
+   "fr": "Enclumot",
+   "where": [
+    "data/enemies/enclumot.json"
+   ]
+  },
+  {
    "fr": "ENCORE UN TOUR",
    "where": [
     "data/raids/asterion_tour.json"
@@ -44376,6 +44767,12 @@
    "where": [
     "ui/screens/CollectionScene.cpp",
     "ui/screens/YearReviewScene.cpp"
+   ]
+  },
+  {
+   "fr": "Enroulement",
+   "where": [
+    "data/enemies/manchonne.json"
    ]
   },
   {
@@ -45666,6 +46063,12 @@
     "data/raids/horloger/glacier/zone_1.json",
     "data/raids/horloger/ruines/zone_1.json",
     "data/raids/horloger/serre/zone_1.json"
+   ]
+  },
+  {
+   "fr": "Escarbilles",
+   "where": [
+    "data/enemies/chaudronnier.json"
    ]
   },
   {
@@ -47411,6 +47814,18 @@
    ]
   },
   {
+   "fr": "Fer blanc",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
+   "fr": "Fer chaud",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
    "fr": "Fer des Conduits",
    "where": [
     "game/levels/ObjectTypes.cpp"
@@ -47633,6 +48048,12 @@
    ]
   },
   {
+   "fr": "ferraille",
+   "where": [
+    "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
    "fr": "Ferrailleur",
    "where": [
     "data/achievements/achievements.json"
@@ -47647,10 +48068,22 @@
    ]
   },
   {
+   "fr": "Feu couvé",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
    "fr": "Feu d'artifice",
    "where": [
     "data/cosmetics/cosmetics.json",
     "game/cosmetics/CreationLooks.cpp"
+   ]
+  },
+  {
+   "fr": "Feu de cheminée",
+   "where": [
+    "data/enemies/etouffoir.json"
    ]
   },
   {
@@ -49080,6 +49513,12 @@
    ]
   },
   {
+   "fr": "Flamme de soudure",
+   "where": [
+    "data/enemies/soudeuse.json"
+   ]
+  },
+  {
    "fr": "Flammes",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -49433,6 +49872,12 @@
    ]
   },
   {
+   "fr": "Fondelle",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
    "fr": "Fonderie",
    "where": [
     "data/levels/sylvanox_03.json"
@@ -49492,6 +49937,12 @@
    "fr": "Fonte de la Forge",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Fonte dorée",
+   "where": [
+    "data/enemies/creuset_roi.json"
    ]
   },
   {
@@ -50587,6 +51038,12 @@
    ]
   },
   {
+   "fr": "Fuites du sol",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "Fulgor",
    "where": [
     "data/enemies/dragon_orage.json"
@@ -50637,6 +51094,12 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json"
+   ]
+  },
+  {
+   "fr": "Fusiblette",
+   "where": [
+    "data/enemies/fusiblette.json"
    ]
   },
   {
@@ -50905,6 +51368,12 @@
    "fr": "Galerie : les planètes atteintes (à enregistrer en image), les gardiens battus avec leurs animations et statistiques, les créatures rencontrées.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Galerie de rouille",
+   "where": [
+    "data/enemies/rongefer.json"
    ]
   },
   {
@@ -51748,6 +52217,12 @@
    "fr": "Gibraltar",
    "where": [
     "data/online/country_codes.json"
+   ]
+  },
+  {
+   "fr": "Gifle de lave",
+   "where": [
+    "data/enemies/coulee_mere.json"
    ]
   },
   {
@@ -52704,6 +53179,12 @@
    ]
   },
   {
+   "fr": "Glaire acide",
+   "where": [
+    "data/enemies/tartrier.json"
+   ]
+  },
+  {
    "fr": "glande sud · levier du raccourci",
    "where": [
     "data/raids/asterion/abdomen/branch.json"
@@ -52719,6 +53200,12 @@
    "fr": "Glaneur",
    "where": [
     "data/achievements/achievements.json"
+   ]
+  },
+  {
+   "fr": "Glas",
+   "where": [
+    "data/enemies/cloche_noyee.json"
    ]
   },
   {
@@ -53262,6 +53749,12 @@
    "fr": "Grand souffle",
    "where": [
     "data/enemies/cornevent.json"
+   ]
+  },
+  {
+   "fr": "Grand soufflet",
+   "where": [
+    "data/enemies/soufflerie.json"
    ]
   },
   {
@@ -54960,9 +55453,21 @@
    ]
   },
   {
+   "fr": "Haute pression",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
    "fr": "Haute résolution : un pixel de l'original vaut {0} × {0} pixels ici ; dessine les détails à cette résolution, sans gros pixels carrés.",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "Haute tension",
+   "where": [
+    "data/enemies/murene_cuivre.json"
    ]
   },
   {
@@ -59329,6 +59834,12 @@
    ]
   },
   {
+   "fr": "Jaillissement",
+   "where": [
+    "data/enemies/tuyaulin.json"
+   ]
+  },
+  {
    "fr": "Jamais",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -59602,6 +60113,12 @@
    ]
   },
   {
+   "fr": "Jet de braise",
+   "where": [
+    "data/enemies/tuyaulin.json"
+   ]
+  },
+  {
    "fr": "Jet de bulles",
    "where": [
     "data/enemies/drake_nageur.json"
@@ -59629,6 +60146,12 @@
    "fr": "Jet de plasma",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Jet de purge",
+   "where": [
+    "data/enemies/purgeoir.json"
    ]
   },
   {
@@ -59691,6 +60214,12 @@
    "fr": "Jets bouillants",
    "where": [
     "data/enemies/geysire.json"
+   ]
+  },
+  {
+   "fr": "Jets de fonte",
+   "where": [
+    "data/enemies/coulee_mere.json"
    ]
   },
   {
@@ -59785,6 +60314,12 @@
    "fr": "Joins `original.png`, `gabarit.png` et `palette.png`, puis :",
    "where": [
     "server/src/assetTemplate.ts"
+   ]
+  },
+  {
+   "fr": "Jointier",
+   "where": [
+    "data/enemies/jointier.json"
    ]
   },
   {
@@ -60864,6 +61399,12 @@
    "fr": "l'affinage image par image",
    "where": [
     "game/tas/TasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "L'aiguille du Manomètre passe dans le rouge : lequel est le vrai ?",
+   "where": [
+    "data/enemies/manometre.json"
    ]
   },
   {
@@ -63158,6 +63699,24 @@
    ]
   },
   {
+   "fr": "L'Étouffoir",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "L'Étouffoir secoue ses ailes : la suie tombe partout !",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "L'ÉTOUFFOIR, PAPILLON DES CHEMINÉES",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
    "fr": "l'évent",
    "where": [
     "game/raid/bots/BossTactic.cpp"
@@ -63492,6 +64051,24 @@
    ]
   },
   {
+   "fr": "La Broyeuse",
+   "where": [
+    "data/enemies/broyeuse.json"
+   ]
+  },
+  {
+   "fr": "La Broyeuse s'emballe : les copeaux volent !",
+   "where": [
+    "data/enemies/broyeuse.json"
+   ]
+  },
+  {
+   "fr": "LA BROYEUSE, MEULES DU FOND",
+   "where": [
+    "data/enemies/broyeuse.json"
+   ]
+  },
+  {
    "fr": "La cache du forgeron, derrière la roche !",
    "where": [
     "data/levels/pyralis_01.json"
@@ -63819,6 +64396,24 @@
    ]
   },
   {
+   "fr": "La Cloche noyée",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
+   "fr": "La Cloche noyée sonne le glas : ses chaînes t'enferment !",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
+   "fr": "LA CLOCHE NOYÉE, GLAS DE LA FORGE",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
    "fr": "La clé",
    "where": [
     "server/site/keys.js"
@@ -63976,6 +64571,24 @@
    ]
   },
   {
+   "fr": "La Coulée-Mère",
+   "where": [
+    "data/enemies/coulee_mere.json"
+   ]
+  },
+  {
+   "fr": "La Coulée-Mère bouillonne : une couronne de fonte tourne autour d'elle !",
+   "where": [
+    "data/enemies/coulee_mere.json"
+   ]
+  },
+  {
+   "fr": "LA COULÉE-MÈRE, SOURCE DE LA LAVE",
+   "where": [
+    "data/enemies/coulee_mere.json"
+   ]
+  },
+  {
    "fr": "La cour est à vous. La Tour des Vents vous attend.",
    "where": [
     "data/levels/glacior_03.json"
@@ -64064,6 +64677,24 @@
    "fr": "La course rejouée en entier par la lecture normale des replays : au temps annoncé, sans mur traversé.",
    "where": [
     "ui/screens/AdminTasAbout.cpp"
+   ]
+  },
+  {
+   "fr": "La Crassière",
+   "where": [
+    "data/enemies/crassiere.json"
+   ]
+  },
+  {
+   "fr": "La Crassière se fend : son laitier roule en ondes !",
+   "where": [
+    "data/enemies/crassiere.json"
+   ]
+  },
+  {
+   "fr": "LA CRASSIÈRE, MÈRE DES SCORIES",
+   "where": [
+    "data/enemies/crassiere.json"
    ]
   },
   {
@@ -64861,6 +65492,12 @@
    ]
   },
   {
+   "fr": "La grande cloche fondue pour la forge, tombée dans la lave avant d'être pendue : elle sonne un glas qui roule sur le sol, saute et retombe de tout son poids.",
+   "where": [
+    "data/enemies/cloche_noyee.json"
+   ]
+  },
+  {
    "fr": "La grande taille",
    "where": [
     "data/enemies/jardinier_renverse.json"
@@ -64894,6 +65531,24 @@
    "fr": "La grotte secrète des passeurs !",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "La Grue noyée",
+   "where": [
+    "data/enemies/grue_noyee.json"
+   ]
+  },
+  {
+   "fr": "La Grue noyée lâche son lest : son treuil te tire vers elle !",
+   "where": [
+    "data/enemies/grue_noyee.json"
+   ]
+  },
+  {
+   "fr": "LA GRUE NOYÉE, BRAS DE LA FORGE",
+   "where": [
+    "data/enemies/grue_noyee.json"
    ]
   },
   {
@@ -65543,6 +66198,24 @@
    ]
   },
   {
+   "fr": "La Murène de cuivre",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
+   "fr": "LA MURÈNE DE CUIVRE, FIL DES CONDUITS",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
+   "fr": "La Murène se charge : l'air crépite !",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
    "fr": "La musique du menu attend pendant l'écoute.",
    "where": [
     "ui/widgets/AssetPreview.cpp"
@@ -66110,6 +66783,12 @@
    "fr": "La poussière se lève : deux doubles du Tisseur ! Un coup brise un double.",
    "where": [
     "data/enemies/tisseur_poussiere.json"
+   ]
+  },
+  {
+   "fr": "La première coulée de la forge, levée comme une femme de lave : quand elle gonfle, toute la salle se noie. Monte sur les grilles et attends qu'elle retombe.",
+   "where": [
+    "data/enemies/coulee_mere.json"
    ]
   },
   {
@@ -66845,6 +67524,24 @@
    ]
   },
   {
+   "fr": "La Soufflerie",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
+   "fr": "La Soufflerie gonfle ses cuirs : sa cendre retombe en nuées !",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
+   "fr": "LA SOUFFLERIE, POUMON DE LA FORGE",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
    "fr": "La source bout",
    "where": [
     "data/enemies/geysire.json"
@@ -67130,6 +67827,24 @@
    ]
   },
   {
+   "fr": "La Vanne-Mère",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
+   "fr": "La Vanne-Mère ouvre tout : le collecteur cogne !",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
+   "fr": "LA VANNE-MÈRE, MAÎTRESSE DU COLLECTEUR",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "La vapeur monte : la fonderie tourne à plein !",
    "where": [
     "data/enemies/titan.json"
@@ -67187,6 +67902,12 @@
    "fr": "La vie la plus basse des groupes dans son antre (chacun combat le sien).",
    "where": [
     "ui/online/ContribBoard.cpp"
+   ]
+  },
+  {
+   "fr": "La vieille grue de coulée, restée debout quand la forge s'est noyée : son crochet te ramène à elle, sa chaîne balaie la salle à hauteur d'homme, et son lest tombe plein de fonte.",
+   "where": [
+    "data/enemies/grue_noyee.json"
    ]
   },
   {
@@ -67389,6 +68110,12 @@
    "fr": "Lames de vent",
    "where": [
     "data/enemies/cyclonelle.json"
+   ]
+  },
+  {
+   "fr": "Laminage",
+   "where": [
+    "data/enemies/laminoir.json"
    ]
   },
   {
@@ -68465,6 +69192,24 @@
    ]
   },
   {
+   "fr": "Le Chaudronnier",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
+   "fr": "Le Chaudronnier rougit : ses scories pleuvent !",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
+   "fr": "LE CHAUDRONNIER, MARTEAU DES CONDUITS",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
    "fr": "le chef de raid doit être un membre du clan",
    "where": [
     "server/src/raids.ts"
@@ -68995,6 +69740,24 @@
    "fr": "Le crachat d'une monture qui crache du feu (la Scorielle, la Wyverne)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Creuset-Roi",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
+   "fr": "Le Creuset-Roi déborde : sa couronne de braises tourne !",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
+   "fr": "LE CREUSET-ROI, COURONNÉ DE FONTE",
+   "where": [
+    "data/enemies/creuset_roi.json"
    ]
   },
   {
@@ -70520,6 +71283,24 @@
    ]
   },
   {
+   "fr": "Le Grand Piston",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
+   "fr": "Le Grand Piston siffle : la pression monte !",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
+   "fr": "LE GRAND PISTON, PRESSE QUI MARCHE",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
    "fr": "Le grand puits",
    "where": [
     "data/outremonde/monde.json"
@@ -71055,6 +71836,24 @@
    ]
   },
   {
+   "fr": "Le Laminoir",
+   "where": [
+    "data/enemies/laminoir.json"
+   ]
+  },
+  {
+   "fr": "Le Laminoir s'emballe : tout le sol défile vers lui !",
+   "where": [
+    "data/enemies/laminoir.json"
+   ]
+  },
+  {
+   "fr": "LE LAMINOIR, CYLINDRES DE LA FORGE NOYÉE",
+   "where": [
+    "data/enemies/laminoir.json"
+   ]
+  },
+  {
    "fr": "Le lecteur de replays et le montage « Regarder » (reculer / avancer : le segment d'avant, le suivant). À la manette, le bouton des infos maintenu + haut pose un point de mesure. Les flèches, Entrée, Échap et les onglets (points précédent / suivant) restent ceux des menus.",
    "where": [
     "ui/screens/SettingsScene.cpp"
@@ -71260,6 +72059,18 @@
    ]
   },
   {
+   "fr": "Le Manomètre",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
+   "fr": "LE MANOMÈTRE, L'AIGUILLE FOLLE",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Le marteau caché sur le toit du fourneau !",
    "where": [
     "data/levels/pyralis_01.json"
@@ -71269,6 +72080,24 @@
    "fr": "Le Marteau des Profondeurs s'est tu. La forge s'ouvre.",
    "where": [
     "data/levels/pyralis_01.json"
+   ]
+  },
+  {
+   "fr": "Le Marteleur",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
+   "fr": "Le Marteleur bat la mesure : la voûte tombe en presses !",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
+   "fr": "LE MARTELEUR, MARTINET DE LA FORGE NOYÉE",
+   "where": [
+    "data/enemies/marteleur.json"
    ]
   },
   {
@@ -72160,6 +72989,12 @@
    ]
   },
   {
+   "fr": "Le plus grand creuset de la forge, couronné de ses propres coulures : il verse un trait de fonte qui balaie la salle, et ses lingots rouges tombent là où tu étais.",
+   "where": [
+    "data/enemies/creuset_roi.json"
+   ]
+  },
+  {
    "fr": "le plus proche d'abord",
    "where": [
     "game/tas/TasProgress.cpp"
@@ -72987,6 +73822,24 @@
    ]
   },
   {
+   "fr": "Le Rongefer",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
+   "fr": "Le Rongefer se hérisse : ses cent pattes s'emballent !",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
+   "fr": "LE RONGEFER, MANGEUR DE ROUILLE",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
    "fr": "Le rouage caché au sommet des cheminées !",
    "where": [
     "data/levels/pyralis_03.json"
@@ -73433,6 +74286,24 @@
    ]
   },
   {
+   "fr": "Le Siphon",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "Le Siphon s'ouvre : l'eau noire tourbillonne !",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "LE SIPHON, BOUCHE DE L'ÉGOUT",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
    "fr": "Le site a été mis à jour : la page se rechargera d'elle-même dès que rien de ce qui est en cours ne risque d'être perdu.",
    "where": [
     "server/site/app.js"
@@ -73813,6 +74684,24 @@
    "fr": "Le Tison",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Le Tisonnier",
+   "where": [
+    "data/enemies/tisonnier.json"
+   ]
+  },
+  {
+   "fr": "Le Tisonnier blanchit : ses étincelles tournent en spirale !",
+   "where": [
+    "data/enemies/tisonnier.json"
+   ]
+  },
+  {
+   "fr": "LE TISONNIER, GARDIEN DES BRAISES",
+   "where": [
+    "data/enemies/tisonnier.json"
    ]
   },
   {
@@ -77943,6 +78832,12 @@
    ]
   },
   {
+   "fr": "Lest de fonte",
+   "where": [
+    "data/enemies/grue_noyee.json"
+   ]
+  },
+  {
    "fr": "Lettonie",
    "where": [
     "data/online/countries.json",
@@ -78686,6 +79581,12 @@
    "fr": "Lingotière",
    "where": [
     "data/enemies/lingotiere.json"
+   ]
+  },
+  {
+   "fr": "Lingots rouges",
+   "where": [
+    "data/enemies/creuset_roi.json"
    ]
   },
   {
@@ -79938,6 +80839,12 @@
    ]
   },
   {
+   "fr": "Manchonne",
+   "where": [
+    "data/enemies/manchonne.json"
+   ]
+  },
+  {
    "fr": "Mandibules",
    "where": [
     "data/enemies/fourmilion.json"
@@ -80092,6 +80999,12 @@
    "fr": "Manifeste valide, version du moteur compatible ({0} requise)",
    "where": [
     "packaging/PackageImporter.cpp"
+   ]
+  },
+  {
+   "fr": "Manomètres jumeaux",
+   "where": [
+    "data/enemies/manometre.json"
    ]
   },
   {
@@ -80303,6 +81216,12 @@
    ]
   },
   {
+   "fr": "Martinets",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
    "fr": "Martinique",
    "where": [
     "data/online/countries.json",
@@ -80330,6 +81249,7 @@
   {
    "fr": "Marée de lave",
    "where": [
+    "data/enemies/coulee_mere.json",
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/pyrogyre.json",
     "data/enemies/pyrrhax.json",
@@ -81875,6 +82795,18 @@
    ]
   },
   {
+   "fr": "Meules folles",
+   "where": [
+    "data/enemies/broyeuse.json"
+   ]
+  },
+  {
+   "fr": "Meules lentes",
+   "where": [
+    "data/enemies/broyeuse.json"
+   ]
+  },
+  {
    "fr": "Meute",
    "where": [
     "ui/screens/AdminEnemiesDialogs.cpp"
@@ -82363,7 +83295,8 @@
   {
    "fr": "Mitraille",
    "where": [
-    "data/enemies/amiral_fantome.json"
+    "data/enemies/amiral_fantome.json",
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -83878,6 +84811,12 @@
    ]
   },
   {
+   "fr": "Morsure brûlante",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
    "fr": "Morsure cornue",
    "where": [
     "data/enemies/ceraste.json"
@@ -83896,6 +84835,12 @@
    ]
   },
   {
+   "fr": "Morsure de fonte",
+   "where": [
+    "data/enemies/nagefonte.json"
+   ]
+  },
+  {
    "fr": "Morsure de lune",
    "where": [
     "data/enemies/sautelune.json"
@@ -83911,6 +84856,12 @@
    "fr": "Morsure de ronce",
    "where": [
     "data/enemies/dragonnet_ronce.json"
+   ]
+  },
+  {
+   "fr": "Morsure de rouille",
+   "where": [
+    "data/enemies/rongefer.json"
    ]
   },
   {
@@ -83945,6 +84896,12 @@
    ]
   },
   {
+   "fr": "Morsure filetée",
+   "where": [
+    "data/enemies/boulonne.json"
+   ]
+  },
+  {
    "fr": "Morsure gelée",
    "where": [
     "data/enemies/dragonnet_givre.json",
@@ -83968,6 +84925,12 @@
    "fr": "Morsure pâle",
    "where": [
     "data/enemies/ondoyelle.json"
+   ]
+  },
+  {
+   "fr": "Morsure électrique",
+   "where": [
+    "data/enemies/murene_cuivre.json"
    ]
   },
   {
@@ -84544,6 +85507,12 @@
    ]
   },
   {
+   "fr": "Mâchelot",
+   "where": [
+    "data/enemies/machelot.json"
+   ]
+  },
+  {
    "fr": "Mâchoire",
    "where": [
     "data/raids/asterion/crane/branch.json"
@@ -84553,6 +85522,12 @@
    "fr": "mâchoire",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Mâchée",
+   "where": [
+    "data/enemies/machelot.json"
    ]
   },
   {
@@ -85095,6 +86070,12 @@
    "fr": "Nage vite sous l'eau, sans limite d'air, remonte les courants.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Nagefonte",
+   "where": [
+    "data/enemies/nagefonte.json"
    ]
   },
   {
@@ -88243,6 +89224,12 @@
    ]
   },
   {
+   "fr": "Nuage brûlant",
+   "where": [
+    "data/enemies/vaporine.json"
+   ]
+  },
+  {
    "fr": "Nuage d'encre",
    "where": [
     "data/enemies/coprin.json",
@@ -88382,6 +89369,18 @@
    "fr": "Nuée d'aigrettes",
    "where": [
     "data/enemies/aieule_racine.json"
+   ]
+  },
+  {
+   "fr": "Nuée de cendre",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
+   "fr": "Nuée de suie",
+   "where": [
+    "data/enemies/etouffoir.json"
    ]
   },
   {
@@ -89471,6 +90470,12 @@
    ]
   },
   {
+   "fr": "Onde d'enclume",
+   "where": [
+    "data/enemies/enclumot.json"
+   ]
+  },
+  {
    "fr": "Onde d'éclipse",
    "where": [
     "data/enemies/echo_nyxara.json",
@@ -89500,6 +90505,12 @@
    "fr": "Onde de choc au sol",
    "where": [
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Onde de laitier",
+   "where": [
+    "data/enemies/crassiere.json"
    ]
   },
   {
@@ -89561,6 +90572,12 @@
    "fr": "Onde gravitationnelle",
    "where": [
     "data/enemies/graviton.json"
+   ]
+  },
+  {
+   "fr": "Onde hydraulique",
+   "where": [
+    "data/enemies/grand_piston.json"
    ]
   },
   {
@@ -93474,6 +94491,12 @@
    ]
   },
   {
+   "fr": "Pas de braise",
+   "where": [
+    "data/enemies/tisonnier.json"
+   ]
+  },
+  {
    "fr": "Pas de changement majeur : garder les records",
    "where": [
     "editors/level_editor/LevelEditorCampaign.cpp",
@@ -95555,7 +96578,8 @@
   {
    "fr": "Pelletée",
    "where": [
-    "data/enemies/bechon.json"
+    "data/enemies/bechon.json",
+    "data/enemies/crassiere.json"
    ]
   },
   {
@@ -96769,15 +97793,21 @@
    ]
   },
   {
-   "fr": "Pince",
-   "where": [
-    "data/enemies/ecrevine.json"
-   ]
-  },
-  {
    "fr": "Pince broyeuse",
    "where": [
     "data/enemies/crabe_meule.json"
+   ]
+  },
+  {
+   "fr": "Pince d'ambre",
+   "where": [
+    "data/enemies/scorpillon.json"
+   ]
+  },
+  {
+   "fr": "Pince de fer",
+   "where": [
+    "data/enemies/coquefer.json"
    ]
   },
   {
@@ -96796,12 +97826,6 @@
    "fr": "Pinces closes",
    "where": [
     "data/enemies/crabe_meule.json"
-   ]
-  },
-  {
-   "fr": "Pincée",
-   "where": [
-    "data/enemies/scorpillon.json"
    ]
   },
   {
@@ -96877,6 +97901,7 @@
   {
    "fr": "Piqué de braise",
    "where": [
+    "data/enemies/braisillon.json",
     "data/enemies/embrasee.json"
    ]
   },
@@ -96897,6 +97922,18 @@
    "fr": "Piqué de libelline",
    "where": [
     "data/enemies/libelline.json"
+   ]
+  },
+  {
+   "fr": "Piqué de suie",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "Piqué de tuyère",
+   "where": [
+    "data/enemies/soufflerie.json"
    ]
   },
   {
@@ -98225,6 +99262,12 @@
    ]
   },
   {
+   "fr": "Pleine pression",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "Plombeline",
    "where": [
     "data/enemies/plombeline.json"
@@ -98241,6 +99284,7 @@
    "where": [
     "data/enemies/drake_nageur.json",
     "data/enemies/fileciel.json",
+    "data/enemies/vaporine.json",
     "ui/screens/CreatureArt.cpp",
     "ui/widgets/HitPartsView.cpp"
    ]
@@ -98327,6 +99371,12 @@
    "where": [
     "data/achievements/achievements.json",
     "data/enemies/le_prisme.json"
+   ]
+  },
+  {
+   "fr": "Pluie d'égout",
+   "where": [
+    "data/enemies/suintelle.json"
    ]
   },
   {
@@ -98479,6 +99529,8 @@
   {
    "fr": "Pluie de scories",
    "where": [
+    "data/enemies/chaudronnier.json",
+    "data/enemies/crassiere.json",
     "data/enemies/dragon_braise.json",
     "data/enemies/echo_dragon_braise.json",
     "data/enemies/forgeron_fourneau.json"
@@ -98493,6 +99545,12 @@
     "data/enemies/echo_spore_queen.json",
     "data/enemies/mycelia.json",
     "data/enemies/spore_queen.json"
+   ]
+  },
+  {
+   "fr": "Pluie de suie",
+   "where": [
+    "data/enemies/etouffoir.json"
    ]
   },
   {
@@ -103443,9 +104501,21 @@
    ]
   },
   {
+   "fr": "Purge brûlante",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
    "fr": "Purge du collecteur",
    "where": [
     "data/enemies/ver_conduits.json"
+   ]
+  },
+  {
+   "fr": "Purgeoir",
+   "where": [
+    "data/enemies/purgeoir.json"
    ]
   },
   {
@@ -106061,6 +107131,12 @@
    "fr": "Rapports refusés",
    "where": [
     "ui/screens/AdminRaids.cpp"
+   ]
+  },
+  {
+   "fr": "Rase-motte",
+   "where": [
+    "data/enemies/suintelle.json"
    ]
   },
   {
@@ -111669,9 +112745,27 @@
    ]
   },
   {
+   "fr": "Rivelame",
+   "where": [
+    "data/enemies/rivelame.json"
+   ]
+  },
+  {
+   "fr": "Rivet craché",
+   "where": [
+    "data/enemies/manchonne.json"
+   ]
+  },
+  {
    "fr": "Rivetin",
    "where": [
     "data/enemies/rivetin.json"
+   ]
+  },
+  {
+   "fr": "Rivets",
+   "where": [
+    "data/enemies/rivelame.json"
    ]
   },
   {
@@ -111832,6 +112926,12 @@
    "fr": "Ronde de bulles",
    "where": [
     "data/enemies/bulleciel.json"
+   ]
+  },
+  {
+   "fr": "Ronde de copeaux",
+   "where": [
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -112068,10 +113168,34 @@
    ]
   },
   {
+   "fr": "Rouillard",
+   "where": [
+    "data/enemies/rouillard.json"
+   ]
+  },
+  {
+   "fr": "Rouille sèche",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
+   "fr": "Rouille vive",
+   "where": [
+    "data/enemies/rongefer.json"
+   ]
+  },
+  {
    "fr": "Roulade",
    "where": [
     "data/enemies/bogue.json",
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Roulade brûlante",
+   "where": [
+    "data/enemies/laminoir.json"
    ]
   },
   {
@@ -112102,6 +113226,12 @@
    "fr": "Roule très vite, monte les pentes et les loopings, rebondit sur les murs.",
    "where": [
     "game/outremonde/Formes.cpp"
+   ]
+  },
+  {
+   "fr": "Roule-boulon",
+   "where": [
+    "data/enemies/boulonne.json"
    ]
   },
   {
@@ -112419,9 +113549,22 @@
    ]
   },
   {
+   "fr": "Ruée de rivets",
+   "where": [
+    "data/enemies/rivelame.json"
+   ]
+  },
+  {
    "fr": "Ruée des cent pattes",
    "where": [
+    "data/enemies/rongefer.json",
     "data/enemies/scolopendre.json"
+   ]
+  },
+  {
+   "fr": "Ruée des cylindres",
+   "where": [
+    "data/enemies/laminoir.json"
    ]
   },
   {
@@ -112452,6 +113595,12 @@
    "fr": "Ruée puis saut allongé",
    "where": [
     "game/raid/nav/Intent.cpp"
+   ]
+  },
+  {
+   "fr": "Ruée rouillée",
+   "where": [
+    "data/enemies/rouillard.json"
    ]
   },
   {
@@ -116180,6 +117329,12 @@
    ]
   },
   {
+   "fr": "Saut de conduite",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Saut de gland",
    "where": [
     "data/enemies/glandin.json"
@@ -117804,6 +118959,12 @@
    "fr": "Serpent de cristal des plaines gelées. Son souffle fige le sang.",
    "where": [
     "data/enemies/cryowyrm.json"
+   ]
+  },
+  {
+   "fr": "Serrage",
+   "where": [
+    "data/enemies/jointier.json"
    ]
   },
   {
@@ -120779,6 +121940,12 @@
    ]
   },
   {
+   "fr": "Soudeuse",
+   "where": [
+    "data/enemies/soudeuse.json"
+   ]
+  },
+  {
    "fr": "Souffle",
    "where": [
     "game/enemies/EnemyMechanicsJson.cpp",
@@ -120806,6 +121973,12 @@
    ]
   },
   {
+   "fr": "Souffle d'ailette",
+   "where": [
+    "data/enemies/ailette.json"
+   ]
+  },
+  {
    "fr": "Souffle d'obsidienne",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -120815,6 +121988,12 @@
    "fr": "Souffle d'étoile",
    "where": [
     "data/enemies/phenix.json"
+   ]
+  },
+  {
+   "fr": "Souffle de cendre",
+   "where": [
+    "data/enemies/cendreuse.json"
    ]
   },
   {
@@ -120863,6 +122042,12 @@
    ]
   },
   {
+   "fr": "Souffle des ailes",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
    "fr": "Souffle du dragon",
    "where": [
     "data/cosmetics/cosmetics.json"
@@ -120903,6 +122088,12 @@
    "fr": "Soulève le joueur qui plane (Planeur) et ralentit sa chute sinon.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Soupapes de décharge",
+   "where": [
+    "data/enemies/grand_piston.json"
    ]
   },
   {
@@ -121365,6 +122556,12 @@
    "where": [
     "data/enemies/liche.json",
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Spirale d'étincelles",
+   "where": [
+    "data/enemies/tisonnier.json"
    ]
   },
   {
@@ -122581,6 +123778,18 @@
    ]
   },
   {
+   "fr": "Suie froide",
+   "where": [
+    "data/enemies/etouffoir.json"
+   ]
+  },
+  {
+   "fr": "Suintelle",
+   "where": [
+    "data/enemies/suintelle.json"
+   ]
+  },
+  {
    "fr": "Suisse",
    "where": [
     "data/online/countries.json",
@@ -123451,6 +124660,7 @@
   {
    "fr": "Surpression",
    "where": [
+    "data/enemies/manometre.json",
     "data/enemies/ver_conduits.json"
    ]
   },
@@ -124688,6 +125898,12 @@
    ]
   },
   {
+   "fr": "Tapis de fonte",
+   "where": [
+    "data/enemies/laminoir.json"
+   ]
+  },
+  {
    "fr": "Tapis en reflux",
    "where": [
     "data/enemies/titan.json"
@@ -124716,6 +125932,12 @@
    "where": [
     "data/enemies/titan.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Tartrier",
+   "where": [
+    "data/enemies/tartrier.json"
    ]
   },
   {
@@ -128840,6 +130062,12 @@
    ]
   },
   {
+   "fr": "Tour de clé",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "Tour des vents",
    "where": [
     "data/levels/glacior_03.json"
@@ -128868,6 +130096,7 @@
     "data/enemies/echo_ignivore.json",
     "data/enemies/ignivore.json",
     "data/enemies/kraken.json",
+    "data/enemies/siphon.json",
     "game/levels/ObjectTypes.cpp"
    ]
   },
@@ -130510,6 +131739,19 @@
    ]
   },
   {
+   "fr": "Treuil",
+   "where": [
+    "data/enemies/crochetier.json",
+    "data/enemies/grue_noyee.json"
+   ]
+  },
+  {
+   "fr": "Treuil fou",
+   "where": [
+    "data/enemies/grue_noyee.json"
+   ]
+  },
+  {
    "fr": "Tri",
    "where": [
     "ui/online/ContribBoard.cpp",
@@ -131349,6 +132591,12 @@
    "fr": "Tuyau relié (id)",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Tuyaulin",
+   "where": [
+    "data/enemies/tuyaulin.json"
    ]
   },
   {
@@ -132394,6 +133642,12 @@
    ]
   },
   {
+   "fr": "Un clapet de laiton devenu grenouille : elle saute de bride en bride, retombe en claquant (le choc paralyse) et crache une boule de boue.",
+   "where": [
+    "data/enemies/clapette.json"
+   ]
+  },
+  {
    "fr": "Un clic sur l'avatar d'un joueur ouvre son profil, partout dans le jeu.",
    "where": [
     "data/news/changelog.json"
@@ -132591,6 +133845,18 @@
    ]
   },
   {
+   "fr": "Un crabe lourd dont la carapace est un joint de caoutchouc serré entre deux brides : il pince, et frappe le sol de ses brides (le choc paralyse).",
+   "where": [
+    "data/enemies/jointier.json"
+   ]
+  },
+  {
+   "fr": "Un crabe sous une carapace de fonte rivetée. Il pince fort, puis se ferme et roule sur toi : frappe-le quand il se rouvre.",
+   "where": [
+    "data/enemies/coquefer.json"
+   ]
+  },
+  {
    "fr": "Un crapaud d'orage. Quand il retombe, le tonnerre court par terre dans toute la salle : sois en l'air à ce moment-là.",
    "where": [
     "data/enemies/tonnebond.json"
@@ -132630,6 +133896,12 @@
    "fr": "Un cristal épais : chaque coup le fend un peu plus.",
    "where": [
     "game/gameplay/entities/CrystalEntities.cpp"
+   ]
+  },
+  {
+   "fr": "Un crochet de levage pendu à sa chaîne, qui vole sans poulie. Il tire vers lui tout ce qui passe, puis plonge, crochet en avant.",
+   "where": [
+    "data/enemies/crochetier.json"
    ]
   },
   {
@@ -132873,6 +134145,12 @@
    "fr": "Un escalier au-dessus du sable mouvant !",
    "where": [
     "data/outremonde/sables_4.json"
+   ]
+  },
+  {
+   "fr": "Un escargot d'égout dans une coquille de fonte : sa ventouse et ses crachats empoisonnent, et quand il se vide, toute la salle se remplit d'une eau noire. Grimpe et attends qu'elle redescende.",
+   "where": [
+    "data/enemies/siphon.json"
    ]
   },
   {
@@ -133330,6 +134608,12 @@
    ]
   },
   {
+   "fr": "Un martinet de forge qui a appris à marcher : il frappe tout ce qui passe comme il battait le fer, et la voûte retombe en presses à chaque coup.",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
    "fr": "Un martinet grand comme une voile, les ailes en faux, qui file dans sa propre tornade. Elle t'aspire vers elle pour te trancher au bec, et ses lames de vent coupent le ciel.",
    "where": [
     "data/enemies/cyclonelle.json"
@@ -133339,6 +134623,12 @@
    "fr": "Un membre parti",
    "where": [
     "editors/level_editor/LevelEditorLive.cpp"
+   ]
+  },
+  {
+   "fr": "Un mille-pattes long comme un tuyau, qui ronge le fer et le recrache en rouille : sa morsure empoisonne, il creuse sous le sol et roule en boule de plaques.",
+   "where": [
+    "data/enemies/rongefer.json"
    ]
   },
   {
@@ -133607,9 +134897,27 @@
    ]
   },
   {
+   "fr": "Un papillon au corps de fusible de verre : ses étincelles la suivent et paralysent, et elle se jette sur toi en crépitant.",
+   "where": [
+    "data/enemies/fusiblette.json"
+   ]
+  },
+  {
+   "fr": "Un papillon de braise aux ailes de cendre fine. Il vole en essaim au ras de la lave et lâche ses étincelles en éventail, puis pique.",
+   "where": [
+    "data/enemies/braisillon.json"
+   ]
+  },
+  {
    "fr": "Un papillon de poussière de lune. Il sème de petites lunes qui s'arrêtent dans le vide, attendent, puis éclatent : ne saute pas à travers.",
    "where": [
     "data/enemies/lunule.json"
+   ]
+  },
+  {
+   "fr": "Un papillon de suie éclos dans une cheminée froide : ses ailes lâchent une suie qui empoisonne, et il pique droit sur ce qui respire.",
+   "where": [
+    "data/enemies/etouffoir.json"
    ]
   },
   {
@@ -133947,6 +135255,12 @@
    ]
   },
   {
+   "fr": "Un rat de ferraille et de rouille, vif comme l'eau qui fuit : il bondit sur toi et mord (la rouille empoisonne), et lance des écailles de rouille.",
+   "where": [
+    "data/enemies/rouillard.json"
+   ]
+  },
+  {
    "fr": "Un rayon par joueur, qui suit, se fige puis tire · toutes les {0} s",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -134187,6 +135501,12 @@
    ]
   },
   {
+   "fr": "Un scarabée de fer dont le museau est un chalumeau : il rampe le long des tuyaux et souffle une courte flamme bleue qui brûle.",
+   "where": [
+    "data/enemies/soudeuse.json"
+   ]
+  },
+  {
    "fr": "Un scarabée-bijou aux élytres de verre vert : de face, sa carapace arrête tes coups ; il se roule en boule et fonce.",
    "where": [
     "data/enemies/scarabelle.json"
@@ -134332,6 +135652,12 @@
    ]
   },
   {
+   "fr": "Un soufflet de forge qui respire encore tout seul : il crache des braises, fond sur toi par sa tuyère et son souffle te pousse vers la lave.",
+   "where": [
+    "data/enemies/soufflerie.json"
+   ]
+  },
+  {
    "fr": "UN SYSTÈME À EXPLORER",
    "where": [
     "data/trailer/trailer.json"
@@ -134341,6 +135667,12 @@
    "fr": "Un tapis roulant qui a pris vie : autour de lui, le sol lui-même te repousse. Cours, et ne lâche pas.",
    "where": [
     "data/enemies/roulebande.json"
+   ]
+  },
+  {
+   "fr": "Un tas de crasse de fonte qui s'est levé : elle pellette à grands coups, fait jaillir la lave sous tes pieds et son laitier roule en ondes.",
+   "where": [
+    "data/enemies/crassiere.json"
    ]
   },
   {
@@ -134383,6 +135715,12 @@
    "fr": "Un test reçoit {0} joueurs invités au plus.",
    "where": [
     "server/src/raidTests.ts"
+   ]
+  },
+  {
+   "fr": "Un tisonnier chauffé à blanc qui tient debout tout seul : il passe d'une braise à l'autre sans traverser la salle, et frappe là où tu ne l'attends pas.",
+   "where": [
+    "data/enemies/tisonnier.json"
    ]
   },
   {
@@ -134435,6 +135773,12 @@
    ]
   },
   {
+   "fr": "Un tuyau de soufflerie qui a pris racine dans la scorie. Il crache sa braise en rafales et fait jaillir la fonte sous tes pieds.",
+   "where": [
+    "data/enemies/tuyaulin.json"
+   ]
+  },
+  {
    "fr": "Un tuyau menait à une réserve sous la dalle !",
    "where": [
     "data/levels/pyralis_04.json"
@@ -134453,6 +135797,12 @@
    ]
   },
   {
+   "fr": "Un ventilateur d'aération qui a appris à voler : ses pales soufflent un vent qui repousse et charrie des écrous, et elles coupent de près.",
+   "where": [
+    "data/enemies/ailette.json"
+   ]
+  },
+  {
    "fr": "Un ventricule du Cœur d'Asterion, à nu quand ses artères sont tenues ensemble (ou sa supernova contenue) : le briser arrache au cœur une large part de sa vie, pour toutes les instances à la fois.",
    "where": [
     "data/enemies/asterion_ventricule.json"
@@ -134462,6 +135812,12 @@
    "fr": "Un ver luisant qui flotte dans le noir. Quand tu approches, il y en a trois : une seule est vraie.",
    "where": [
     "data/enemies/leurrette.json"
+   ]
+  },
+  {
+   "fr": "Un ver volant fait de manchons de tuyau emboîtés : il ondule dans l'air, crache un rivet et s'enroule sur toi (ses anneaux ralentissent).",
+   "where": [
+    "data/enemies/manchonne.json"
    ]
   },
   {
@@ -134486,6 +135842,12 @@
    "fr": "Un vif versé : {0} / {1}.",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Un voile de cendre chaude qui a gardé la forme d'une robe. Son nuage alourdit chaque pas ; son souffle te pousse vers la lave.",
+   "where": [
+    "data/enemies/cendreuse.json"
    ]
   },
   {
@@ -134690,6 +136052,18 @@
    ]
   },
   {
+   "fr": "Une anguille de fonte qui nage dans la lave comme dans l'eau. Elle mord en passant, puis crache sa scorie de loin.",
+   "where": [
+    "data/enemies/nagefonte.json"
+   ]
+  },
+  {
+   "fr": "Une anguille faite de tuyaux de cuivre qui nage dans l'air des conduits : sa morsure crépite et paralyse, et son arc électrique court d'un bout à l'autre de la salle.",
+   "where": [
+    "data/enemies/murene_cuivre.json"
+   ]
+  },
+  {
    "fr": "Une araignée de la nuit entre les lunes, l'abdomen fait d'une petite lune. Elle file les orbites de l'Archipel et y tient trois lunes au bout de ses fils.",
    "where": [
     "data/enemies/fileuse_orbites.json"
@@ -134889,6 +136263,12 @@
    ]
   },
   {
+   "fr": "Une bulle de lave qui ne crève jamais : elle monte du fond, gonfle, éclate en gouttes tout autour d'elle et se reforme aussitôt. Sous la surface, elle te suit.",
+   "where": [
+    "data/enemies/bullefonte.json"
+   ]
+  },
+  {
    "fr": "Une bulle de plasma qui flotte entre les cristaux. Elle t'attire doucement vers son cœur : ne t'arrête pas près d'elle.",
    "where": [
     "data/enemies/plasmide.json"
@@ -134989,6 +136369,18 @@
    "fr": "Une chambre du cœur qui marche sur deux piliers. Quand elle bat, le sol bat avec elle : saute au battement.",
    "where": [
     "data/enemies/pulsine.json"
+   ]
+  },
+  {
+   "fr": "Une chaudière debout qui a pris un marteau de forge : chaque coup fait trembler les tuyaux, et ses escarbilles brûlent longtemps.",
+   "where": [
+    "data/enemies/chaudronnier.json"
+   ]
+  },
+  {
+   "fr": "Une chauve-souris de cuir mouillé et de zinc de gouttière : elle lâche une pluie de gouttes d'égout qui empoisonnent et rase le sol sur toi.",
+   "where": [
+    "data/enemies/suintelle.json"
    ]
   },
   {
@@ -135546,6 +136938,12 @@
    ]
   },
   {
+   "fr": "Une grosse jauge sur des jambes de tuyau : elle disparaît dans une conduite pour ressortir derrière toi, et son aiguille folle balaie la salle d'un jet brûlant.",
+   "where": [
+    "data/enemies/manometre.json"
+   ]
+  },
+  {
    "fr": "Une grotte cachée sous les eaux !",
    "where": [
     "data/outremonde/lacs.json"
@@ -135727,6 +137125,18 @@
    ]
   },
   {
+   "fr": "Une limace de fonte encore molle, qui coule sur le sol plus qu'elle ne rampe. Elle mord brûlant et crache des gouttes qui retombent où tu vas.",
+   "where": [
+    "data/enemies/fondelle.json"
+   ]
+  },
+  {
+   "fr": "Une limace de tartre et de boue qui bouche les conduits : elle crache des glaires acides qui empoisonnent et laisse une bave verte.",
+   "where": [
+    "data/enemies/tartrier.json"
+   ]
+  },
+  {
    "fr": "Une limnée des grottes sous sa coquille de tuf : deux plaques à briser avant d'atteindre sa chair ; son crachat empoisonne.",
    "where": [
     "data/enemies/limnette.json"
@@ -135784,6 +137194,12 @@
    "fr": "Une machine de guerre restée en marche au fond d'une fonderie engloutie des Confins. Huit phases, huit lumières : ses presses, ses tapis, ses missiles, sa surchauffe et son calage, et sa dernière salve à survivre.",
    "where": [
     "data/enemies/titan.json"
+   ]
+  },
+  {
+   "fr": "Une machine à broyer sur chenilles qui a mangé son mécanicien : elle aspire ce qui passe vers ses meules, l'enferme dans une ronde de copeaux et crache de la mitraille.",
+   "where": [
+    "data/enemies/broyeuse.json"
    ]
   },
   {
@@ -135860,9 +137276,21 @@
    ]
   },
   {
+   "fr": "Une mâchoire de mâchefer sur deux pattes courtes. Elle bondit mâchoire ouverte, et ce qu'elle serre reste étourdi ; de loin, elle recrache ses scories.",
+   "where": [
+    "data/enemies/machelot.json"
+   ]
+  },
+  {
    "fr": "Une méduse de brume grise. Elle referme autour de toi un cercle de signes violets : restes-y, et tes sauts retombent court.",
    "where": [
     "data/enemies/alourdine.json"
+   ]
+  },
+  {
+   "fr": "Une méduse de vapeur sous une cloche de cuivre : elle plane, lâche un nuage qui brûle et se laisse tomber sur toi (ses filaments ralentissent).",
+   "where": [
+    "data/enemies/vaporine.json"
    ]
   },
   {
@@ -136080,6 +137508,12 @@
    ]
   },
   {
+   "fr": "Une petite enclume à pattes, lourde comme un homme. Elle frappe le sol de tout son poids et l'onde file jusqu'à toi.",
+   "where": [
+    "data/enemies/enclumot.json"
+   ]
+  },
+  {
    "fr": "Une petite fée de grêle aux ailes de givre. Elle lance trois éclats de glace qui engourdissent les jambes.",
    "where": [
     "data/enemies/grelinette.json"
@@ -136218,6 +137652,12 @@
    ]
   },
   {
+   "fr": "Une presse hydraulique qui s'est mise à marcher : son piston écrase tout ce qui passe dessous, et chaque coup envoie une onde le long du sol.",
+   "where": [
+    "data/enemies/grand_piston.json"
+   ]
+  },
+  {
    "fr": "Une puce au corps de rivet : elle saute de bride en bride et lance deux rivets en cloche.",
    "where": [
     "data/enemies/rivetin.json"
@@ -136269,6 +137709,12 @@
    "fr": "Une rose des sables enracinée dans les dalles : ses pétales crachent une poudre qui reste en l'air et brûle les yeux.",
    "where": [
     "data/enemies/fumerose.json"
+   ]
+  },
+  {
+   "fr": "Une roue de rivets brûlants qui roule d'une île à l'autre. Elle fonce droit sur toi, puis se cabre et projette ses rivets.",
+   "where": [
+    "data/enemies/rivelame.json"
    ]
   },
   {
@@ -136761,6 +138207,12 @@
    ]
   },
   {
+   "fr": "Une tête de boulon qui a poussé des pattes : elle se roule dans son écrou et dévale le tuyau droit sur toi, puis mord de son filetage.",
+   "where": [
+    "data/enemies/boulonne.json"
+   ]
+  },
+  {
    "fr": "Une urne de népenthe sur sa tige : elle t'aspire doucement vers sa bouche, qui brûle. Cours pour lui échapper.",
    "where": [
     "data/enemies/nepenthe.json"
@@ -136791,6 +138243,12 @@
    ]
   },
   {
+   "fr": "Une vanne de purge plantée dans le sol : elle ouvre ses trois buses et lâche un éventail de gouttes brûlantes, ou un jet droit vers le haut. Elle ne bouge jamais.",
+   "where": [
+    "data/enemies/purgeoir.json"
+   ]
+  },
+  {
    "fr": "Une veine de magma remonte le bras : ses terrasses grimpent vers le coude pendant que la lave déborde. Un générateur alimente le verrou du poignet ; un passage caché mène à une grotte.",
    "where": [
     "data/raids/asterion/bras_droit/zone_3.json"
@@ -136812,6 +138270,12 @@
    "fr": "Une vesse-de-loup posée sur la mousse : elle ne bouge jamais, mais s'écrase et souffle un anneau de spores tout autour d'elle, avec une seule ouverture.",
    "where": [
     "data/enemies/vesseloup.json"
+   ]
+  },
+  {
+   "fr": "Une vieille chaudière sur quatre pattes de tuyau, la grande vanne rouge du collecteur sur le dos : sa clé à molette serre ce qu'elle attrape, et son volant lâché roule sur tout ce qui traîne.",
+   "where": [
+    "data/enemies/vanne_mere.json"
    ]
   },
   {
@@ -138408,6 +139872,12 @@
    ]
   },
   {
+   "fr": "Vanne serrée",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "Vanuatu",
    "where": [
     "data/online/countries.json",
@@ -138424,6 +139894,12 @@
    "fr": "Vapeur brûlante",
    "where": [
     "data/enemies/geysire.json"
+   ]
+  },
+  {
+   "fr": "Vaporine",
+   "where": [
+    "data/enemies/vaporine.json"
    ]
   },
   {
@@ -138562,7 +140038,8 @@
   {
    "fr": "Ventouse",
    "where": [
-    "data/enemies/lampriole.json"
+    "data/enemies/lampriole.json",
+    "data/enemies/siphon.json"
    ]
   },
   {
@@ -140567,6 +142044,12 @@
    ]
   },
   {
+   "fr": "Voile de cendre",
+   "where": [
+    "data/enemies/cendreuse.json"
+   ]
+  },
+  {
    "fr": "Voile psychique ({0}) : rien ne le blesse. À son flash, {1} miroirs tenus lui renvoient son regard et l'aveuglent.",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -140871,6 +142354,12 @@
    ]
   },
   {
+   "fr": "Volant lâché",
+   "where": [
+    "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
    "fr": "volants",
    "where": [
     "server/site/communaute.js"
@@ -140965,9 +142454,21 @@
    ]
   },
   {
+   "fr": "Volée de braises",
+   "where": [
+    "data/enemies/braisillon.json"
+   ]
+  },
+  {
    "fr": "Volée de lunes",
    "where": [
     "data/enemies/fileuse_orbites.json"
+   ]
+  },
+  {
+   "fr": "Volée de nacre",
+   "where": [
+    "data/enemies/ammonite_reine.json"
    ]
   },
   {
@@ -153229,6 +154730,13 @@
    ]
   },
   {
+   "fr": "Écailles de rouille",
+   "where": [
+    "data/enemies/rongefer.json",
+    "data/enemies/rouillard.json"
+   ]
+  },
+  {
    "fr": "Écailles des profondeurs",
    "where": [
     "data/achievements/achievements.json"
@@ -154255,6 +155763,12 @@
    ]
   },
   {
+   "fr": "Éclatement",
+   "where": [
+    "data/enemies/bullefonte.json"
+   ]
+  },
+  {
    "fr": "Éclats",
    "where": [
     "data/enemies/aurorax.json",
@@ -154575,6 +156089,8 @@
    "fr": "Écrasement",
    "where": [
     "data/enemies/echo_prime_sentinel.json",
+    "data/enemies/grand_piston.json",
+    "data/enemies/laminoir.json",
     "data/enemies/mere_vase.json",
     "data/enemies/prime_sentinel.json",
     "data/raids/asterion/jambe_droite/zone_8.json",
@@ -155461,6 +156977,18 @@
    ]
   },
   {
+   "fr": "Égout calme",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
+   "fr": "Égout en crue",
+   "where": [
+    "data/enemies/siphon.json"
+   ]
+  },
+  {
    "fr": "Égouttée",
    "where": [
     "data/enemies/fondeur.json"
@@ -155996,6 +157524,12 @@
    ]
   },
   {
+   "fr": "Éruption de crasse",
+   "where": [
+    "data/enemies/crassiere.json"
+   ]
+  },
+  {
    "fr": "Éruption du fleuve",
    "where": [
     "data/levels/pyralis_02.json"
@@ -156182,6 +157716,7 @@
    "where": [
     "data/enemies/anguillette.json",
     "data/enemies/eclairaie.json",
+    "data/enemies/murene_cuivre.json",
     "data/enemies/phenix.json",
     "ui/screens/AdminCreations.cpp",
     "ui/studio/StudioCanvas.cpp"
@@ -156191,6 +157726,18 @@
    "fr": "Étincelles autour de la traînée",
    "where": [
     "ui/screens/AdminCreations.cpp"
+   ]
+  },
+  {
+   "fr": "Étincelles d'enclume",
+   "where": [
+    "data/enemies/marteleur.json"
+   ]
+  },
+  {
+   "fr": "Étincelles folles",
+   "where": [
+    "data/enemies/fusiblette.json"
    ]
   },
   {
@@ -156364,6 +157911,12 @@
    "fr": "Évent fermé",
    "where": [
     "ui/online/RaidHud.cpp"
+   ]
+  },
+  {
+   "fr": "Éventail brûlant",
+   "where": [
+    "data/enemies/purgeoir.json"
    ]
   },
   {

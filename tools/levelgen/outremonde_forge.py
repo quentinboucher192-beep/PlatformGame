@@ -569,7 +569,8 @@ def _poser_noyee(S, g, liens, domes, seches, grille, rng):
 
     for a, b, c, d in rects("r"):
         L.solid(a, b, c, d, G.ROCK)
-    for a, b, c, d in rects("l"):
+    S.laves = rects("l")  # what peupler_lave fills (the creatures that swim in the lava)
+    for a, b, c, d in S.laves:
         L.liquid(a, c, b, d, "lava")
     R.take(X0, Y0, x1, F)
     voisins = {}
@@ -673,8 +674,61 @@ def _haut(S):
             S.eclats(last[0], last[1], last[2] - 1.5, 3)
 
 
+# ------------------------------------------------------------------------------------------------------ the beasts' arenas
+# Les quatre champions et les cinq seigneurs des lieux de la Forge (tools/contentgen/outremonde_forge_boss.py) : chacun dans
+# une salle d'une case de la région, l'arène du champion des Racines (outremonde_salles.arene_de_bete : toute la salle, sa
+# carapace, trois leviers à minuterie, l'alcôve et sa récompense), bâtie ici avec la roche et les grilles de la Forge. Son sol
+# est de scorie : aucune fosse de lave où la bête marche (la lave la prendrait). Salle -> (type, variante) : les tables
+# CHAMPION, CHAMPIONS et SEIGNEURS de outremonde_salles.py, entrée « forge ».
+ARENES = {  # room id -> ("champion"|"seigneur", variante): nine rooms of the suite from row 290 to 342, each with 56 tiles
+    # of floor free from wall to wall (an arena of 32 and its branches), no hole, and nothing delivered in it (the rooms of
+    # outremonde_*_livres.txt keep their secrets and mechanisms where they are)
+    "r8_290": ("champion", 1), "r0_298": ("seigneur", 1), "r3_307": ("champion", 2), "r0_312": ("seigneur", 2),
+    "r2_317": ("champion", 3), "r9_321": ("seigneur", 3), "r-5_324": ("champion", 4), "r3_336": ("seigneur", 4),
+    "r-8_342": ("seigneur", 5),
+}
+
+
+class _KForge:
+    """Le contexte du catalogue (G.K) pour une arène de la Forge : sa roche et ses grilles, et une fiche sans les règles de
+    tirage des Racines (la salle est choisie ici, pas tirée)."""
+
+    def __init__(self, G):
+        self._K, self.ROCK, self.BRANCH = G.K, G.ROCK, G.BRANCH
+
+    def __getattr__(self, nom):
+        return getattr(self._K, nom)
+
+    def fiche(self, R, mecanique="", *, recompense, mortelle=False, ferme=False):
+        R.noms = self._K.passages(R)
+
+
+def arene(R, G):
+    """L'arène de la bête de la salle R (ARENES)."""
+    import outremonde_salles as OS
+    genre, v = ARENES[R.id]
+    K = _KForge(G)
+    if genre == "champion":
+        nom, large, haut, gain, vol, haute = (OS.CHAMPION[ID], 26, 15, "cle", False, False) if v == 1 else OS.CHAMPIONS[ID][v]
+        basses = v == 1 or not vol
+    else:
+        nom, large, haut, gain, vol = OS.SEIGNEURS[ID][v]
+        basses, haute = not vol, vol
+    avant = len(G.L.data["objects"])
+    OS.arene_de_bete(K, R, nom, large, haut, [gain], gain, vol=vol, basses=basses, haute=haute)
+    for o in G.L.data["objects"][avant:]:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/pyralis_boss.ogg"  # la musique des boss de la Forge (l'antre du Fondeur)
+    for i in range(1 + R.cases[0] * 3):
+        G.L.light(R.X0 + 5 + i * 10, R.Y0 + 5 + (i % 3) * 7, LAVE, 110, 0.22)
+    G.L.emitter(R.X0, R.Y0, R.x1, R.F, BRAISE, 1.4)
+    R.forge = None  # peupler : la bête seule
+
+
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
+    if R.id in ARENES:
+        return arene(R, G)
     S = _Salle(R, G)
     S.poches = []
     lettre, cle = _plan(R, G)
@@ -748,8 +802,10 @@ def peupler(R, G, m):
     rest flying over the lava. The Creusard and the Lingotière want room around them, the Roulebande a plateau far from
     the pits (docs/OUTREMONDE.md « La Forge noyée ») ; one Croquepalan at most (it steals a power)."""
     S = getattr(R, "forge", None)
-    if S is None or S.noyee:  # nothing lives in the lava of a drowned room
+    if S is None:
         return 0
+    if S.noyee:  # the drowned room: only what swims in the lava (the second wave)
+        return _peupler_noyee(R, G, S)
     L = G.L
     rng = random.Random("forge peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
@@ -795,7 +851,81 @@ def peupler(R, G, m):
             croque = croque or kind == "croquepalan"
             pose(kind, x, y, 3)
             poses += 1
-    return poses
+    return poses + _seconde_vague(R, G, S, pris, larges, petits, air)
+
+
+# The second wave (tools/contentgen/outremonde_forge_creatures.py): eleven creatures more, and the big ones of the first
+# wave more often. Drawn after the first with their own draw: no creature placed before moves.
+VAGUE_SOL = ("fondelle", "fondelle", "machelot", "machelot", "enclumot", "rivelame", "rivelame", "coquefer", "tuyaulin")
+VAGUE_AIR = ("cendreuse", "crochetier", "braisillon")
+VAGUE_LAVE = ("bullefonte", "nagefonte", "nagefonte", "braisillon")
+GROS = ("lingotiere", "creusard", "roulebande")
+
+
+def _seconde_vague(R, G, S, pris, larges, petits, air):
+    """One creature more on the ground (two in a room of several cells), a big one of the first wave on a free island one
+    time in two or so; one more in the air; one in a pool of lava deep enough to swim in."""
+    L = G.L
+    rng = random.Random("forge peuple 2 " + R.id)
+    n = 0
+
+    def loin(x, y):
+        return all(abs(x - a) >= 5 or abs(y - b) >= 3 for a, b in pris)
+
+    def pose(kind, x, y, patrol):
+        nonlocal n
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
+        pris.append((x, y))
+        n += 1
+
+    plusieurs = R.cases[0] * R.cases[1] > 1
+    for _ in range(1 + plusieurs):
+        # a big one of the first wave: an island of 6 tiles with 6 of room above it is enough for the Lingotière and the
+        # Creusard (1.5 tiles wide), 9 for the Roulebande
+        libres = [i for i in larges + petits if i[1] - i[0] >= 6 and loin((i[0] + i[1]) / 2, i[2]) and S.libre(i[0], i[2] - 6, i[1], i[2])]
+        if libres and rng.random() < 0.45:
+            x0, x1, y = rng.choice(libres)
+            # the Roulebande, the rarest (17 in the first wave), on any island of 9 tiles, one time in two
+            kind = rng.choice(GROS + ("roulebande",) if x1 - x0 >= 9 else GROS[:2])
+            pose(kind, (x0 + x1) / 2, y, 0 if kind != "roulebande" else 2)
+            continue
+        spots = [p for p in petits + larges if loin((p[0] + p[1]) / 2, p[2])]
+        if spots:
+            x0, x1, y = rng.choice(spots)
+            kind = rng.choice(VAGUE_SOL)
+            pose(kind, (x0 + x1) / 2, y, 0 if kind == "tuyaulin" else max(0, (x1 - x0 - 2) // 2))
+    # the Roulebande, the rarest of the first wave (17 in 806 rooms): an island of 6 tiles is enough for it (40 px, two tiles
+    # of patrol), one room in two
+    plateaux = [i for i in larges + petits if i[1] - i[0] >= 6 and loin((i[0] + i[1]) / 2, i[2]) and S.libre(i[0], i[2] - 3, i[1], i[2])]
+    if plateaux and rng.random() < 0.5:
+        x0, x1, y = rng.choice(plateaux)
+        pose("roulebande", (x0 + x1) / 2, y, 2)
+    libres = [q for q in air if loin(*q)]
+    if libres:
+        pose(rng.choice(VAGUE_AIR), *rng.choice(libres), 3)
+    bains = [(x0, x1, y) for x0, x1, y in S.fosses if x1 - x0 >= 4 and R.F - y >= 3 and loin((x0 + x1) / 2, y + 2)]
+    if bains:
+        x0, x1, y = rng.choice(bains)
+        pose(rng.choice(VAGUE_LAVE[:3]), (x0 + x1) / 2, y + 2, max(0, (x1 - x0 - 3) // 2))
+    return n
+
+
+def _peupler_noyee(R, G, S):
+    """The drowned room: 2 to 4 creatures that swim (the Bullefonte, the Nagefonte, the Braisillon), in the widest
+    passages of lava, far from one another; none in a dome of air (where the suit fills again)."""
+    rng = random.Random("forge peuple noyee " + R.id)
+    veut = min(4, 2 + (R.cases[0] * R.cases[1] > 1) + (rng.random() < 0.5))
+    pris, n = [], 0
+    bains = [(a, b, c, d) for a, b, c, d in getattr(S, "laves", []) if c - a >= 4 and d - b >= 3]
+    for a, b, c, d in rng.sample(bains, len(bains)):
+        if n >= veut:
+            break
+        x, y = (a + c) / 2, d - 0.5
+        if all(abs(x - u) >= 8 or abs(y - v) >= 5 for u, v in pris):
+            G.L.enemy(rng.choice(VAGUE_LAVE), x, y, patrol_tiles=max(0, (c - a - 3) // 2), face_left=rng.random() < 0.5)
+            pris.append((x, y))
+            n += 1
+    return n
 
 
 # ------------------------------------------------------------------------------------------------------------ the den

@@ -1,0 +1,221 @@
+{
+  "format": "cosmic.enemy",
+  "id": "chaudronnier",
+  "name": "Le Chaudronnier",
+  "description": "Une chaudière debout qui a pris un marteau de forge : chaque coup fait trembler les tuyaux, et ses escarbilles brûlent longtemps.",
+  "family": "miniboss",
+  "animation": "animations/chaudronnier.json",
+  "size": [
+    46,
+    58
+  ],
+  "scale": 1.0,
+  "hp": 70,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 170,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_marteau",
+      "name": "Coup de marteau",
+      "type": "slam",
+      "damage": 3,
+      "range": 130,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "knockback": 260,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "escarbilles",
+      "name": "Escarbilles",
+      "type": "cloud_shot",
+      "damage": 3,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_gueule",
+      "attackAnim": "gueule",
+      "projectileSpeed": 320,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.8,
+      "radius": 44,
+      "duration": 3.0,
+      "look": "ash",
+      "origin": [
+        10,
+        -40
+      ],
+      "knockback": 160,
+      "projectile": "ember",
+      "projectileRadius": 5,
+      "hitEffect": "fire_burst",
+      "burn": 2.0
+    },
+    {
+      "id": "chute_de_chaudiere",
+      "name": "Chute de chaudière",
+      "type": "leap",
+      "damage": 4,
+      "range": 540,
+      "telegraph": 0.585,
+      "active": 1.4,
+      "recover": 0.7,
+      "cooldown": 2.73,
+      "telegraphAnim": "telegraph_saut",
+      "attackAnim": "saut",
+      "minRange": 60,
+      "projectileSpeed": 240,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 280,
+      "stun": 0.7,
+      "weight": 2.0
+    },
+    {
+      "id": "pluie_de_scories",
+      "name": "Pluie de scories",
+      "type": "rain",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_gueule",
+      "attackAnim": "gueule",
+      "projectileSpeed": 240,
+      "count": 6,
+      "spread": 44,
+      "lead": 0.8,
+      "rainHeight": 120,
+      "knockback": 150,
+      "warningEffect": "eruption_warning_fire",
+      "projectile": "ember",
+      "projectileRadius": 5,
+      "hitEffect": "fire_burst",
+      "burn": 2.4
+    },
+    {
+      "id": "purge_brulante",
+      "name": "Purge brûlante",
+      "type": "laser",
+      "damage": 3,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_purge",
+      "attackAnim": "purge",
+      "laserLength": 260,
+      "sweepDegrees": -40,
+      "origin": [
+        20,
+        -30
+      ],
+      "beamWidth": 16,
+      "knockback": 200,
+      "color": "#ffb35a",
+      "beamTexture": "flame",
+      "burn": 2.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffb35a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_conduits.wav",
+    "alert": "sounds/roar_conduits.wav"
+  },
+  "boss": {
+    "title": "LE CHAUDRONNIER, MARTEAU DES CONDUITS",
+    "barColor": "#ffb35a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Feu couvé",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_marteau",
+          "escarbilles",
+          "chute_de_chaudiere"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffb35a"
+      },
+      {
+        "name": "Chauffé à blanc",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_marteau",
+          "escarbilles",
+          "chute_de_chaudiere",
+          "pluie_de_scories",
+          "purge_brulante"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Chaudronnier rougit : ses scories pleuvent !",
+        "lightColor": "#ff7a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "conduits"
+}

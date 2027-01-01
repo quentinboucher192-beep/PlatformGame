@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "braisillon",
+  "name": "Braisillon",
+  "description": "Un papillon de braise aux ailes de cendre fine. Il vole en essaim au ras de la lave et lâche ses étincelles en éventail, puis pique.",
+  "family": "flying",
+  "animation": "animations/braisillon.json",
+  "size": [
+    20,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 99,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 315,
+  "attackRange": 300,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 85,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "volee_de_braises",
+      "name": "Volée de braises",
+      "type": "spread",
+      "damage": 1,
+      "range": 325,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 26,
+      "origin": [
+        6,
+        -6
+      ],
+      "burn": 1.2,
+      "projectile": "ember",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "lead": 0.85
+    },
+    {
+      "id": "pique_de_braise",
+      "name": "Piqué de braise",
+      "type": "dive",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_pique",
+      "attackAnim": "pique",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 50,
+      "lead": 0.5,
+      "knockback": 160,
+      "sound": "sounds/dash.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff7a3a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "forge"
+}

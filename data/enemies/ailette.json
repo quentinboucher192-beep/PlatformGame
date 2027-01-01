@@ -1,0 +1,101 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ailette",
+  "name": "Ailette",
+  "description": "Un ventilateur d'aération qui a appris à voler : ses pales soufflent un vent qui repousse et charrie des écrous, et elles coupent de près.",
+  "family": "flying",
+  "animation": "animations/ailette.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 300,
+  "attackRange": 146,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 76,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "souffle_d_ailette",
+      "name": "Souffle d'ailette",
+      "type": "gust",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 1.6,
+      "recover": 0.52,
+      "cooldown": 2.21,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "pull": 90,
+      "duration": 1.6,
+      "burstInterval": 0.5,
+      "count": 1,
+      "spread": 10,
+      "projectileSpeed": 170,
+      "knockback": 160,
+      "projectile": "ecrou",
+      "projectileRadius": 5,
+      "hitEffect": "block_sparks",
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "coup_de_pale",
+      "name": "Coup de pale",
+      "type": "melee",
+      "damage": 1,
+      "range": 24,
+      "telegraph": 0.35,
+      "active": 0.15,
+      "recover": 0.38,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph_coup_de_pale",
+      "attackAnim": "coup_de_pale",
+      "knockback": 190
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.5
+  },
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#6fc4ff",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "conduits"
+}

@@ -832,6 +832,11 @@ def batir(R, G):
         choix = [g for g in GENRES if g not in voisins] or list(GENRES)
         genre = choix[S.rng.randrange(len(choix))]
     _genre[R.id] = genre
+    import outremonde_lacs_boss  # the bosses of the Lacs, their arenas (their genre drawn all the same: the neighbours keep theirs)
+    if R.id in outremonde_lacs_boss.SALLES:
+        R.lacs = None  # peupler lays nothing there: the boss alone
+        outremonde_lacs_boss.arene(R, G)
+        return
     if genre == "grotte" and R.id != plan["chemin"][0]:
         _niche_geante(S)
     coeur = cle in SECRETS
@@ -892,7 +897,8 @@ def peupler(R, G, m):
                 before = len(G.L.data["objects"])
                 G.foe(R, "plombeline", (x0 + x1) / 2, R.F, max(2, (x1 - x0) // 2 - 3))
                 n += len(G.L.data["objects"]) > before
-        return n
+        import outremonde_lacs_boss
+        return n + outremonde_lacs_boss.abysse(R, G, S)  # 2.241: more of them, and the swimmers of the Lacs
     rng = random.Random("lacs peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 10)
     pris = []  # (x, y): one creature a spot
@@ -971,6 +977,8 @@ def peupler(R, G, m):
                 continue  # 80 px from any wall
             cheffe = cheffe or kind == "bercelame"
             pose(kind, x, y, 3)
+    import outremonde_lacs_boss  # 2.241: the new creatures of the Lacs, in the place of some already drawn
+    outremonde_lacs_boss.nouvelles(R, G, S, debut)
     return n
 
 

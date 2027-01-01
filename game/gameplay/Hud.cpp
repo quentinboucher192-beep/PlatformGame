@@ -864,8 +864,10 @@ void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool key
         x += size + S(18);
     }
     TextStyle cs = style(ui, k * 18, carried >= slots ? ui.theme().warm : ui.theme().textDim, FontFace::Bold, Align::Left);
-    cs.shadow = true;  // readable over the level
-    ui.text().draw(std::to_string(carried) + " / " + std::to_string(slots), {x, y + size * 0.5f - S(11)}, cs);
+    const std::string count = std::to_string(carried) + " / " + std::to_string(slots);
+    const Vec2 at{x, y + size * 0.5f - S(11)}, cz = ui.text().measure(count, cs.face, cs.size);
+    art.panel(Rect{at.x - S(6), at.y - S(3), cz.x + S(12), cz.y + S(6)}, S(8), {8, 12, 26, 190});  // readable over a bright decor
+    ui.text().draw(count, at, cs);
 }
 
 void Hud::drawTimer(UIContext& ui, GameWorld& w, const LevelRecord* record, Vec2 o, float k) {
