@@ -858,12 +858,13 @@ void Hud::drawPowersOf(UIContext& ui, const Player& p, Vec2 o, float k, bool key
     int carried = static_cast<int>(p.powers().size());
     for (int i = carried; i < slots; ++i) {
         Rect box{x, y, size, size};
-        art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 120});
+        art.panel(box.expanded(S(4)), S(10), {8, 12, 26, 190});  // dark enough that the platforms behind don't show through
         art.rim(box.expanded(S(4)), S(10), {140, 160, 185, 70}, S(1.5f));
         art.sprite("croix", box.center(), S(16) * 64.0f / 44.0f, {140, 160, 185, 70});  // its arms 44 px of 64
         x += size + S(18);
     }
     TextStyle cs = style(ui, k * 18, carried >= slots ? ui.theme().warm : ui.theme().textDim, FontFace::Bold, Align::Left);
+    cs.shadow = true;  // readable over the level
     ui.text().draw(std::to_string(carried) + " / " + std::to_string(slots), {x, y + size * 0.5f - S(11)}, cs);
 }
 
