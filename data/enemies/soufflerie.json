@@ -35,7 +35,7 @@
       "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
-      "cooldown": 2.4,
+      "cooldown": 2.0,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "projectile": "ember",
@@ -68,7 +68,7 @@
       "lungeSpeed": 560,
       "count": 1,
       "radius": 200,
-      "lead": 0.6,
+      "lead": 0.8,
       "knockback": 300,
       "sound": "sounds/fireball.wav",
       "weight": 2.0,
@@ -179,7 +179,7 @@
         "attacks": [
           "bouffee_de_braises",
           "pique_de_tuyere",
-          "coup_de_soufflet"
+          "nuee_de_cendre"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -193,8 +193,8 @@
         "attacks": [
           "bouffee_de_braises",
           "pique_de_tuyere",
-          "coup_de_soufflet",
-          "nuee_de_cendre"
+          "nuee_de_cendre",
+          "coup_de_soufflet"
         ],
         "speedMultiplier": 1.35,
         "cooldownMultiplier": 0.722,
