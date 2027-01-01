@@ -457,7 +457,7 @@ régions fermées à leur ouverture (Jardins, Archipel, Ciel, Cristal, Cœur), c
   `FICHIERS` en sont tirés). Sans bande neuve, le monde sort **identique** (régénéré et comparé).
 * **`GRANDES`** : une région y reçoit, sous sa grille, une bande tirée par `outremonde_grilles.py` (≈ 760 salles), un
   fichier par morceau de 24 rangs (`lacs_2`, `lacs_3`, `cite_2`…), les tuyaux entre deux morceaux avec leurs panneaux
-  (traduits). Livré : `{"cite": 760}` (fermée : rien ne change pour le joueur). Essai : `OM_GRANDES=lacs,cite`.
+  (traduits). Livré : `{"cite": 760}` (fermée : rien ne change pour le joueur). Essai : `OM_GRANDES=lacs,cite`. Depuis la 2.249, le module d'une région fermée demande lui-même sa bande (`GRANDE = 760` dans `outremonde_<id>.py`) : elle est bâtie dès que la région est dessinée (`--ouvrir <id>`, puis à son ouverture).
 * **`SUITES`** (essai seulement, `OM_SUITES=sables`) : la suite d'une région coincée, sous un rang de roche, et la
   **couture lointaine** (`coudre_loin`) qui la relie à une salle de sa région (une halte si elle a la place) ; les régions
   fermées, sous les suites, s'accrochent de même aux Lacs.

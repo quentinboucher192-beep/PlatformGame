@@ -2356,6 +2356,10 @@ COEUR, COEURE = 119, ("heart_stone", "braid_ledge")  # la première rangée du C
 # for each piece of RANGS_FICHIER rows), the same for all its creatures, mechanisms and progression (its module builds
 # them as any of its rooms).
 GRANDES = {"cite": 760, "lacs": 760}  # 2.243: les Lacs à 866 salles (bande sous leur grille, lacs_2 et lacs_3)
+# 2.249: a closed region's module asks for its band itself (GRANDE = 760 in outremonde_<id>.py): its session touches no line here
+for _m in (outremonde_cite, outremonde_jardins, outremonde_galeries, outremonde_archipel, outremonde_ciel, outremonde_cristal, outremonde_coeur):
+    if getattr(_m, "GRANDE", 0):
+        GRANDES.setdefault(_m.ID, _m.GRANDE)
 if os.environ.get("OM_GRANDES") is not None:  # essais : OM_GRANDES=lacs (ou vide : aucune) — jamais pour une livraison
     GRANDES = {k: GRANDES.get(k, 760) for k in os.environ["OM_GRANDES"].split(",") if k}
 RANGS_FICHIER = 24  # ≈ 300 rooms a file (the limit of 430 a file: § 3)
@@ -5378,7 +5382,8 @@ if "--freeze" in sys.argv or lost:  # after the world: a save that fails leaves 
         f.writelines("%s\n" % i for i in sorted(rename[o] for o in garnis))
 if proofs:
     with open(proofs, "w", encoding="utf-8") as f:
-        json.dump({"salles": {m["id"]: {"type": m.get("type"), "variante": m.get("variante"), **renamed(K.preuves(rooms[m["id"]]))}
+        json.dump({"salles": {m["id"]: {"type": m.get("type"), "variante": m.get("variante"), **renamed(K.preuves(rooms[m["id"]])),
+                                        **({"lecon": rooms[m["id"]].lecon} if getattr(rooms.get(m["id"]), "lecon", None) else {})}
                               for m in meta_rooms if "type" in m or (m["id"] in rooms and rooms[m["id"]].preuves["preuves"])}}, f, ensure_ascii=False, indent=1)
 for release, rs in sorted(reservees.items()):
     if rs:
