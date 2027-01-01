@@ -3113,7 +3113,7 @@ def main():
                             ("ciel", ciel() + outremonde_ciel_faune.tous() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
                             ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
                             ("jardins", jardins() + [jardinier_renverse()]),
-                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + [tisseur_poussiere()] + outremonde_galeries_boss.tous())):
+                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + outremonde_galeries_boss.tous() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

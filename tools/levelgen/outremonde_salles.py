@@ -200,10 +200,13 @@ class K:
         impose = nom == "halte"  # elle vient avec sa balise, on ne la tire pas : ni part, ni distance de variante
         # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
         # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
-        arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
-        # 1er janvier : la Cité des engrenages a ses propres boss (outremonde_cite.BOSS), tirés après ceux des autres régions ;
-        # leurs arènes non plus ne se comptent ni en signature ni en part (sinon la règle 3 les refuse toutes, en silence).
-        arene = arene or (nom in ("champion", "seigneur") and self.region(r) in ARENES_PROPRES)
+        arene = nom in ("champion", "seigneur") and self.region(r) in ARENES_PROPRES  # (les Conduits, l'Archipel)
+        # 1er janvier : les arènes des Jardins à l'envers sont celles de leurs propres bêtes (outremonde_jardins.BOSS), dans
+        # leur terre et leurs treilles : venues après toutes les autres régions, la signature les refuserait partout
+        arene = arene or (nom in ("champion", "seigneur") and self.region(r) == "jardins")
+        arene = arene or nom in ("champion", "seigneur") and self.region(r) == "coeur"  # 1er janvier : ses dix bêtes à elle
+        # 1er janvier : celles des Galeries non plus (outremonde_galeries.BOSS, après les Sables et les Conduits)
+        arene = arene or nom in ("champion", "seigneur") and self.region(r) == "galeries"
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
@@ -5042,15 +5045,20 @@ SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28,
 # 1er janvier : l'Archipel des lunes à dix boss (tools/contentgen/outremonde_archipel_boss.py) ; leurs arènes sont posées par le
 # module de la région (outremonde_archipel.BOSS), dans les salles qu'il choisit.
 CHAMPION["archipel"] = "bouc_meteore"
-CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "cle", False, False),
+CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "coeur", False, False),
                          4: ("albatros_orbite", 30, 18, "coeur", True, False)}
 SEIGNEURS["archipel"] = {1: ("mere_marees", 30, 18, "coeur", False), 2: ("veilleur_eclipse", 30, 18, "cle", True),
                          3: ("grand_cometaire", 30, 16, "coeur", False), 4: ("avaleur_astres", 28, 16, "cle", False),
                          5: ("roi_selenite", 28, 18, "coeur", False)}
+# 1er janvier: the regions whose arenas are chosen by their own module's plan (one beast per variant and per region): the
+# rules of the draw that count over the whole world (signature, share: rules 3 and 4) do not judge them. A region of its
+# own module adds itself here (the Archipel des lunes: from the Sables on, the signatures of the catalogue's arenas are
+# all taken twice, and the final pass of the world would refuse every one of its nine arenas).
+ARENES_PROPRES = {"conduits", "archipel"}
 # 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
 # la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
 CHAMPION["ciel"] = "figure_proue"
-CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "cle", False, False),
+CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "coeur", False, False),
                      4: ("sainte_barbe", 30, 16, "coeur", False, False)}
 SEIGNEURS["ciel"] = {1: ("timonier", 28, 16, "coeur", False), 2: ("albatros", 30, 18, "cle", True),
                      3: ("noeud_coulant", 28, 16, "coeur", False), 4: ("lanterne_mere", 28, 18, "cle", False),
@@ -5063,14 +5071,27 @@ CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("
 SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
                         3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
                         5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les Cavernes de cristal à dix boss (tools/contentgen/outremonde_cristal_boss.py) ; leurs arènes sont posées par
+# le module de la région (outremonde_cristal.BOSS), dans les salles qu'il choisit. La Miroitière, le Chandelier et le
+# Kaléidoscope volent. Bâtie après les autres régions, ni signature ni part ne comptent ses arènes (ARENES_PROPRES).
+ARENES_PROPRES.add("cristal")
+CHAMPION["cristal"] = "facetteur"
+CHAMPIONS["cristal"] = {2: ("miroitiere", 30, 18, "coeur", True, True), 3: ("geode_mere", 30, 15, "coeur", False, False),
+                        4: ("chandelier", 30, 18, "coeur", True, True)}
+SEIGNEURS["cristal"] = {1: ("dame_reflets", 28, 16, "coeur", False), 2: ("rayonneur", 28, 16, "cle", False),
+                        3: ("plasmere", 30, 18, "coeur", False), 4: ("druse_roi", 30, 16, "cle", False),
+                        5: ("kaleidoscope", 30, 18, "coeur", True)}
 # 1er janvier : les Galeries de poussière à dix boss (tools/contentgen/outremonde_galeries_boss.py) ; leurs arènes sont posées
 # par le module de la région (outremonde_galeries.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
 CHAMPION["galeries"] = "mante_cendre"
 CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: ("scutigere", 30, 14, "coeur", False, False),
-                         4: ("veuve_suie", 28, 18, "cle", True, False)}
+                         4: ("veuve_suie", 28, 18, "coeur", True, False)}
 SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
                          3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
                          5: ("mangelampe", 30, 16, "coeur", False)}
+# 1er janvier: Le Ciel des épaves chooses its arenas itself (outremonde_ciel.BOSS, from the tree): neither signature nor share
+# counts them (ARENES_PROPRES).
+ARENES_PROPRES.add("ciel")
 # 1er janvier : le Cœur de l'Outremonde (tools/contentgen/outremonde_coeur_boss.py ; posés par outremonde_coeur.BOSS) : Le Grand
 # Nœud, L'Artère vive (elle vole), La Chambre close, La Navette d'or (elle vole) ; La Grande Valve (sa crue de sang), Le Caillot
 # (il vole), Le Ventricule, La Redite-Mère (ses doubles), La Tresseuse.
@@ -5080,7 +5101,7 @@ CHAMPIONS["coeur"] = {2: ("artere_vive", 30, 18, "coeur", True, False), 3: ("cha
 SEIGNEURS["coeur"] = {1: ("grande_valve", 30, 18, "coeur", False), 2: ("caillot", 30, 18, "cle", True),
                       3: ("ventricule", 28, 18, "coeur", False), 4: ("redite_mere", 28, 16, "cle", False),
                       5: ("tresseuse", 30, 16, "coeur", False)}
-ARENES_PROPRES = {"cite"}  # 1er janvier : les régions dont le module pose les arènes (interdit : ni signature ni part)
+ARENES_PROPRES.add("cite")  # 1er janvier : la Cité pose ses arènes, tirées après les autres régions (ni signature ni part)
 # La Cité des engrenages (fermée, prête à ouvrir) : ses quatre champions et ses cinq seigneurs des lieux
 # (tools/contentgen/outremonde_cite_boss.py) ; leurs arènes sont posées par le module de la région (outremonde_cite.BOSS), dans
 # les salles qu'il choisit d'après l'arbre (aucun id de salle : la région sera tirée de nouveau à sa place finale).

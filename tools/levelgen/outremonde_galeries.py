@@ -407,7 +407,32 @@ def _lecon(R, G, rng):
             _lichen(G, x + 2, y - 0.5)
             R.take(x - 1, y - 4, x + 5, y + 1)
             R.galeries_lecon.append(("leurrette", x + 2, y - 3))
+        else:  # a crowded third: a lower beam, nearer the middle; else in the air (a Leurrette flies: no beam needed)
+            spots = [(x, y) for y in range(F - 5, F - 12, -1) for x in range(R.X0 + 6, R.x1 - 10)
+                     if (lo <= x < hi or abs(x - (lo + hi) // 2) <= tiers) and R.free(x - 1, y - 4, x + 5, y + 1)]
+            if spots:
+                x, y = min(spots, key=lambda p: (abs(p[0] + 2 - (lo + hi) // 2), -p[1]))
+                L.oneway(x, x + 4, y, SOIE)
+                _lichen(G, x + 2, y - 0.5)
+                R.take(x - 1, y - 4, x + 5, y + 1)
+                R.galeries_lecon.append(("leurrette", x + 2, y - 3))
+            else:
+                air = [(x, y) for y in range(F - 4, R.Y0 + 3, -1) for x in range(R.X0 + 4, R.x1 - 4) if R.free(x - 1, y - 2, x + 2, y + 1)]
+                if air:
+                    x, y = min(air, key=lambda p: (abs(p[0] - (lo + hi) // 2), abs(p[1] - (F - 7))))
+                    R.take(x - 1, y - 2, x + 2, y + 1)
+                    R.galeries_lecon.append(("leurrette", x, y))
+    if _sans_veilleur(R):  # no beam for the watcher either: in the air, the free place nearest the middle
+        air = [(x, y) for y in range(F - 6, R.Y0 + 3, -1) for x in range(R.X0 + 6, R.x1 - 6) if R.free(x - 2, y - 3, x + 3, y + 1)]
+        if air:
+            x, y = min(air, key=lambda p: (abs(p[0] - mid), abs(p[1] - (F - 10))))
+            R.take(x - 2, y - 3, x + 3, y + 1)
+            R.galeries_lecon.insert(0, ("phalenuit", x, y))
     _tas(R, G, rng, 2)
+
+
+def _sans_veilleur(R):
+    return not any(k == "phalenuit" for k, _, _ in R.galeries_lecon)
 
 
 def _ambiance(R, G, rng):
@@ -471,6 +496,8 @@ def batir(R, G):
         _vus.clear()
         _ou.clear()
     _vus.add(R.id)
+    if os.environ.get("OM_GALERIES_BOSS") and any(R.id in salles for salles in plan["boss"].values()):
+        print("galeries : bâtir %s (fiche %s, %d déjà placés)" % (R.id, (getattr(R, "fiche", None) or {}).get("type"), len(_ou)))
     for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
         if R.id in salles and quoi not in _ou and _arene(R, G, quoi):
             _ou[quoi] = R.id

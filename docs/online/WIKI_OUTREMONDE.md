@@ -222,15 +222,18 @@ compte ni Internet, rien ne change dans le jeu. Route, limites et stockage : `AP
 | Planche d'images des fiches (`outremonde-fiches-art.js`, 72 images) | 147 Ko | 110 Ko |
 | Paquet du Worker entier (`wrangler deploy --dry-run`) | 4 026 Kio | 1 176 Kio |
 
-Sprites animés (mesurés à la 2.248, 280 créatures dont 67 gardiens : 818 clips, 2 424 images, 303 petites planches) :
+Sprites animés (mesurés le 1er janvier 2027 à la 2.249, les treize régions à dix boss : 1 332 clips, 3 918 images) :
 
 | | Taille | gzip |
 |---|---|---|
-| `outremonde-anims.js` (clips, formes, pouvoirs, mécaniques) | 230 Ko | 80 Ko |
-| `outremonde-anims-creatures.js` (213 créatures) | 353 Ko | 246 Ko |
-| `outremonde-anims-gardiens.js` (67 gardiens et leurs attaques) | 719 Ko | 539 Ko |
+| `outremonde-anims.js` (clips, formes, pouvoirs, mécaniques) | 339 Ko | 104 Ko |
+| `outremonde-anims-creatures.js` (les créatures) | 500 Ko | 350 Ko |
+| `outremonde-anims-gardiens.js` (gardiens, boss et leurs attaques) | 1 231 Ko | 921 Ko |
 | `outremonde-sprites.js` (le lecteur) | 7 Ko | 2 Ko |
-| **Total ajouté au Worker** | **1 309 Ko** | **869 Ko** |
+| **Total ajouté au Worker** | **2 077 Ko** | **1 377 Ko** |
+
+Le Worker porte les fichiers du site en morceaux de 512 Kio (`src/siteFiles.parts/`, écrits par `scripts/site-i18n.mjs`) :
+le pool de tests envoie chaque module en un seul message, et le site entier en un module approchait la limite (5,8 Mio).
 
 Une page ne charge que ce qu'elle montre (l'onglet Créatures : 583 Ko ; une fiche de gardien : 949 Ko). Les attaques des
 gardiens pèsent le plus (leurs images vont jusqu'à 176 × 128) ; chaque créature de plus ajoute 1 à 3 Ko, chaque gardien
