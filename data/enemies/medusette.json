@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "medusette",
+  "name": "Médusette",
+  "description": "Une petite méduse qui dérive : par moments elle n'est plus que de l'eau, et les coups la traversent. Ses aiguilles empoisonnent.",
+  "family": "flying",
+  "animation": "animations/medusette.json",
+  "size": [
+    14,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 315,
+  "attackRange": 250,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 85,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "aiguilles_de_medusette",
+      "name": "Aiguilles",
+      "type": "spread",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "aiguille_meduse",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "count": 2,
+      "spread": 20,
+      "lead": 0.85,
+      "origin": [
+        0,
+        4
+      ],
+      "projectileRadius": 4,
+      "knockback": 110,
+      "poison": 3.0,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a8e8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "phaseSeconds": 1.8,
+    "cycleSeconds": 4.8,
+    "telegraph": 0.6
+  },
+  "outremonde": "lacs"
+}

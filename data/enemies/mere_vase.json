@@ -1,0 +1,196 @@
+{
+  "format": "cosmic.enemy",
+  "id": "mere_vase",
+  "name": "La Mère-Vase",
+  "description": "Une bête de vase qui couve au fond des lacs : elle t'écrase de tout son poids, crache une boue qui colle et empoisonne, et sa marée de vase remplit le bas de la salle.",
+  "family": "miniboss",
+  "animation": "animations/mere_vase.json",
+  "size": [
+    60,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ecrasement",
+      "name": "Écrasement",
+      "type": "slam",
+      "damage": 3,
+      "range": 150,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 260,
+      "knockback": 250,
+      "poison": 5.0,
+      "weight": 4.0,
+      "sound": "sounds/golem_slam.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "crachat_de_vase",
+      "name": "Crachat de vase",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_crachat",
+      "attackAnim": "crachat",
+      "projectileSpeed": 320,
+      "gravity": 500,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.7,
+      "radius": 44,
+      "duration": 3.0,
+      "look": "poison",
+      "origin": [
+        18,
+        -30
+      ],
+      "knockback": 150,
+      "poison": 4.0,
+      "projectile": "boule_vase",
+      "projectileRadius": 7,
+      "hitEffect": "splash_water",
+      "sound": "sounds/slime_split.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "bond_de_vase",
+      "name": "Bond de vase",
+      "type": "leap",
+      "damage": 3,
+      "range": 540,
+      "telegraph": 0.55,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 2.93,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "minRange": 60,
+      "projectileSpeed": 240,
+      "lead": 0.9,
+      "leapTime": 0.75,
+      "knockback": 260,
+      "poison": 5.0,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "maree_de_vase",
+      "name": "Marée de vase",
+      "type": "flood",
+      "damage": 2,
+      "range": 2000,
+      "telegraph": 0.9,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 10.0,
+      "telegraphAnim": "telegraph_maree",
+      "attackAnim": "maree",
+      "duration": 3.5,
+      "height": 56,
+      "look": "tide"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#b8e05a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LA MÈRE-VASE, CELLE QUI COUVE AU FOND",
+    "barColor": "#b8e05a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "La vase dort",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "ecrasement",
+          "crachat_de_vase",
+          "bond_de_vase"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#b8e05a"
+      },
+      {
+        "name": "La vase monte",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "ecrasement",
+          "crachat_de_vase",
+          "bond_de_vase",
+          "maree_de_vase"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Mère-Vase se répand : monte sur les corniches, vite !",
+        "lightColor": "#7fa83a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

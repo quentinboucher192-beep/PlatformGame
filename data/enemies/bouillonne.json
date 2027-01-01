@@ -1,0 +1,89 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bouillonne",
+  "name": "Bouillonne",
+  "description": "Une source chaude qui bout sur la rive, la gueule ouverte dans son tuf : ses jets d'eau bouillante brûlent. Plonge pour éteindre la brûlure.",
+  "family": "turret",
+  "animation": "animations/bouillonne.json",
+  "size": [
+    20,
+    14
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 330,
+  "attackRange": 275,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "jet_bouillant",
+      "name": "Jet bouillant",
+      "type": "eruption",
+      "damage": 1,
+      "range": 275,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "eau_bouillante",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 50,
+      "stagger": 0,
+      "lead": 0.4,
+      "projectileRadius": 6,
+      "knockback": 150,
+      "burn": 2.0,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "splash_water",
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 0.5
+  },
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.5
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffb45a",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "lacs"
+}

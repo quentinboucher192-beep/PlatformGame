@@ -1,0 +1,188 @@
+{
+  "format": "cosmic.enemy",
+  "id": "tourbillonneur",
+  "name": "Le Tourbillonneur",
+  "description": "Mille poissons d'argent qui tournent autour d'un cœur de nacre : leur tourbillon t'aspire, leur remous te paralyse, et leurs écailles volent en spirale.",
+  "family": "miniboss",
+  "animation": "animations/tourbillonneur.json",
+  "size": [
+    48,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 75,
+  "contactDamage": 3,
+  "speed": 86,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_remous",
+      "name": "Coup de remous",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "stun": 0.7,
+      "weight": 4.0,
+      "sound": "sounds/slime_split.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "aspiration",
+      "name": "Aspiration",
+      "type": "vortex",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_aspiration",
+      "attackAnim": "aspiration",
+      "pull": 120,
+      "duration": 2.4,
+      "knockback": 260
+    },
+    {
+      "id": "ecailles_en_spirale",
+      "name": "Écailles en spirale",
+      "type": "spiral",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 240,
+      "arms": 4,
+      "spread": 14,
+      "burstInterval": 0.25,
+      "duration": 1.6,
+      "knockback": 130,
+      "projectile": "ecaille_tourbillon",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/enemy_shoot.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "courant_contraire",
+      "name": "Courant contraire",
+      "type": "gust",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.765,
+      "active": 2.0,
+      "recover": 0.9,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_courant",
+      "attackAnim": "courant",
+      "pull": 150,
+      "duration": 2.0,
+      "burstInterval": 0.5,
+      "count": 2,
+      "spread": 10,
+      "projectileSpeed": 260,
+      "knockback": 150,
+      "stun": 0.4,
+      "projectile": "ecaille_tourbillon"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fe8ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LE TOURBILLONNEUR, BANC D'ARGENT",
+    "barColor": "#7fe8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Le banc tourne",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_remous",
+          "aspiration",
+          "ecailles_en_spirale"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a39fab"
+      },
+      {
+        "name": "Le grand remous",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_remous",
+          "aspiration",
+          "ecailles_en_spirale",
+          "courant_contraire"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Tourbillonneur s'emballe : son courant te repousse contre les murs !",
+        "lightColor": "#7fe8ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}

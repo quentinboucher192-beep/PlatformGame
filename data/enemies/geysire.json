@@ -1,0 +1,211 @@
+{
+  "format": "cosmic.enemy",
+  "id": "geysire",
+  "name": "La Geysire",
+  "description": "Une source chaude qui a pris corps dans son tuf : elle t'ébouillante de près, fait jaillir l'eau bouillante sous tes pieds et souffle une vapeur qui brûle. Plonge : l'eau froide éteint la brûlure.",
+  "family": "miniboss",
+  "animation": "animations/geysire.json",
+  "size": [
+    44,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 79,
+  "contactDamage": 3,
+  "speed": 57,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ebouillantage",
+      "name": "Ébouillantage",
+      "type": "melee",
+      "damage": 3,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 230,
+      "burn": 3.0,
+      "weight": 4.0,
+      "sound": "sounds/inhale.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "jets_bouillants",
+      "name": "Jets bouillants",
+      "type": "eruption",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_jets",
+      "attackAnim": "jets",
+      "projectileSpeed": 360,
+      "count": 3,
+      "spread": 70,
+      "stagger": 0,
+      "lead": 0.6,
+      "knockback": 170,
+      "burn": 2.5,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "splash_water",
+      "projectile": "eau_bouillante",
+      "projectileRadius": 6,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "vapeur_brulante",
+      "name": "Vapeur brûlante",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 520,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_vapeur",
+      "attackAnim": "vapeur",
+      "projectileSpeed": 300,
+      "gravity": 480,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.7,
+      "radius": 44,
+      "duration": 2.6,
+      "look": "fire",
+      "origin": [
+        0,
+        -46
+      ],
+      "knockback": 140,
+      "burn": 2.0,
+      "projectile": "eau_bouillante",
+      "projectileRadius": 6,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav"
+    },
+    {
+      "id": "grandes_colonnes",
+      "name": "Grandes colonnes",
+      "type": "eruption",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.765,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_colonnes",
+      "attackAnim": "colonnes",
+      "projectileSpeed": 380,
+      "count": 5,
+      "spread": 90,
+      "stagger": 0.15,
+      "lead": 0.5,
+      "knockback": 190,
+      "burn": 2.5,
+      "warningEffect": "eruption_warning_spore",
+      "eruptionEffect": "splash_water",
+      "projectile": "eau_bouillante",
+      "projectileRadius": 6,
+      "hitEffect": "splash_water",
+      "sound": "sounds/inhale.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffb45a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_lacs.wav",
+    "alert": "sounds/roar_lacs.wav"
+  },
+  "boss": {
+    "title": "LA GEYSIRE, SOURCE BRÛLANTE",
+    "barColor": "#ffb45a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "L'eau qui fume",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "ebouillantage",
+          "jets_bouillants",
+          "vapeur_brulante"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffb45a"
+      },
+      {
+        "name": "La source bout",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "ebouillantage",
+          "jets_bouillants",
+          "vapeur_brulante",
+          "grandes_colonnes"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Geysire entre en ébullition : le sol crache partout !",
+        "lightColor": "#ffffff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "lacs"
+}
