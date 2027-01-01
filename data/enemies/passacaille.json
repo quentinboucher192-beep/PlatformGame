@@ -1,0 +1,102 @@
+{
+  "format": "cosmic.enemy",
+  "id": "passacaille",
+  "name": "Passacaille",
+  "description": "Un poids de fonte d'une horloge de clocher, descendu de sa chaîne sur trois pattes : il fonce droit sur toi, et blessé de moitié, il s'emballe.",
+  "family": "ground",
+  "animation": "animations/passacaille.json",
+  "size": [
+    18,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 57,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 315,
+  "attackRange": 160,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "ruee_du_diable",
+      "name": "Ruée du poids",
+      "type": "charge",
+      "damage": 2,
+      "range": 160,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 416,
+      "minRange": 30,
+      "knockback": 220,
+      "sound": "sounds/story_chain.wav",
+      "lead": 0.5
+    },
+    {
+      "id": "coup_de_brancard",
+      "name": "Coup de poids",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.0,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 190,
+      "sound": "sounds/story_tock.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 230,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.45
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "enrage": {
+    "hpRatio": 0.5,
+    "speedMultiplier": 1.6,
+    "cooldownMultiplier": 0.5,
+    "damageMultiplier": 1.0,
+    "tint": "#f07cff",
+    "anim": "rage"
+  },
+  "outremonde": "cite"
+}

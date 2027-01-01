@@ -478,6 +478,7 @@ TEST_CASE("outremonde bestiaire 2: the list — every creature of the whole worl
         // 2.236: the Ondoyelle, a mount of the Lacs, waits with them; 2.242: the Scorielle, the Forge's lava mount.
         const size_t n = std::string_view(id) == "lacs" || std::string_view(id) == "forge" ? 10
                          : std::string_view(id) == "coeur"                                  ? 30  // 1er janvier: 20 creatures, 9 bosses, its guardian
+                         : std::string_view(id) == "galeries"                               ? 30  // 1er janvier: 20 creatures, 9 bosses, the Tisseur
                                                                                             : 9;
         CHECK(l.size() == n);
         if (l.size() != n) continue;

@@ -24,12 +24,15 @@ tools/assetgen/characters/atelier_outremonde/cite/fiches) : chacune où sa fiche
 de tout mur, la Pavane et la Sarabande sur un long sol plat, jamais la Tocsine sans bêtes de sol près d'elle ni avec une
 Sarabande, le Quadrille au milieu d'un passage plat, loin des entrées.
 """
+import copy
+import os
 import random
 
 import outremonde_formes
 
 ID = "cite"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir cite to try it before)
+GRANDE = 760  # 800 salles par région: the band under its grid (outremonde.py, GRANDES), built as soon as the region is drawn
 # Its rows of the grid, from its first row (outremonde.py: CITE), 23 columns, the letters of GRID. 39 rooms, the den of
 # L'Horloge sans aiguilles (H) at the end, by a door on its side.
 GRILLE = [
@@ -388,13 +391,127 @@ def _region(G):
         # The Boomerang chargé: in the middle third of the way to the den (outremonde_tablettes.py, « milieu »).
         if chemin:
             _ordre["tablette"] = chemin[min(len(chemin) - 1, max(0, len(chemin) // 2))]
-        # The iron keys and their chests: one room in four a key, the next one in four its chest, by depth.
+        # The iron keys and their chests: one room in four a key, the next one in four its chest, by depth, in its grid; its
+        # band (800 salles par région, G.bande_neuve) a chest every 50 rooms at the end of a way, its key before it.
         roles = {}
-        autres = [r for r in salles if r != _ordre.get("tablette")]
+        neuve = getattr(G, "bande_neuve", lambda r: False)
+        autres = [r for r in salles if r != _ordre.get("tablette") and not neuve(r)]
         for i, r in enumerate(autres):
             roles[r] = ("cle", "coffre", None, None)[i % 4]
+        if hasattr(G, "progression_bande"):
+            bande = G.progression_bande(ID)
+            for r in bande["coffres"]:
+                roles[r] = "coffre"
+            for r in bande["cles"]:
+                roles[r] = "cle"
         _ordre["roles"] = roles
+        _ordre["boss"] = _boss_candidates(G, salles, chemin, roles, _ordre.get("tablette"))
+        _ordre["boutiques"] = _boutiques(G, salles, chemin, roles, _ordre.get("tablette"))
     return _ordre
+
+
+# ---------------------------------------------------------------------------------------- its bosses, Lumen's shops
+# The nine other bosses (tools/contentgen/outremonde_cite_boss.py), each in the arena of its room type (outremonde_salles
+# champion and seigneur, their entry « cite »), spread along the region, its band included: the rooms are chosen from the
+# tree (never from a place: the region moves when it opens).
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
+BOUTIQUE = 100    # a shop of Lumen (om_marchand « epicerie ») for about that many rooms of the band, next to a balise
+LUMEN = "Lumen vend aussi ici : mêmes articles qu'au Seuil, au même tarif. Les éclats sont la monnaie."
+
+_ou = {}     # boss (type, variant) -> its room, in this pass of the world
+_vus = set() # the rooms built in this pass
+_genre = {}  # room -> "arene" or "boutique"
+
+
+def _libres(G, salles, chemin, roles, tablette):
+    """The rooms of one cell of the whole region (its band too) nothing else is kept in, by depth."""
+    pris = set(chemin) | {r for r, v in roles.items() if v} | {tablette}
+    return [r for r in salles if G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+            and not getattr(G.rooms[r], "couture", None)]
+
+
+def _boss_candidates(G, salles, chemin, roles, tablette):
+    """{(type, variant): [rooms]}: the free rooms of one cell cut in nine stretches from the entrance to the far end, each
+    boss its stretch (from a third into it, then the next one), tried in the order the rooms are built: the first one its
+    arena fits in takes it."""
+    libres = _libres(G, salles, chemin, roles, tablette)
+    out, n = {}, len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
+
+
+def _boutiques(G, salles, chemin, roles, tablette):
+    """The rooms that may hold a shop of Lumen: in the band, one cell, next to a balise, one list for each hundred rooms of
+    the band, by depth (the first that has room takes it)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    bande = [r for r in _libres(G, salles, chemin, roles, tablette) if neuve(r)
+             and any(n in G.balises for n in G.way.get(r, ()))]
+    n = max(1, sum(1 for r in salles if neuve(r)) // BOUTIQUE) if bande else 0
+    return [bande[len(bande) * i // n:len(bande) * (i + 1) // n] for i in range(n)]
+
+
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « cite »), laid as the catalogue
+    lays it, in the region's stone; False, all as before, if it does not fit. Built, it is judged as K.verifier will judge it
+    once the world is made: a fault, and it is undone here, the boss going on to its next room."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, getattr(K, "essai", None)
+    K.ROCK, K.BRANCH, K.essai = G.ROCK, G.BRANCH, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde cite boss %s %s %d" % (R.id, kind, v))
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_CITE_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("cite : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/pyralis_boss.ogg"  # L'Horloge sans aiguilles's: the music of the Cité's bosses
+    for k in range(2):
+        L.light(R.X0 + 8 + k * (R.x1 - R.X0 - 16), R.Y0 + 6, REVERBERE, 120, 0.1)
+    L.emitter(R.X0, R.Y0, R.x1, R.F, SUIE, 0.6)
+    return True
+
+
+def _boutique(S):
+    """A shop of Lumen (om_marchand « epicerie », as the etal of the catalogue): 14 tiles of floor, street lamps, its sign.
+    False if the floor has no room."""
+    R, L, F, T = S.R, S.L, S.R.F, S.T
+    xs = [x for x in range(R.X0 + 3, R.x1 - 17) if R.free(x - 1, F - 7, x + 15, F)]
+    if not xs:
+        return False
+    mid = (R.X0 + R.x1) / 2
+    x = min(xs, key=lambda x: abs(x + 7 - mid))
+    R.take(x, F - 7, x + 14, F)
+    L.obj("om_marchand", [(x + 5) * T, F * T - 72, 96, 72], props={"boutique": "epicerie"})
+    L.sign(x + 2, F, LUMEN)
+    for dx in (1, 13):
+        S.reverbere(x + dx, F - 5)
+    return True
 
 
 BUTINS = ([["eclat", 40], ["fiole", 2]], [["eclat", 60]], [["fiole", 1], ["eclat", 30]], [["eclat", 50], ["fiole", 1]])
@@ -465,8 +582,26 @@ def _herse(S):
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
+    if R.id in _vus:  # built again: a new pass of the world, its bosses (and its plan) placed again
+        _vus.clear()
+        _ou.clear()
+        _genre.clear()
+        _ordre.clear()
+    _vus.add(R.id)
+    R.__dict__.pop("cite", None)  # (the last pass's: it holds the generator)
+    o = _region(G)
+    for quoi, salles in o["boss"].items():  # a boss, in the first room of its stretch its arena fits in
+        if R.id in salles and quoi not in _ou and _arene(R, G, quoi):
+            _ou[quoi] = R.id
+            _genre[R.id] = "arene"
+            R.cite = None  # peupler: nothing more in the arena
+            print("cite : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+            return
     S = _Salle(R, G)
     _herse(S)
+    for liste in o["boutiques"]:  # a shop of Lumen: the first room of its list that has room
+        if R.id in liste and not any(_genre.get(r) == "boutique" for r in liste[:liste.index(R.id)]) and _boutique(S):
+            _genre[R.id] = "boutique"
     lettre, cle = _plan(R, G)
     poche = cle in SECRETS
     for a, b in _rues(R, _sols(R)):
@@ -520,6 +655,12 @@ def batir(R, G):
 
 # ------------------------------------------------------------------------------------------------------- creatures
 SOL_FACILE = ("rigodon", "ostinet")
+# The second wave (tools/contentgen/outremonde_cite_faune.py): on the pavements the Gavotte (its cymbal ahead), the Bourrée
+# (it hops), the Gigue (it bounces) and the Menuet (two at most: they burst together) ; the Chaconne and the Passacaille
+# on a long flat ; over the street the Courante, the Soupir, the Croche, the Tarentelle (one a room: its pull), the Fugue,
+# and the Canons by two, tied (their linkGroup), 5 to 8 tiles apart.
+SOL_VAGUE = ("gavotte", "bourree", "gigue", "menuet")
+VOL_VAGUE = ("courante", "soupir", "croche", "tarentelle", "fugue")
 VOL = ("syncope", "tocsine")
 
 
@@ -531,7 +672,7 @@ def peupler(R, G, m):
     Ostinets at most; the Quadrille in the middle of a flat 15 tiles long, 8 tiles from a door; the Tocsine only with
     creatures of the ground within 8 tiles of it, never in a room with a Sarabande."""
     S = getattr(R, "cite", None)
-    if S is None:
+    if S is None or _genre.get(R.id) == "boutique":  # an arena, or Lumen's floor: nothing that bites
         return 0
     L = G.L
     rng = random.Random("cite peuple " + R.id)
@@ -555,7 +696,7 @@ def peupler(R, G, m):
     plats = [p for p in S.plats if R.X0 + 4 <= p[0] and p[1] <= R.x1 - 4]
     larges = sorted((p for p in plats if p[1] - p[0] >= 15), key=lambda p: p[0] - p[1])
     sol, poses = max(1, veut * 2 // 3), 0
-    lourds = ["octrave", "pavane", "sarabande", "quadrille"]
+    lourds = ["octrave", "pavane", "sarabande", "quadrille", "chaconne", "passacaille"]
     rng.shuffle(lourds)
     sarabande = False
     for x0, x1, y in larges:
@@ -573,22 +714,26 @@ def peupler(R, G, m):
             sarabande = sarabande or kind == "sarabande"
             poses += 1
     petits = [p for p in plats + S.passerelles if p[1] - p[0] >= 3 and p not in larges]
-    rigodon, ostinets = False, 0
+    rigodon, ostinets, menuets = False, 0, 0
     for x0, x1, y in rng.sample(petits, len(petits)):
         if poses >= sol:
             break
         x = (x0 + x1) / 2
-        kind = rng.choice(SOL_FACILE)
+        kind = rng.choice(SOL_FACILE + SOL_VAGUE)
         if kind == "rigodon" and (rigodon or x1 - x0 < 9):
             kind = "ostinet"
         if kind == "ostinet" and ostinets >= 2:
+            continue
+        if kind == "menuet" and menuets >= 2:
             continue
         if loin(x, y):
             pose(kind, x, y, max(0, (x1 - x0 - 2) // 2))
             rigodon = rigodon or kind == "rigodon"
             ostinets += kind == "ostinet"
+            menuets += kind == "menuet"
             poses += 1
     sols_poses = list(pris)
+    tarentelle, canons = False, False
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 20, R.F - 8, 3)
            if S.libre(x - 1, y - 2, x + 2, y + 1)]
     for x, y in rng.sample(air, len(air)):
@@ -598,8 +743,20 @@ def peupler(R, G, m):
             continue
         # the Tocsine wakes what is within 8 tiles: never alone, never with a Sarabande
         pres = sum(abs(x - a) <= 8 and abs(y - b) <= 8 for a, b in sols_poses)
-        kind = "tocsine" if not sarabande and 2 <= pres <= 3 and rng.random() < 0.5 else "syncope"
+        kind = "tocsine" if not sarabande and 2 <= pres <= 3 and rng.random() < 0.5 else rng.choice(("syncope",) + VOL_VAGUE)
+        if kind == "tarentelle" and tarentelle:
+            kind = "syncope"
+        if not canons and poses + 2 <= veut and rng.random() < 0.3:  # the Canons, by two, tied
+            d = rng.choice((5, 6, 7, 8))
+            if x + d < R.x1 - 8 and S.libre(x + d - 1, y - 2, x + d + 2, y + 1) and loin(x + d, y):
+                lien = "canon_" + R.id
+                for dx in (0, d):
+                    L.enemy("canon", x + dx, y, patrol_tiles=2, face_left=rng.random() < 0.5, linkGroup=lien)
+                    pris.append((x + dx, y))
+                canons, poses = True, poses + 2
+                continue
         pose(kind, x, y, 3)
+        tarentelle = tarentelle or kind == "tarentelle"
         poses += 1
     return poses
 

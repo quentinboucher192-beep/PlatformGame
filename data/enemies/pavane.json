@@ -38,7 +38,7 @@
       "cooldown": 0.4,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "projectileSpeed": 180,
+      "projectileSpeed": 216,
       "knockback": 170,
       "stun": 0.3
     }

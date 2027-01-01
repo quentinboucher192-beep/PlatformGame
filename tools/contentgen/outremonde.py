@@ -92,6 +92,8 @@ from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
 import outremonde_lacs_boss  # noqa: E402  (2.248: the nine bosses of the Lacs du dessous, their own module)
 import outremonde_lacs_faune  # noqa: E402  (2.248: the eleven creatures more of the Lacs du dessous)
+import outremonde_cite_boss  # noqa: E402  (the nine bosses more of the Cité des engrenages, their own module)
+import outremonde_cite_faune  # noqa: E402  (the twelve creatures more of the Cité des engrenages)
 import outremonde_nuages_seigneurs  # noqa: E402  (1er janvier : six seigneurs du ciel de plus aux Nuages)
 import outremonde_nuages_faune  # noqa: E402  (1er janvier : douze créatures de plus aux Nuages)
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
@@ -3107,11 +3109,11 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + outremonde_conduits_faune.faune() + [ver_conduits()] + outremonde_conduits_boss.boss()),
                             ("sables", sables() + outremonde_sables_creatures.toutes() + [reine_sables()] + outremonde_sables_boss.tous()), ("forge", forge() + outremonde_forge_creatures.tous() + [fondeur()] + outremonde_forge_boss.tous()),
-                            ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
+                            ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + outremonde_cite_faune.creatures() + outremonde_cite_boss.en_jeu() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
                             ("ciel", ciel() + outremonde_ciel_faune.tous() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
                             ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
                             ("jardins", jardins() + [jardinier_renverse()]),
-                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + [tisseur_poussiere()] + outremonde_galeries_boss.tous())):
+                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + outremonde_galeries_boss.tous() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":

@@ -70,11 +70,24 @@ class Lepisme(Bete):
         death = [F(dx=-1, coeur="h", moves=ant(14) + tail(-10)), F(coeur=-1, cols=dull, tilt=-12, moves=ant(20) + tail(-14)),
                  F(coeur=-2, cols=dull, moves=flip + [("*", move(0, 2))]), F(coeur=-2, cols=dull, moves=flip + [("*", move(0, 2))], keep={"*": 0.45}),
                  self.vide(poussiere("#8a8490", [(12, 15), (19, 15), (26, 15)]) + poussiere("#f6f2ea", [(16, 14), (23, 15)]))]
+        # it slips into a corner of shadow: it flattens, its scales scatter, nothing is left; then the same backwards
+        out = [F(moves=coil(0.5) + ant(12) + tail(-6), coeur=1),
+               F(moves=coil(1) + ant(18) + tail(-10), coeur=2, keep={"*": 0.7}, add=miettes("#f6f2ea", [(14, 7), (22, 6)])),
+               F(moves=coil(1) + ant(20), coeur=2, keep={"*": 0.4}, add=miettes("#ddd6ca", [(11, 6), (19, 5), (27, 7)])),
+               F(moves=coil(1), keep={"*": 0.3}, add=miettes("#f6f2ea", [(9, 5), (17, 4), (25, 5), (31, 7)])),
+               self.vide(poussiere("#8a8490", [(14, 15), (24, 15)]))]
+        arrive = [self.vide(poussiere("#8a8490", [(16, 15), (26, 15)])),
+                  F(moves=coil(1), keep={"*": 0.3}, add=miettes("#f6f2ea", [(12, 5), (20, 4), (28, 6)])),
+                  F(moves=coil(1) + ant(16), coeur=2, keep={"*": 0.45}, add=miettes("#ddd6ca", [(15, 6), (23, 6)])),
+                  F(moves=coil(0.6) + ant(10) + tail(-4), coeur=1, keep={"*": 0.75}),
+                  F(moves=ant(4)), F()]
         return [
             clip("idle", idle, fps=6),
             clip("walk", walk, fps=14, events=[(0, "footstep"), (3, "footstep")]),
             clip("telegraph", tele, durations=[0.08, 0.1, 0.1, 0.12]),
             clip("attack", attack, durations=[0.06, 0.08, 0.1, 0.12], events=[(0, "fire")]),
+            clip("teleport_out", out, durations=[0.06, 0.07, 0.07, 0.08, 0.12], loop=False),
+            clip("teleport_in", arrive, durations=[0.08, 0.07, 0.07, 0.07, 0.08, 0.1], loop=False),
             clip("hurt", hurt, fps=12),
             clip("death", death, durations=[0.1, 0.12, 0.14, 0.16, 0.3]),
         ]
