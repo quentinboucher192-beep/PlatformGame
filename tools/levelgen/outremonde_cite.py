@@ -388,6 +388,7 @@ def _region(G):
             r = G.parent.get(r)
         chemin.reverse()
         _ordre["salles"], _ordre["chemin"] = salles, chemin
+        _ordre["ids"], _ordre["rooms"] = set(salles), G.rooms
         # The Boomerang chargé: in the middle third of the way to the den (outremonde_tablettes.py, « milieu »).
         if chemin:
             _ordre["tablette"] = chemin[min(len(chemin) - 1, max(0, len(chemin) // 2))]
@@ -581,8 +582,18 @@ def _herse(S):
 
 
 # ------------------------------------------------------------------------------------------------------------- build
+def _nouvelle_passe(R, G):
+    """A new pass of the world: a room built again, or the region drawn again elsewhere (it moves when it opens: its rooms
+    then have other ids, none of them seen, and the last pass's plan names rooms that are no longer its own)."""
+    if R.id in _vus:
+        return True
+    if not _ordre:
+        return False
+    return _ordre.get("rooms") is not G.rooms or (R.id not in _ordre["ids"] and R.id not in G.ARENES and R.id not in G.hidden)
+
+
 def batir(R, G):
-    if R.id in _vus:  # built again: a new pass of the world, its bosses (and its plan) placed again
+    if _nouvelle_passe(R, G):  # a new pass of the world: its bosses (and its plan) placed again
         _vus.clear()
         _ou.clear()
         _genre.clear()
