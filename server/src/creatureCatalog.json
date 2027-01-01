@@ -534,7 +534,6 @@
      "projectileRadius": 4,
      "hitEffect": "spores",
      "sound": "sounds/slime_split.wav",
-     "lead": 0.85,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_jardins.json"
     },
@@ -898,7 +897,6 @@
      "sound": "sounds/slime_split.wav",
      "slow": 0.55,
      "slowDuration": 1.4,
-     "lead": 0.85,
      "des": 0,
      "projectileSheet": "animations/outremonde_projectiles_jardins.json"
     },
@@ -1610,7 +1608,7 @@
      "gravity": -1310,
      "count": 3,
      "spread": 22,
-     "lead": 0.85,
+     "lead": 0,
      "origin": [
       6,
       -14

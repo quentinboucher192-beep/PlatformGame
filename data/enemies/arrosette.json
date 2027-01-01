@@ -51,8 +51,7 @@
       "projectile": "goutte_montante",
       "projectileRadius": 4,
       "hitEffect": "spores",
-      "sound": "sounds/slime_split.wav",
-      "lead": 0.85
+      "sound": "sounds/slime_split.wav"
     },
     {
       "id": "coup_d_anse",

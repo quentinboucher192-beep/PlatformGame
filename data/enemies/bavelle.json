@@ -53,8 +53,7 @@
       "hitEffect": "spores",
       "sound": "sounds/slime_split.wav",
       "slow": 0.55,
-      "slowDuration": 1.4,
-      "lead": 0.85
+      "slowDuration": 1.4
     },
     {
       "id": "bave_collante",
