@@ -902,6 +902,52 @@ Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
   tuiles de sol plat, jamais deux dans une salle ; deux Ostinets au plus ; une Tocsine seulement avec deux ou trois bêtes
   de sol à moins de 8 tuiles, jamais endormies, et jamais avec une Sarabande.
 
+#### La Cité à dix boss et vingt créatures (prête à ouvrir, toujours fermée)
+
+Comme les autres régions, la Cité se prépare à 800 salles (`GRANDE = 760` : la bande sous sa grille, construite dès que la
+région est tirée) et à dix boss : L'Horloge sans aiguilles, quatre champions et cinq seigneurs des lieux
+(`tools/contentgen/outremonde_cite_boss.py`), chacun dans l'arène de son type de salle (`outremonde_salles.champion` et
+`seigneur`, leur entrée « cite »), dans la première salle d'une case de son tronçon de la région où elle tient
+(`outremonde_cite.BOSS` : les salles sont choisies dans l'arbre, jamais par leur place ; `OM_CITE_BOSS=1` dit pourquoi une
+salle refuse). Sa bande reçoit un coffre toutes les 50 salles et sa clé avant lui (`progression_bande`) et une boutique de
+Lumen (`om_marchand` « epicerie ») toutes les 100 salles, à côté d'une balise.
+
+| Boss | Rôle | Ce qu'il fait |
+|---|---|---|
+| Le Beffroi | champion 1 | marche sur quatre pieds, coup de battant, volée de battants, glas (anneau), pluie de cloches |
+| La Herse | champion 2 | tombe de tout son poids, pointes de vert-de-gris (poison), ruée, herses tombantes |
+| Le Métronome | champion 3 | coup de balancier, balayage de palettes, saut de mesure, accélérando ; ralentit |
+| Le Manège | champion 4 | coup de barre, roulade, ronde et volée de rivets rougis, plancher tournant |
+| Le Balancier | seigneur 1 | frappe de presse, flans en éventail, presses, pluie de flans |
+| Le Remontoir | seigneur 2 (vole) | tour de clé, détente (piqué), aspiration du ressort, spirale de dents |
+| Le Lustre | seigneur 3 (vole) | griffes de bronze, pluie de pampilles, chute, nuage de vert-de-gris |
+| Le Réverbère noir | seigneur 4 | coup de hampe, rayon de lanterne, flamme de gaz (brûlure), jets de gaz |
+| L'Échappement | seigneur 5 | croc d'ancre, pas de l'ancre (il saute d'un cran à l'autre), palettes, cage |
+
+Les douze créatures de plus (`tools/contentgen/outremonde_cite_faune.py`), placées par `peupler` :
+
+| Créature | Déplacement | Sa règle |
+|---|---|---|
+| Gavotte | sol | sa cymbale arrête les coups de face (`frontShield`) : passer dans son dos |
+| Bourrée | sol, bonds | retombe en une onde qui fige |
+| Gigue | sol, rebonds | son ressort renvoie très haut qui lui saute dessus |
+| Chaconne | sol, lourde | deux plaques d'émail devant, une poupe nue (`armorPlates`, dos faible) |
+| Menuet | sol | frappé, sa mèche s'allume : il éclate au bout de 3 s avec ses voisins (`fuse`) ; deux au plus par salle |
+| Passacaille | sol | blessée de moitié, elle s'emballe (`enrage`, clip `rage`) |
+| Courante | vol | ses coups démontent un pouvoir 6 s (`stealPower`) |
+| Canon | vol, par deux | reliés (`link`) : les abattre à quelques secondes d'écart |
+| Soupir | vol | n'est que de l'air entre deux temps (`phase`) ; ses bouffées ralentissent |
+| Croche | vol, piqué | abattue, lâche deux Soupirs (`deathSpawn`) |
+| Tarentelle | vol | t'enroule vers son cœur (`pullAura`) ; une par salle |
+| Fugue | vol | disparaît et reparaît plus loin (`teleport`) |
+
+* Planches : `tools/assetgen/characters/outremonde_<id>.py`, avec le kit de la seconde vague
+  `tools/assetgen/characters/om_kit_cite2.py` (classe `Machine` ; couleurs vert-de-gris et flamme de gaz ajoutées à
+  `_style.md`). Tirs des boss : `tools/assetgen/outremonde_projectiles_cite_boss.py` (`battant_de_cloche`,
+  `goutte_de_vert_de_gris`, `palette_d_acier`, `rivet_rougi`, `flan_de_laiton`, `pampille`, `flammeche_de_gaz`), sur leur
+  propre planche, inscrite dans `kMoreProjectiles`.
+* Parties de frappe des neuf boss : `python3 tools/assetgen/hitparts.py --only <id>` (profil silhouette).
+
 ### La Mer de nuages (2.236)
 
 Les trois premières créatures de la sixième région, posées dans ses salles dès leur arrivée (`peupler_nuages` dans
