@@ -1,0 +1,105 @@
+{
+  "format": "cosmic.enemy",
+  "id": "phasmelune",
+  "name": "Phasmelune",
+  "description": "Un phasme d'opale, long comme une branche, qui se tient immobile sur les rochers : ses pattes fauchent de près et il lance ses éclats de loin.",
+  "family": "ground",
+  "animation": "animations/phasmelune.json",
+  "size": [
+    18,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 345,
+  "attackRange": 325,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fauche_de_phasme",
+      "name": "Fauche de phasme",
+      "type": "melee",
+      "damage": 2,
+      "range": 60,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "sound": "sounds/slash.wav",
+      "slow": 0.55,
+      "slowDuration": 1.6
+    },
+    {
+      "id": "eclats_de_phasme",
+      "name": "Éclats de phasme",
+      "type": "spread",
+      "damage": 1,
+      "range": 350,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 22,
+      "origin": [
+        6,
+        -26
+      ],
+      "projectile": "eclat_lune",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shield_block.wav",
+      "stun": 0.45,
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#86d8d2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

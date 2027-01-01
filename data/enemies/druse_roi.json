@@ -1,0 +1,190 @@
+{
+  "format": "cosmic.enemy",
+  "id": "druse_roi",
+  "name": "Le Druse-Roi",
+  "description": "Une druse lourde qui porte sa couronne de pointes comme un roi : son sceptre fait trembler le sol, le sol se hérisse de cristal sous tes pieds et ses druses tombent là où tu étais.",
+  "family": "miniboss",
+  "animation": "animations/druse_roi.json",
+  "size": [
+    60,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 94,
+  "contactDamage": 3,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_sceptre",
+      "name": "Coup de sceptre",
+      "type": "slam",
+      "damage": 4,
+      "range": 150,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 260,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "herse_de_cristal",
+      "name": "Herse de cristal",
+      "type": "eruption",
+      "damage": 2,
+      "range": 620,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_herse",
+      "attackAnim": "herse",
+      "projectileSpeed": 320,
+      "gravity": 320,
+      "count": 6,
+      "spread": 40,
+      "lead": 0.7,
+      "knockback": 200,
+      "warningEffect": "eruption_warning_ice",
+      "eruptionEffect": "crystal_shatter",
+      "projectile": "eclat_amethyste",
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shell_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "ruee_du_roi",
+      "name": "Ruée du roi",
+      "type": "charge",
+      "damage": 4,
+      "range": 440,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 0.8,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 360,
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "chute_de_druses",
+      "name": "Chute de druses",
+      "type": "missile",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_chute",
+      "attackAnim": "chute",
+      "count": 3,
+      "burstInterval": 0.6,
+      "stagger": 0.3,
+      "duration": 0.8,
+      "radius": 30,
+      "knockback": 240,
+      "sound": "sounds/shell_shatter.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c9a2f2",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE DRUSE-ROI, COURONNÉ DE POINTES",
+    "barColor": "#c9a2f2",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pointes",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_sceptre",
+          "herse_de_cristal",
+          "ruee_du_roi"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c9a2f2"
+      },
+      {
+        "name": "Couronne hérissée",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_sceptre",
+          "herse_de_cristal",
+          "ruee_du_roi",
+          "chute_de_druses"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Druse-Roi se hérisse : ses druses tombent de la voûte !",
+        "lightColor": "#7ff8ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

@@ -1,0 +1,202 @@
+{
+  "format": "cosmic.enemy",
+  "id": "rayonneur",
+  "name": "Le Rayonneur",
+  "description": "Une grande lentille de quartz sur trois pieds de roche : elle croise ses lasers à travers la salle, tourne en spirale de plasma et t'enferme dans une cage de lumière.",
+  "family": "miniboss",
+  "animation": "animations/rayonneur.json",
+  "size": [
+    44,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 84,
+  "contactDamage": 3,
+  "speed": 49,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_lentille",
+      "name": "Coup de lentille",
+      "type": "lunge",
+      "damage": 4,
+      "range": 170,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 280,
+      "sound": "sounds/shell_shatter.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "croix_de_lasers",
+      "name": "Croix de lasers",
+      "type": "prism",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.72,
+      "active": 0.8,
+      "recover": 0.7,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_croix",
+      "attackAnim": "croix",
+      "laserLength": 480,
+      "bounces": 1,
+      "arms": 2,
+      "beamTexture": "plasma",
+      "beamWidth": 12,
+      "color": "#f24fc8",
+      "origin": [
+        0,
+        -40
+      ],
+      "knockback": 220,
+      "sound": "sounds/laser_fire.wav",
+      "telegraphSound": "sounds/laser_charge.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "spirale_de_plasma",
+      "name": "Spirale de plasma",
+      "type": "spiral",
+      "damage": 2,
+      "range": 300,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.4,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 300,
+      "arms": 4,
+      "spread": 14,
+      "burstInterval": 0.2,
+      "duration": 1.8,
+      "origin": [
+        0,
+        -40
+      ],
+      "knockback": 130,
+      "projectile": "perle_plasma",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/prism.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "cage_de_lumiere",
+      "name": "Cage de lumière",
+      "type": "cage",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 7.5,
+      "telegraphAnim": "telegraph_cage",
+      "attackAnim": "cage",
+      "duration": 3.4,
+      "radius": 110,
+      "height": 120,
+      "knockback": 200,
+      "projectile": "eclat_prisme",
+      "projectileSpeed": 260,
+      "burstInterval": 0.45,
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE RAYONNEUR, LENTILLE DES CAVERNES",
+    "barColor": "#7ff8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Lentille froide",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_lentille",
+          "croix_de_lasers",
+          "spirale_de_plasma"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff8ff"
+      },
+      {
+        "name": "Foyer ardent",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_lentille",
+          "croix_de_lasers",
+          "spirale_de_plasma",
+          "cage_de_lumiere"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Rayonneur fait le point : sa cage de lumière se referme !",
+        "lightColor": "#f24fc8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lamelle",
+  "name": "Lamelle",
+  "description": "Un lézard mince comme une lame de mica. Il file sur le sol et tranche en passant ; de loin, il crache un éclat qui file droit.",
+  "family": "fast",
+  "animation": "animations/lamelle.json",
+  "size": [
+    34,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 66,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 300,
+  "attackRange": 325,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tranche",
+      "name": "Tranche",
+      "type": "charge",
+      "damage": 3,
+      "range": 140,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.52,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "lungeSpeed": 442,
+      "lead": 0.5,
+      "knockback": 240,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "eclat_crache",
+      "name": "Éclat craché",
+      "type": "projectile",
+      "damage": 2,
+      "range": 350,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 1,
+      "origin": [
+        14,
+        -6
+      ],
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

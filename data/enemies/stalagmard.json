@@ -1,0 +1,104 @@
+{
+  "format": "cosmic.enemy",
+  "id": "stalagmard",
+  "name": "Stalagmard",
+  "description": "Une stalagmite qui s'est arrachée du sol et marche sur sa base. Elle retombe de tout son poids et l'onde file jusqu'à toi ; ses pointes partent en gerbe.",
+  "family": "heavy",
+  "animation": "animations/stalagmard.json",
+  "size": [
+    26,
+    34
+  ],
+  "scale": 1.0,
+  "hp": 9,
+  "contactDamage": 3,
+  "speed": 22,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": false,
+  "knockbackResist": 0.9,
+  "detectionRange": 255,
+  "attackRange": 250,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "chute_de_stalagmite",
+      "name": "Chute de stalagmite",
+      "type": "slam",
+      "damage": 3,
+      "range": 110,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.52,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "knockback": 230,
+      "stun": 0.4,
+      "sound": "sounds/golem_slam.wav"
+    },
+    {
+      "id": "gerbe_de_pointes",
+      "name": "Gerbe de pointes",
+      "type": "spread",
+      "damage": 1,
+      "range": 300,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "count": 4,
+      "spread": 40,
+      "origin": [
+        0,
+        -28
+      ],
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 240,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}

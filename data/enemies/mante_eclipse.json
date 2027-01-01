@@ -1,0 +1,197 @@
+{
+  "format": "cosmic.enemy",
+  "id": "mante_eclipse",
+  "name": "La Mante d'éclipse",
+  "description": "Une mante faite de l'ombre d'une lune sur une autre, ses faux bordées de la couronne du soleil : elle disparaît et reparaît dans ton dos, et ses éclats tournent en brûlant.",
+  "family": "miniboss",
+  "animation": "animations/mante_eclipse.json",
+  "size": [
+    36,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 94,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 240,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fauche_d_ombre",
+      "name": "Fauche d'ombre",
+      "type": "melee",
+      "damage": 4,
+      "range": 76,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.55,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "sound": "sounds/slash.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2,
+      "weight": 2.0
+    },
+    {
+      "id": "pas_d_eclipse",
+      "name": "Pas d'éclipse",
+      "type": "blink",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_eclipse",
+      "attackAnim": "eclipse",
+      "minRange": 90,
+      "radius": 56,
+      "knockback": 250,
+      "sound": "sounds/shadow_step.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pique_de_couronne",
+      "name": "Piqué de couronne",
+      "type": "dive",
+      "damage": 4,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_eclipse",
+      "attackAnim": "eclipse",
+      "lungeSpeed": 580,
+      "count": 1,
+      "radius": 200,
+      "lead": 0.8,
+      "knockback": 300,
+      "sound": "sounds/dash.wav",
+      "burn": 2.2,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "spirale_d_eclats",
+      "name": "Spirale d'éclats",
+      "type": "spiral",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "projectileSpeed": 300,
+      "arms": 4,
+      "spread": 14,
+      "burstInterval": 0.2,
+      "duration": 1.8,
+      "origin": [
+        0,
+        -24
+      ],
+      "knockback": 130,
+      "projectile": "eclat_lune",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/shield_block.wav",
+      "burn": 2.2,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f0a04a",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA MANTE D'ÉCLIPSE, FAUX DU SOLEIL NOIR",
+    "barColor": "#f0a04a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pénombre",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "fauche_d_ombre",
+          "pas_d_eclipse",
+          "pique_de_couronne"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#30495a"
+      },
+      {
+        "name": "Éclipse totale",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "fauche_d_ombre",
+          "pas_d_eclipse",
+          "pique_de_couronne",
+          "spirale_d_eclats"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Mante d'éclipse éteint le ciel : ses éclats tournent en spirale !",
+        "lightColor": "#f0a04a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}

@@ -1,0 +1,216 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bouc_meteore",
+  "name": "Le Bouc-Météore",
+  "description": "Un bouc de régolithe dont les cornes sont deux météorites tombées sur lui : il fonce tête baissée, ouvre un cratère à chaque coup de sabot, et le ciel lui renvoie ses pierres.",
+  "family": "miniboss",
+  "animation": "animations/bouc_meteore.json",
+  "size": [
+    52,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 93,
+  "contactDamage": 3,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_cornes",
+      "name": "Coup de cornes",
+      "type": "melee",
+      "damage": 4,
+      "range": 70,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 320,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "ruee_meteore",
+      "name": "Ruée météore",
+      "type": "charge",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.585,
+      "active": 0.8,
+      "recover": 0.7,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 380,
+      "knockback": 320,
+      "sound": "sounds/dash.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "cratere",
+      "name": "Cratère",
+      "type": "slam",
+      "damage": 4,
+      "range": 160,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_cratere",
+      "attackAnim": "cratere",
+      "projectileSpeed": 300,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "slow": 0.5,
+      "slowDuration": 2.2,
+      "weight": 2.0
+    },
+    {
+      "id": "bond_du_bouc",
+      "name": "Bond du bouc",
+      "type": "leap",
+      "damage": 4,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 1.2,
+      "recover": 0.6,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_cratere",
+      "attackAnim": "cratere",
+      "minRange": 70,
+      "leapTime": 0.65,
+      "projectileSpeed": 260,
+      "lead": 0.8,
+      "quake": true,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pluie_de_meteores",
+      "name": "Pluie de météores",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "projectileSpeed": 340,
+      "count": 6,
+      "spread": 44,
+      "lead": 0.7,
+      "rainHeight": 120,
+      "warningEffect": "eruption_warning_fire",
+      "knockback": 150,
+      "projectile": "comete",
+      "gravity": 900,
+      "projectileRadius": 6,
+      "hitEffect": "fire_burst",
+      "sound": "sounds/fireball.wav",
+      "burn": 2.2,
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ddd8c4",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE BOUC-MÉTÉORE, CORNES DE L'ARCHIPEL",
+    "barColor": "#ddd8c4",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Cornes froides",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_cornes",
+          "ruee_meteore",
+          "cratere"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ddd8c4"
+      },
+      {
+        "name": "Cornes brûlantes",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_cornes",
+          "ruee_meteore",
+          "cratere",
+          "bond_du_bouc",
+          "pluie_de_meteores"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Bouc-Météore frappe le sol : le ciel lui rend ses pierres !",
+        "lightColor": "#f0a04a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "archipel"
+}

@@ -1,0 +1,99 @@
+{
+  "format": "cosmic.enemy",
+  "id": "plasmeduse",
+  "name": "Plasméduse",
+  "description": "Une méduse de plasma qui flotte entre les cristaux. Ses filaments brûlent quand elle fond sur toi, et son cœur éclate en anneau tout autour d'elle.",
+  "family": "flying",
+  "animation": "animations/plasmeduse.json",
+  "size": [
+    24,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 300,
+  "attackRange": 200,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "filaments",
+      "name": "Filaments",
+      "type": "lunge",
+      "damage": 3,
+      "range": 110,
+      "telegraph": 0.55,
+      "active": 0.4,
+      "recover": 0.45,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 442,
+      "minRange": 0,
+      "lead": 0.6,
+      "knockback": 200,
+      "burn": 1.2,
+      "sound": "sounds/prism.wav"
+    },
+    {
+      "id": "anneau_de_plasma",
+      "name": "Anneau de plasma",
+      "type": "ring",
+      "damage": 1,
+      "range": 110,
+      "telegraph": 0.8,
+      "active": 0.9,
+      "recover": 0.45,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "radius": 110,
+      "spread": 80,
+      "knockback": 170,
+      "burn": 1.2,
+      "sound": "sounds/prism.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#f24fc8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cristal"
+}
