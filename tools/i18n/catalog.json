@@ -13558,6 +13558,12 @@
    ]
   },
   {
+   "fr": "Averse",
+   "where": [
+    "data/enemies/grainasse.json"
+   ]
+  },
+  {
    "fr": "Averse d'éclairs",
    "where": [
     "data/enemies/eclairaie.json"
@@ -14911,6 +14917,12 @@
    ]
   },
   {
+   "fr": "Bernaclier",
+   "where": [
+    "data/enemies/bernaclier.json"
+   ]
+  },
+  {
    "fr": "Besoin d'aide ici !",
    "where": [
     "game/raid/RaidChat.cpp"
@@ -15654,6 +15666,12 @@
    ]
   },
   {
+   "fr": "Bond du gabier",
+   "where": [
+    "data/enemies/gabier.json"
+   ]
+  },
+  {
    "fr": "Bond du gardien",
    "where": [
     "data/enemies/archon_catacombs.json",
@@ -16222,6 +16240,12 @@
    ]
   },
   {
+   "fr": "Boucle jetée",
+   "where": [
+    "data/enemies/cordelier.json"
+   ]
+  },
+  {
    "fr": "Boucles temporelles : tout revient à son départ à chaque tour, sauf les joueurs, et un écho de Nova rejoue vos gestes du tour précédent, par exemple pour tenir une plaque de pression à votre place.",
    "where": [
     "data/news/changelog.json"
@@ -16450,7 +16474,8 @@
    "fr": "Bourrasque",
    "where": [
     "data/enemies/eventaille.json",
-    "data/enemies/fileciel.json"
+    "data/enemies/fileciel.json",
+    "data/enemies/grainasse.json"
    ]
   },
   {
@@ -16469,6 +16494,12 @@
    "fr": "Boussole des secrets : pendant 10 minutes, elle vibre près d'une salle cachée.",
    "where": [
     "game/outremonde/Partie.cpp"
+   ]
+  },
+  {
+   "fr": "Boussolin",
+   "where": [
+    "data/enemies/boussolin.json"
    ]
   },
   {
@@ -18798,6 +18829,12 @@
    "fr": "Cap tenu",
    "where": [
     "data/enemies/timonier.json"
+   ]
+  },
+  {
+   "fr": "Cap visé",
+   "where": [
+    "data/enemies/boussolin.json"
    ]
   },
   {
@@ -25479,7 +25516,8 @@
   {
    "fr": "Claquement",
    "where": [
-    "data/enemies/dionee.json"
+    "data/enemies/dionee.json",
+    "data/enemies/ecoutille.json"
    ]
   },
   {
@@ -26321,6 +26359,18 @@
     "ui/screens/OutremondeScreens.cpp",
     "ui/screens/ReplayScene.cpp",
     "ui/widgets/LineIcons.cpp"
+   ]
+  },
+  {
+   "fr": "Clouquet",
+   "where": [
+    "data/enemies/clouquet.json"
+   ]
+  },
+  {
+   "fr": "Clous arrachés",
+   "where": [
+    "data/enemies/clouquet.json"
    ]
   },
   {
@@ -30264,6 +30314,12 @@
    ]
   },
   {
+   "fr": "Cordelier",
+   "where": [
+    "data/enemies/cordelier.json"
+   ]
+  },
+  {
    "fr": "corne droite",
    "where": [
     "data/enemies/skullmaw.json"
@@ -30273,6 +30329,12 @@
    "fr": "corne gauche",
    "where": [
     "data/enemies/skullmaw.json"
+   ]
+  },
+  {
+   "fr": "Cornebrume",
+   "where": [
+    "data/enemies/cornebrume.json"
    ]
   },
   {
@@ -31150,6 +31212,7 @@
   {
    "fr": "Coup d'aiguille",
    "where": [
+    "data/enemies/boussolin.json",
     "data/enemies/manometre.json"
    ]
   },
@@ -31420,6 +31483,12 @@
    ]
   },
   {
+   "fr": "Coup de hache",
+   "where": [
+    "data/enemies/sabordeur.json"
+   ]
+  },
+  {
    "fr": "Coup de houlette",
    "where": [
     "data/enemies/berger_des_lunes.json"
@@ -31530,6 +31599,12 @@
    "fr": "Coup de pince",
    "where": [
     "data/enemies/lucane.json"
+   ]
+  },
+  {
+   "fr": "Coup de pinceau",
+   "where": [
+    "data/enemies/goudronnier.json"
    ]
   },
   {
@@ -32774,6 +32849,12 @@
    "fr": "Crachat de bulle",
    "where": [
     "data/enemies/bullefonte.json"
+   ]
+  },
+  {
+   "fr": "Crachat de cale",
+   "where": [
+    "data/enemies/ecoutille.json"
    ]
   },
   {
@@ -52143,6 +52224,12 @@
    ]
   },
   {
+   "fr": "Gabier",
+   "where": [
+    "data/enemies/gabier.json"
+   ]
+  },
+  {
    "fr": "Gabon",
    "where": [
     "data/online/countries.json",
@@ -53105,6 +53192,12 @@
    "fr": "Gerbe de venin",
    "where": [
     "data/enemies/scutigere.json"
+   ]
+  },
+  {
+   "fr": "Gerbe de verre",
+   "where": [
+    "data/enemies/hublotin.json"
    ]
   },
   {
@@ -54580,6 +54673,12 @@
    ]
   },
   {
+   "fr": "Goudronnier",
+   "where": [
+    "data/enemies/goudronnier.json"
+   ]
+  },
+  {
    "fr": "Gouffre",
    "where": [
     "data/enemies/tricephale.json"
@@ -54640,9 +54739,21 @@
    ]
   },
   {
+   "fr": "Goutte lancée",
+   "where": [
+    "data/enemies/goudronnier.json"
+   ]
+  },
+  {
    "fr": "Gouttes de cœur",
    "where": [
     "data/enemies/coeur_lui_meme.json"
+   ]
+  },
+  {
+   "fr": "Goélandre",
+   "where": [
+    "data/enemies/goelandre.json"
    ]
   },
   {
@@ -54661,6 +54772,12 @@
    "fr": "Grain de lueur froide",
    "where": [
     "data/enemies/leurrette.json"
+   ]
+  },
+  {
+   "fr": "Grainasse",
+   "where": [
+    "data/enemies/grainasse.json"
    ]
   },
   {
@@ -56433,6 +56550,12 @@
    ]
   },
   {
+   "fr": "Hachette lancée",
+   "where": [
+    "data/enemies/sabordeur.json"
+   ]
+  },
+  {
    "fr": "Haie d'épines",
    "where": [
     "data/enemies/epinette.json"
@@ -57526,6 +57649,12 @@
    "fr": "hp : de 1 à 10 000 000",
    "where": [
     "server/src/enemyRevisions.ts"
+   ]
+  },
+  {
+   "fr": "Hublotin",
+   "where": [
+    "data/enemies/hublotin.json"
    ]
   },
   {
@@ -65843,6 +65972,12 @@
    ]
   },
   {
+   "fr": "La corne de brume d'une épave, qui souffle encore toute seule. Son mugissement roule sur le pont en une onde qui étourdit ; de près, son pavillon te repousse d'un souffle.",
+   "where": [
+    "data/enemies/cornebrume.json"
+   ]
+  },
+  {
    "fr": "La Corolle",
    "where": [
     "game/outremonde/Vif.cpp"
@@ -72419,6 +72554,18 @@
    "fr": "LE FACETTEUR, TAILLEUR DES CAVERNES",
    "where": [
     "data/enemies/facetteur.json"
+   ]
+  },
+  {
+   "fr": "Le fantôme d'un gabier, le marin des hunes, son coutelas entre les dents. Il bondit d'une vergue sur toi et frappe en retombant ; de loin, il lance ses épissoirs.",
+   "where": [
+    "data/enemies/gabier.json"
+   ]
+  },
+  {
+   "fr": "Le fantôme d'un marin qui a sabordé son navire, sa hache à la main. Il fonce sur toi hache levée, et de loin il lance sa hachette qui tournoie.",
+   "where": [
+    "data/enemies/sabordeur.json"
    ]
   },
   {
@@ -87174,6 +87321,12 @@
    ]
   },
   {
+   "fr": "Morsure de nœud",
+   "where": [
+    "data/enemies/cordelier.json"
+   ]
+  },
+  {
    "fr": "Morsure de puce",
    "where": [
     "data/enemies/grainier.json"
@@ -87620,6 +87773,12 @@
    "where": [
     "data/enemies/ceraste.json",
     "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
+   "fr": "Mugissement",
+   "where": [
+    "data/enemies/cornebrume.json"
    ]
   },
   {
@@ -100375,6 +100534,12 @@
    ]
   },
   {
+   "fr": "Pince de bernacle",
+   "where": [
+    "data/enemies/bernaclier.json"
+   ]
+  },
+  {
    "fr": "Pince de fer",
    "where": [
     "data/enemies/coquefer.json"
@@ -100528,6 +100693,12 @@
    "fr": "Piqué de frelonne",
    "where": [
     "data/enemies/frelonne.json"
+   ]
+  },
+  {
+   "fr": "Piqué de goéland",
+   "where": [
+    "data/enemies/goelandre.json"
    ]
   },
   {
@@ -101169,6 +101340,12 @@
    "fr": "Planche introuvable dans le paquet.",
    "where": [
     "server/site/assets.js"
+   ]
+  },
+  {
+   "fr": "Planche jetée",
+   "where": [
+    "data/enemies/clouquet.json"
    ]
   },
   {
@@ -102342,6 +102519,12 @@
    "fr": "Plumes jetées",
    "where": [
     "data/enemies/charognette.json"
+   ]
+  },
+  {
+   "fr": "Plumes lâchées",
+   "where": [
+    "data/enemies/goelandre.json"
    ]
   },
   {
@@ -111812,6 +111995,12 @@
    ]
   },
   {
+   "fr": "Regard brûlant",
+   "where": [
+    "data/enemies/hublotin.json"
+   ]
+  },
+  {
    "fr": "REGARD DE MORT",
    "where": [
     "game/raid/SkullmawRoutine.cpp"
@@ -116099,6 +116288,12 @@
    ]
   },
   {
+   "fr": "Roulade de coque",
+   "where": [
+    "data/enemies/bernaclier.json"
+   ]
+  },
+  {
    "fr": "Roulade de coquille",
    "where": [
     "data/enemies/ammonite_reine.json"
@@ -119497,6 +119692,12 @@
    "fr": "Sabliers",
    "where": [
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Sabordeur",
+   "where": [
+    "data/enemies/sabordeur.json"
    ]
   },
   {
@@ -125044,6 +125245,12 @@
    "fr": "Souffle de cendre",
    "where": [
     "data/enemies/cendreuse.json"
+   ]
+  },
+  {
+   "fr": "Souffle de corne",
+   "where": [
+    "data/enemies/cornebrume.json"
    ]
   },
   {
@@ -136773,6 +136980,12 @@
    ]
   },
   {
+   "fr": "Un bout de cordage qui ondule sur le pont comme un serpent, un nœud pour tête. Il mord en se détendant, et de loin il jette sa boucle qui te ramène à lui.",
+   "where": [
+    "data/enemies/cordelier.json"
+   ]
+  },
+  {
    "fr": "Un bouton « Par défaut » sur chaque ligne remet cette commande seule à sa touche d'origine ; « Réinitialiser » remet toutes les touches.",
    "where": [
     "data/news/changelog.json"
@@ -137113,6 +137326,12 @@
    "fr": "Un court message pour le chef et les officiers (facultatif, 120 caractères au plus) :",
    "where": [
     "ui/screens/ClanScene.cpp"
+   ]
+  },
+  {
+   "fr": "Un crabe d'épave couvert de bernacles, gros comme un tonneau. Il pince fort, puis se ferme et roule sur le pont : frappe-le quand il se rouvre.",
+   "where": [
+    "data/enemies/bernaclier.json"
    ]
   },
   {
@@ -137594,6 +137813,12 @@
    ]
   },
   {
+   "fr": "Un goéland fantôme aux ailes de brume, qui crie en tournant au-dessus des épaves. Il pique bec en avant, et de loin il lâche ses plumes de suie qui empoisonnent.",
+   "where": [
+    "data/enemies/goelandre.json"
+   ]
+  },
+  {
    "fr": "Un grand berger de brume de nuit, le masque en croissant, la cape pleine d'étoiles. Il mène ses lunes au-dessus de l'orage, et la lanterne de sa houlette ne s'éteint jamais.",
    "where": [
     "data/enemies/berger_des_lunes.json"
@@ -137693,6 +137918,12 @@
    "fr": "Un géant pour huit : Pyroclast mesure plusieurs fois votre taille et son arène fait plus de six écrans de large, avec deux tours de corniches au-dessus de fosses de magma et deux monte-charges vers une plateforme au-dessus de sa tête. Ses « Poings de magma » visent chaque joueur à la fois : une marque sous chacun, puis un poing qui tombe. Ses trois évents sont sur les deux tours et la plateforme : le groupe doit se séparer.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un hublot de laiton resté accroché au bordage, et derrière sa vitre un œil de feu follet. Il te regarde, puis son regard brûlant balaie le pont ; de près, il lâche une gerbe d'éclats de verre.",
+   "where": [
+    "data/enemies/hublotin.json"
    ]
   },
   {
@@ -138384,6 +138615,12 @@
    ]
   },
   {
+   "fr": "Un petit grain d'orage, un nuage noir gros comme un tonneau, qui suit les épaves. Il crève en averse au-dessus de toi, et de près sa bourrasque te repousse.",
+   "where": [
+    "data/enemies/grainasse.json"
+   ]
+  },
+  {
    "fr": "Un petit lambeau de la Mère-Brume, vif comme une goutte au vent. Il vient te piquer.",
    "where": [
     "data/enemies/brumette.json"
@@ -138925,6 +139162,12 @@
    "fr": "Un scorpion grand comme une charrette, taillé dans l'ambre : ses pinces broient, son dard t'empoisonne de loin, et sa cage d'ambre t'enferme avec lui.",
    "where": [
     "data/enemies/scorpion_ambre.json"
+   ]
+  },
+  {
+   "fr": "Un seau de goudron renversé qui rampe sur le pont, son pinceau planté dedans. Il te barbouille de près et lance ses gouttes brûlantes qui collent : le goudron empoisonne.",
+   "where": [
+    "data/enemies/goudronnier.json"
    ]
   },
   {
@@ -139711,6 +139954,12 @@
    "fr": "Une boule de ronce qui roule au vent à l'envers : elle fonce sur toi (ses épines empoisonnent) et lance des épines en s'arrêtant.",
    "where": [
     "data/enemies/ronceline.json"
+   ]
+  },
+  {
+   "fr": "Une boussole de bord qui flotte dans son cerclage de laiton, l'aiguille folle. Son aiguille te cherche : elle tire des feux follets qui te suivent, et de près elle pique.",
+   "where": [
+    "data/enemies/boussolin.json"
    ]
   },
   {
@@ -141207,6 +141456,12 @@
    ]
   },
   {
+   "fr": "Une planche de bordage hérissée de clous rouillés, qui marche sur ses clous. Elle se jette sur toi, puis arrache ses clous et te les lance en éventail.",
+   "where": [
+    "data/enemies/clouquet.json"
+   ]
+  },
+  {
    "fr": "Une plante-urne pleine de sève lumineuse : ses bulles montent de plus en plus vite et traversent les branches.",
    "where": [
     "data/enemies/lumignon.json"
@@ -141831,6 +142086,12 @@
    "fr": "Une touffe d'ortie qui marche sur ses racines : sa piqûre brûle et te ralentit un moment.",
    "where": [
     "data/enemies/ortille.json"
+   ]
+  },
+  {
+   "fr": "Une trappe de pont qui n'est pas une trappe. Elle attend, fermée, que tu passes dessus, puis claque ses battants sur toi ; de loin, elle crache ce qu'elle a avalé.",
+   "where": [
+    "data/enemies/ecoutille.json"
    ]
   },
   {
@@ -159909,6 +160170,12 @@
    ]
   },
   {
+   "fr": "Écoutille",
+   "where": [
+    "data/enemies/ecoutille.json"
+   ]
+  },
+  {
    "fr": "Écran",
    "where": [
     "ui/screens/AdminReports.cpp"
@@ -161237,6 +161504,12 @@
    "fr": "Épinglé : ses anneaux (× 2)",
    "where": [
     "game/raid/bots/TacticVoidworm.cpp"
+   ]
+  },
+  {
+   "fr": "Épissoirs",
+   "where": [
+    "data/enemies/gabier.json"
    ]
   },
   {

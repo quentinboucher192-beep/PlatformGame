@@ -1,0 +1,98 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bernaclier",
+  "name": "Bernaclier",
+  "description": "Un crabe d'épave couvert de bernacles, gros comme un tonneau. Il pince fort, puis se ferme et roule sur le pont : frappe-le quand il se rouvre.",
+  "family": "heavy",
+  "animation": "animations/bernaclier.json",
+  "size": [
+    30,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 2,
+  "speed": 31,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.8,
+  "detectionRange": 270,
+  "attackRange": 220,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pince_de_bernacle",
+      "name": "Pince de bernacle",
+      "type": "melee",
+      "damage": 3,
+      "range": 30,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.52,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "slow": 0.6,
+      "slowDuration": 1.2,
+      "sound": "sounds/shield_block.wav"
+    },
+    {
+      "id": "roulade_de_coque",
+      "name": "Roulade de coque",
+      "type": "shell",
+      "damage": 3,
+      "range": 240,
+      "telegraph": 0.8,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 330,
+      "bounces": 1,
+      "duration": 1.0,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 240,
+      "sound": "sounds/dash.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}
