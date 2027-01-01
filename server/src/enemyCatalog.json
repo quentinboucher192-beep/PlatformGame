@@ -121,6 +121,10 @@
    "name": "Bourdonne"
   },
   {
+   "id": "bousier",
+   "name": "Le Bousier d'ocre"
+  },
+  {
    "id": "brochet_lame",
    "name": "Le Brochet-Lame"
   },
@@ -161,6 +165,10 @@
    "name": "Canonnet"
   },
   {
+   "id": "ceraste",
+   "name": "Le Céraste"
+  },
+  {
    "id": "cerfrene",
    "name": "Cerfrêne"
   },
@@ -169,12 +177,24 @@
    "name": "Cétoine"
   },
   {
+   "id": "chapardune",
+   "name": "Chapardune"
+  },
+  {
    "id": "chapelet",
    "name": "Chapelet"
   },
   {
    "id": "chardonne",
    "name": "Chardonne"
+  },
+  {
+   "id": "charognard",
+   "name": "Le Charognard des dunes"
+  },
+  {
+   "id": "charognette",
+   "name": "Charognette"
   },
   {
    "id": "cinder_bloom",
@@ -187,6 +207,10 @@
   {
    "id": "clignotin",
    "name": "Clignotin"
+  },
+  {
+   "id": "cliquette",
+   "name": "Cliquette"
   },
   {
    "id": "cocondre",
@@ -377,6 +401,10 @@
    "name": "Drusard"
   },
   {
+   "id": "ecaillon",
+   "name": "Écaillon"
+  },
+  {
    "id": "echo_archon_catacombs",
    "name": "Écho : Archonte des Catacombes"
   },
@@ -501,6 +529,10 @@
    "name": "Enlisard"
   },
   {
+   "id": "entonnelle",
+   "name": "Entonnelle"
+  },
+  {
    "id": "eperviere",
    "name": "L'Épervière"
   },
@@ -565,6 +597,10 @@
    "name": "Balancier du Forgeron-fourneau"
   },
   {
+   "id": "fourmilion",
+   "name": "Le Fourmilion"
+  },
+  {
    "id": "frost_bloom",
    "name": "Fleur de givre"
   },
@@ -595,6 +631,10 @@
   {
    "id": "fuitard",
    "name": "Fuitard"
+  },
+  {
+   "id": "fulgurine",
+   "name": "La Fulgurine"
   },
   {
    "id": "fumerose",
@@ -659,6 +699,10 @@
   {
    "id": "gouttambre",
    "name": "Gouttambre"
+  },
+  {
+   "id": "grainier",
+   "name": "Grainier"
   },
   {
    "id": "grand_gui",
@@ -829,6 +873,10 @@
    "name": "Le Léviathan pâle"
   },
   {
+   "id": "lezardune",
+   "name": "Lézardune"
+  },
+  {
    "id": "libelline",
    "name": "Libelline"
   },
@@ -917,6 +965,14 @@
    "name": "La Mère-Vase"
   },
   {
+   "id": "mirageole",
+   "name": "Mirageole"
+  },
+  {
+   "id": "miroitine",
+   "name": "Miroitine"
+  },
+  {
    "id": "monolithe",
    "name": "Monolithe"
   },
@@ -967,6 +1023,10 @@
   {
    "id": "nyxara",
    "name": "Nyxara"
+  },
+  {
+   "id": "obelisque",
+   "name": "L'Obélisque"
   },
   {
    "id": "octrave",
@@ -1161,8 +1221,24 @@
    "name": "Sautelune"
   },
   {
+   "id": "scarabelle",
+   "name": "Scarabelle"
+  },
+  {
+   "id": "scolopendre",
+   "name": "La Scolopendre de verre"
+  },
+  {
    "id": "scorielle",
    "name": "Scorielle"
+  },
+  {
+   "id": "scorpillon",
+   "name": "Scorpillon"
+  },
+  {
+   "id": "scorpion_ambre",
+   "name": "Le Scorpion d'ambre"
   },
   {
    "id": "sentinel",
@@ -1305,6 +1381,10 @@
    "name": "Tricéphale"
   },
   {
+   "id": "trombe",
+   "name": "La Trombe"
+  },
+  {
    "id": "tufarque",
    "name": "Tufarque"
   },
@@ -1343,6 +1423,10 @@
   {
    "id": "virevolte",
    "name": "Virevolte"
+  },
+  {
+   "id": "vitrelle",
+   "name": "Vitrelle"
   },
   {
    "id": "voidworm",

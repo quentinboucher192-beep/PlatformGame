@@ -1,0 +1,116 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scorpillon",
+  "name": "Scorpillon",
+  "description": "Un petit scorpion d'ambre sorti d'un œuf de résine : son dard part plus vite que toi, et il empoisonne.",
+  "family": "ground",
+  "animation": "animations/scorpillon.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 44,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 255,
+  "attackRange": 225,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "dard_de_scorpillon",
+      "name": "Dard de scorpillon",
+      "type": "projectile",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectile": "dard_ambre",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "projectileRadius": 4,
+      "lead": 0.85,
+      "origin": [
+        2,
+        -10
+      ],
+      "knockback": 130,
+      "poison": 4.0,
+      "hitEffect": "rock_shatter",
+      "bursts": 2,
+      "burstInterval": 0.35
+    },
+    {
+      "id": "pincee",
+      "name": "Pincée",
+      "type": "melee",
+      "damage": 1,
+      "range": 18,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.3,
+      "cooldown": 0.85,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 150
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#f7b548",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "egg": {
+    "hatchSeconds": 4,
+    "hp": 3,
+    "anim": "egg",
+    "size": [
+      14,
+      12
+    ]
+  },
+  "outremonde": "sables"
+}

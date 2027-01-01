@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/mirageole.png",
+  "frameWidth": 40,
+  "frameHeight": 30,
+  "pivot": [20, 30],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 8, "loop": true},
+    "walk": {"row": 1, "count": 4, "fps": 10, "loop": true},
+    "reveal": {"row": 2, "count": 7, "durations": [0.1, 0.08, 0.08, 0.08, 0.08, 0.1, 0.1], "loop": false},
+    "telegraph": {"row": 3, "count": 4, "durations": [0.1, 0.11, 0.12, 0.12], "loop": false},
+    "attack": {"row": 4, "count": 4, "durations": [0.08, 0.1, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 6, "durations": [0.1, 0.12, 0.14, 0.16, 0.18, 0.2], "loop": false}
+  }
+}

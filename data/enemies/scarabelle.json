@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scarabelle",
+  "name": "Scarabelle",
+  "description": "Un scarabée-bijou aux élytres de verre vert : de face, sa carapace arrête tes coups ; il se roule en boule et fonce.",
+  "family": "heavy",
+  "animation": "animations/scarabelle.json",
+  "size": [
+    20,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 255,
+  "attackRange": 200,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "roulade_de_bijou",
+      "name": "Roulade de bijou",
+      "type": "shell",
+      "damage": 2,
+      "range": 240,
+      "telegraph": 0.6,
+      "active": 0.3,
+      "recover": 0.3,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_roulade",
+      "attackAnim": "roulade",
+      "lungeSpeed": 290,
+      "bounces": 1,
+      "duration": 1.0,
+      "vulnerability": 1.5,
+      "armor": 0.35,
+      "knockback": 220,
+      "stun": 0.35,
+      "sound": "sounds/dash.wav"
+    },
+    {
+      "id": "coup_d_elytre",
+      "name": "Coup d'élytre",
+      "type": "melee",
+      "damage": 1,
+      "range": 22,
+      "telegraph": 0.45,
+      "active": 0.15,
+      "recover": 0.38,
+      "cooldown": 0.98,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.5
+  },
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#08f0e2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/shell_shatter.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "frontShield": {
+    "angle": 140,
+    "turnSpeed": 1.6,
+    "sound": "sounds/shield_block.wav"
+  },
+  "outremonde": "sables"
+}

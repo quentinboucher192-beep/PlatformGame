@@ -1,0 +1,225 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fourmilion",
+  "name": "Le Fourmilion",
+  "description": "Une larve grosse comme une barque au fond de son entonnoir : tout ce qui marche autour glisse vers ses mandibules, et le plafond lui tombe dessus quand il tape le sol.",
+  "family": "miniboss",
+  "animation": "animations/fourmilion.json",
+  "size": [
+    60,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 54,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "mandibules",
+      "name": "Mandibules",
+      "type": "melee",
+      "damage": 4,
+      "range": 60,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.8,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 280,
+      "stun": 0.5,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "entonnoir",
+      "name": "Entonnoir",
+      "type": "well",
+      "damage": 2,
+      "range": 660,
+      "telegraph": 0.63,
+      "active": 2.6,
+      "recover": 0.4,
+      "cooldown": 6.0,
+      "telegraphAnim": "telegraph_entonnoir",
+      "attackAnim": "entonnoir",
+      "pull": 110,
+      "radius": 26,
+      "duration": 2.6,
+      "knockback": 200,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "jet_de_sable",
+      "name": "Jet de sable",
+      "type": "arc",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "minRange": 80,
+      "projectileSpeed": 360,
+      "gravity": 780,
+      "count": 4,
+      "spread": 30,
+      "lead": 0.8,
+      "origin": [
+        24,
+        -20
+      ],
+      "knockback": 140,
+      "projectile": "motte_lourde",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "poison": 5.0
+    },
+    {
+      "id": "bond_du_fond",
+      "name": "Bond du fond",
+      "type": "leap",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "minRange": 70,
+      "leapTime": 0.7,
+      "projectileSpeed": 220,
+      "knockback": 260,
+      "quake": true,
+      "stun": 0.6,
+      "lead": 0.6,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "effondrement",
+      "name": "Effondrement",
+      "type": "quake",
+      "damage": 3,
+      "range": 1500,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_entonnoir",
+      "attackAnim": "entonnoir",
+      "duration": 3.0,
+      "burstInterval": 0.75,
+      "projectile": "jarre",
+      "count": 3,
+      "spread": 150,
+      "radius": 20,
+      "height": 42,
+      "stagger": 0.6,
+      "arms": 2,
+      "projectileRadius": 8,
+      "gravity": 900,
+      "projectileSpeed": 0,
+      "knockback": 240
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "ground_pound": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd69a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_sables.wav",
+    "alert": "sounds/roar_sables.wav"
+  },
+  "boss": {
+    "title": "LE FOURMILION, MAÎTRE DE L'ENTONNOIR",
+    "barColor": "#ffd69a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Au fond du trou",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "mandibules",
+          "entonnoir",
+          "jet_de_sable"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ffd69a"
+      },
+      {
+        "name": "La salle croule",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "mandibules",
+          "entonnoir",
+          "jet_de_sable",
+          "bond_du_fond",
+          "effondrement"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Fourmilion sort de son trou : la salle croule !",
+        "lightColor": "#e0a050"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "sables"
+}
