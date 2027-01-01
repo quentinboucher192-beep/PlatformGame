@@ -23,12 +23,16 @@ Planeur au fond, dans une salle de pluie, sur le chemin obligé ; trois coffres 
 sur le chemin. Ses propres tirages (random.Random(« jardins » + la place de la salle dans la région)) : rien d'autre du monde
 ne bouge.
 """
+import copy
+import os
+import sys
 import random
 
 import outremonde_formes
 
 ID = "jardins"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir jardins to try it before)
+GRANDE = 760  # 800 salles par région: the band of rows under its grid (outremonde.py GRANDES, outremonde_grilles.bande)
 # Its rows of the grid, from its first row (outremonde.py: JARDINS), 23 columns, the letters of GRID. 38 rooms, the den of
 # Le Jardinier renversé (J) at the end, by a door on its side.
 GRILLE = [
@@ -49,6 +53,17 @@ PLANEUR = ("Le Planeur : tiens Saut en tombant pour planer. Sous la pluie qui mo
            "il ouvre l'Archipel des lunes.")
 ENTREE = ("Les Jardins à l'envers : ici la pluie remonte et la terre pend du plafond. Dans les zones roses, tu tombes "
           "vers le haut : marche sous les mottes et saute par-dessus les ronces.")
+
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_jardins_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur: the beast under its shell, three timed levers, the alcove), spread along the region
+# and its band, from the entry to the far end.
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
+_ou = {}         # boss (type, variant) -> its room, in this pass of the world
+_vus = set()     # the rooms built in this pass
+_boss = {}       # room -> the boss (type, variant) whose arena it holds, None if it tried and it did not fit
+_candidats = {}
 
 outremonde_formes.GARDIENS.setdefault("serre", "ombre")  # Le Jardinier renversé gives the Ombre (the den's « forme »)
 
@@ -127,8 +142,10 @@ def _mers(R, sols):
     return [(a, b) for a, b in zip(bords[::2], bords[1::2]) if b > a]
 
 
-def _salles(G):
-    return sorted((r for r in G.rooms if G.region(r) == ID), key=lambda r: (G.depth.get(r, 0), r))
+def _salles(G, toutes=False):
+    """The rooms of its own grid; `toutes`: those of its band too (G.bande_neuve: they have their own progression)."""
+    neuve = getattr(G, "bande_neuve", lambda r: False)
+    return sorted((r for r in G.rooms if G.region(r) == ID and (toutes or not neuve(r))), key=lambda r: (G.depth.get(r, 0), r))
 
 
 def _chemin(G):
@@ -156,14 +173,18 @@ def _plan(G):
     planeur = route[max(0, min(len(route) - 1, round(len(route) * 0.8)))]
     if planeur == impulsion:
         planeur = route[-1]
+    neuve = getattr(G, "bande_neuve", lambda r: False)
     hors = [r for r in _salles(G) if r not in ch and r not in G.balises]
-    fond = [r for r in hors if not G.children.get(r)]  # dead ends first: a chest ends a way
+    fond = [r for r in hors if not [c for c in G.children.get(r, ()) if not neuve(c)]]  # dead ends first: a chest ends a way
     coffres = (fond + [r for r in hors if r not in fond])[:len(BOIS)]
     cles = [r for r in route[1:] if r not in (impulsion, planeur)]
     cles = (cles + [r for r in hors if r not in coffres + cles])[:len(coffres)]
+    if hasattr(G, "progression_bande"):  # 800 salles par région: its band's chests and keys
+        bande = G.progression_bande(ID)
+        coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
     # The crossings: neighbours differ when they can; the Planeur's room is one of rain, the entry one of springs.
     lettre = {}
-    for r in _salles(G):
+    for r in _salles(G, toutes=True):
         if r == "serre":
             continue
         if r == planeur:
@@ -177,7 +198,69 @@ def _plan(G):
         lettre[r] = random.Random("jardins traversée " + repr(_cle_salle(G.rooms[r], G))).choice(choix)
     _plan_fait.update({"chemin": ch, "impulsion": impulsion, "planeur": planeur, "coffres": coffres, "cles": cles,
                        "lettre": lettre})
+    _plan_fait["boss"] = _boss_candidates(G, _plan_fait)
     return _plan_fait
+
+
+def _boss_candidates(G, plan):
+    """1er janvier, the nine bosses besides the Jardinier: {(type, variant): [rooms]}. The rooms of one cell of the whole
+    region (its band too) that the plan keeps nothing in, by depth, cut in nine stretches from the entry to the far end: each
+    boss its stretch, tried room after room in the order the rooms are built (the first one its arena fits in takes it)."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"]) | {plan["impulsion"], plan["planeur"]}
+    cachees = getattr(G, "hidden", ())
+    libres = [r for r in G.rooms if G.region(r) == ID and G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+              and r not in cachees and r != "serre" and not getattr(G.rooms[r], "couture", None)]
+    libres.sort(key=lambda r: (G.depth.get(r, 0), r))
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
+
+
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « jardins »), laid as the catalogue
+    lays it, in the gardens' earth and trellis; False, all as before, if it does not fit. A boss room is chosen by the plan,
+    not drawn: the rules of the draw (how many of a type, how far apart) do not judge it here."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    # (a module a room holds from an earlier pass — a kit, a catalogue — is kept as it is: it cannot be copied)
+    garde = {id(m): m for m in list(sys.modules.values())}
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__), garde), random.getstate()
+    outils = K.ROCK, K.BRANCH, K.essai
+    K.ROCK, K.BRANCH, K.essai = TERRE, TREILLE, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde jardins boss %s %s %d" % (R.id, kind, v))
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        # Built, it is judged as K.verifier will judge it once the world is made: a fault, and it is undone here, the
+        # boss going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_JARDINS_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("jardins : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/sylvanox_boss.ogg"  # the Jardinier's: the music of the gardens' bosses
+    return True
 
 
 def _place(R, w, h=6, marge=3):
@@ -378,12 +461,25 @@ def _perchoirs(S, n):
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
-    S = _Salle(R, G)
     plan = _plan(G)
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+    _vus.add(R.id)
+    for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
+        if R.id in salles:
+            _boss[R.id] = None
+            if quoi not in _ou and _arene(R, G, quoi):
+                _boss[R.id] = quoi
+                _ou[quoi] = R.id
+                R.jardins_lettre = "B"
+                print("jardins : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+                return
+    S = _Salle(R, G)
     lettre = plan["lettre"].get(R.id, "R")
     gardes = []
     if R.id in plan["coffres"]:
-        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id)]))
+        gardes.append(_coffre(R, G, BOIS[plan["coffres"].index(R.id) % len(BOIS)]))
     if R.id in plan["cles"]:
         gardes.append(_cle(R, G))
     if R.id == plan["impulsion"]:
@@ -430,6 +526,12 @@ def batir(R, G):
 # ------------------------------------------------------------------------------------------------------- creatures
 SOL = ("bruinelle", "ressorelle", "courtiliere", "courtiliere")  # the small ones of the ground
 PENDUES = ("fauchette", "pendeloque")  # those that hang from the ceiling
+# the twelve of the second wave (outremonde_jardins_faune): the ground ones join SOL, the planted ones the big ones of the
+# mounds, the Vrillette hangs with the Pendeloque, three more fly with the Pollinaire
+SOL += ("cocciflore", "bavelle", "taupine", "ronceline", "crapaudine", "arrosette")
+FIXES = ("chardonnet", "graineuse")
+PENDUES += ("vrillette",)
+AIR = ("pollinaire", "frelonne", "lucionne", "papillombre")
 
 
 def peupler(R, G, m):
@@ -437,7 +539,7 @@ def peupler(R, G, m):
     around them), hanging under the clods where Nova walks upside down (the Fauchette, the Pendeloque), and the
     Pollinaire in the air."""
     S = getattr(R, "jardins", None)
-    if S is None or m.get("type"):
+    if S is None or m.get("type") or _boss.get(R.id):
         return 0
     L, T = G.L, G.T
     rng = _rng(R, G, "peuple")
@@ -454,7 +556,7 @@ def peupler(R, G, m):
     dedans = lambda p: R.X0 + 6 <= p[0] and p[1] <= R.x1 - 6
     larges = [i for i in S.buttes if dedans(i) and i[1] - i[0] >= 6 and S.libre(i[0], i[2] - 5, i[1], i[2])]
     petits = [p for p in S.buttes + S.appuis if dedans(p) and p[1] - p[0] >= 4 and p not in larges]
-    poses, gros = 0, ["limaconne", "treillade"]
+    poses, gros = 0, ["limaconne", "treillade", *FIXES]
     rng.shuffle(gros)
     for x0, x1, y in rng.sample(larges, len(larges)):
         if poses >= veut // 2 or not gros:
@@ -462,7 +564,7 @@ def peupler(R, G, m):
         x = (x0 + x1) / 2
         if loin(x, y):
             kind = gros.pop()
-            pose(kind, x, y, 0 if kind == "treillade" else max(0, (x1 - x0 - 3) // 2))
+            pose(kind, x, y, 0 if kind in ("treillade", *FIXES) else max(0, (x1 - x0 - 3) // 2))
             poses += 1
     for x0, x1, y in rng.sample(petits, len(petits)):
         if poses >= veut * 2 // 3:
@@ -485,7 +587,7 @@ def peupler(R, G, m):
         if poses >= veut or volants >= 1 + (R.cases[0] * R.cases[1] > 1):
             break
         if loin(x, y):
-            pose("pollinaire", x, y, 3)
+            pose(rng.choice(AIR), x, y, 3)
             poses += 1
             volants += 1
     return poses
