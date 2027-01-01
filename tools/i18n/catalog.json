@@ -9787,6 +9787,12 @@
    ]
   },
   {
+   "fr": "Au bout du fil",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
    "fr": "Au Cadran Central, une aiguille d'or balaie le cadran.",
    "where": [
     "data/raids/entree_sentinelle_cadran.json"
@@ -10007,6 +10013,12 @@
    "fr": "Au pied du titan, les générateurs plient la gravité.",
    "where": [
     "data/raids/entree_graviton.json"
+   ]
+  },
+  {
+   "fr": "Au piquet",
+   "where": [
+    "data/enemies/epouvantail.json"
    ]
   },
   {
@@ -13509,6 +13521,12 @@
    ]
   },
   {
+   "fr": "Averse à l'envers",
+   "where": [
+    "data/enemies/saule_envers.json"
+   ]
+  },
+  {
    "fr": "Avertissement",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -15447,6 +15465,18 @@
    ]
   },
   {
+   "fr": "Bond de la gueule",
+   "where": [
+    "data/enemies/dionee.json"
+   ]
+  },
+  {
+   "fr": "Bond de mante",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "Bond de ressort",
    "where": [
     "data/enemies/ressorelle.json"
@@ -16154,6 +16184,12 @@
    "fr": "Boule de plaques",
    "where": [
     "data/enemies/rongefer.json"
+   ]
+  },
+  {
+   "fr": "Boule de ronces",
+   "where": [
+    "data/enemies/herisson_ronces.json"
    ]
   },
   {
@@ -17399,6 +17435,12 @@
    ]
   },
   {
+   "fr": "Butinage",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
    "fr": "Buvonde",
    "where": [
     "data/enemies/buvonde.json"
@@ -17942,6 +17984,12 @@
     "data/enemies/mycelia.json",
     "data/enemies/ronciere.json",
     "game/enemies/EnemyDefinition.cpp"
+   ]
+  },
+  {
+   "fr": "Cage de sarments",
+   "where": [
+    "data/enemies/vigne_serpent.json"
    ]
   },
   {
@@ -23192,6 +23240,12 @@
    ]
   },
   {
+   "fr": "Charge museau bas",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "charge son tir sur le point faible",
    "where": [
     "game/raid/RaidBots.cpp"
@@ -24622,6 +24676,12 @@
    ]
   },
   {
+   "fr": "Chute au fil",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
    "fr": "Chute d'astre",
    "where": [
     "data/enemies/singularis.json"
@@ -24711,6 +24771,12 @@
     "data/enemies/astrarque.json",
     "data/enemies/echo_forge_core.json",
     "data/enemies/forge_core.json"
+   ]
+  },
+  {
+   "fr": "Chute du saule",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -25133,6 +25199,12 @@
    "fr": "Claque du clapet",
    "where": [
     "data/enemies/clapette.json"
+   ]
+  },
+  {
+   "fr": "Claquement",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -29851,6 +29923,12 @@
    ]
   },
   {
+   "fr": "Corbeaux de paille",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
    "fr": "Corbeille",
    "where": [
     "editors/level_editor/LevelEditorFiles.cpp"
@@ -30989,6 +31067,12 @@
    ]
   },
   {
+   "fr": "Coup de museau",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Coup de navette",
    "where": [
     "data/enemies/navetine.json"
@@ -31081,6 +31165,12 @@
    "fr": "Coup de remous",
    "where": [
     "data/enemies/tourbillonneur.json"
+   ]
+  },
+  {
+   "fr": "Coup de râteau",
+   "where": [
+    "data/enemies/epouvantail.json"
    ]
   },
   {
@@ -31504,6 +31594,12 @@
     "data/enemies/creuset_roi.json",
     "data/enemies/echo_pyrogyre.json",
     "data/enemies/pyrogyre.json"
+   ]
+  },
+  {
+   "fr": "Couronne de feuilles",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -32438,6 +32534,12 @@
    "fr": "Cri",
    "where": [
     "ui/widgets/HitPartsView.cpp"
+   ]
+  },
+  {
+   "fr": "Cri strident",
+   "where": [
+    "data/enemies/chauve_fleur.json"
    ]
   },
   {
@@ -34608,6 +34710,12 @@
    ]
   },
   {
+   "fr": "Dard de bourdon",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
    "fr": "Dard de guêpine",
    "where": [
     "data/enemies/guepine.json"
@@ -34868,6 +34976,12 @@
    "fr": "De petits engrenages de laiton tournent derrière Nova, entre quelques bouffées de vapeur.",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "De piquet en piquet",
+   "where": [
+    "data/enemies/epouvantail.json"
    ]
   },
   {
@@ -37955,6 +38069,12 @@
    ]
   },
   {
+   "fr": "Double fauche",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "Double fil",
    "where": [
     "data/enemies/fileciel.json"
@@ -37993,6 +38113,12 @@
     "data/enemies/phenix.json",
     "data/enemies/pyrrhax.json",
     "data/enemies/tricephale.json"
+   ]
+  },
+  {
+   "fr": "Double piqué fané",
+   "where": [
+    "data/enemies/chauve_fleur.json"
    ]
   },
   {
@@ -46357,6 +46483,12 @@
    ]
   },
   {
+   "fr": "Essaim",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
    "fr": "Essais",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -47355,6 +47487,12 @@
    "fr": "Faiblesses",
    "where": [
     "ui/screens/BossStatsScene.cpp"
+   ]
+  },
+  {
+   "fr": "Faim de mouches",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -49592,9 +49730,21 @@
    ]
   },
   {
+   "fr": "Fleur fanée",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
    "fr": "Fleur fermée qui s'ouvre en plateforme quand Nova approche, fane après quelques secondes puis repousse.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Fleur immobile",
+   "where": [
+    "data/enemies/mante_orchidee.json"
    ]
   },
   {
@@ -52108,6 +52258,12 @@
    ]
   },
   {
+   "fr": "Gerbe de pétales",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "Gerbe de scories",
    "where": [
     "data/enemies/astrarque.json",
@@ -53703,6 +53859,12 @@
    ]
   },
   {
+   "fr": "Graines acides",
+   "where": [
+    "data/enemies/dionee.json"
+   ]
+  },
+  {
    "fr": "Graines lourdes",
    "where": [
     "data/enemies/pendeloque.json"
@@ -53926,6 +54088,12 @@
    "fr": "Grappe de glu",
    "where": [
     "data/enemies/lierrette.json"
+   ]
+  },
+  {
+   "fr": "Grappes lancées",
+   "where": [
+    "data/enemies/vigne_serpent.json"
    ]
   },
   {
@@ -56526,6 +56694,12 @@
    "fr": "Hélicoptère : le rotor s'entend en vol, et Bas + Saut sur une plateforme traversable la fait passer dessous au lieu de la soulever.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Hérissé",
+   "where": [
+    "data/enemies/herisson_ronces.json"
    ]
   },
   {
@@ -63589,6 +63763,24 @@
    ]
   },
   {
+   "fr": "L'Épouvantail pendu",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
+   "fr": "L'Épouvantail pendu lâche tous ses corbeaux !",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
+   "fr": "L'ÉPOUVANTAIL PENDU, GARDIEN DES SEMIS",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
    "fr": "L'épreuve commence. Aucun raccourci : seulement vous et la grotte.",
    "where": [
     "data/levels/glacior_04.json",
@@ -64336,6 +64528,24 @@
    ]
   },
   {
+   "fr": "La Chauve-Fleur",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
+   "fr": "La Chauve-Fleur se déploie : ses cris déchirent le jardin !",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
+   "fr": "LA CHAUVE-FLEUR, AILES DE PÉTALES",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
    "fr": "La chaîne",
    "where": [
     "data/enemies/tisseur_poussiere.json"
@@ -64878,6 +65088,24 @@
    "fr": "La deuxième loi",
    "where": [
     "data/enemies/innomme.json"
+   ]
+  },
+  {
+   "fr": "La Dionée",
+   "where": [
+    "data/enemies/dionee.json"
+   ]
+  },
+  {
+   "fr": "La Dionée a faim : tout le jardin devient sa gueule !",
+   "where": [
+    "data/enemies/dionee.json"
+   ]
+  },
+  {
+   "fr": "LA DIONÉE, MÂCHOIRE DU JARDIN",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -65975,6 +66203,24 @@
    ]
   },
   {
+   "fr": "La Mante-Orchidée",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
+   "fr": "La Mante-Orchidée s'ouvre : ses pétales volent de partout !",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
+   "fr": "LA MANTE-ORCHIDÉE, FLEUR QUI CHASSE",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "La marque vient avant le coup ; tenir {0} colonnes ensemble ouvre la fenêtre",
    "where": [
     "data/raids/horloger_sheets.json"
@@ -66303,6 +66549,24 @@
    "fr": "LA MÈRE-BRUME, MÉDUSE DE BRUME",
    "where": [
     "data/enemies/mere_brume.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Chenille",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
+   "fr": "La Mère-Chenille se tord : tout le jardin tremble !",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
+   "fr": "LA MÈRE-CHENILLE, FIL DU JARDIN",
+   "where": [
+    "data/enemies/mere_chenille.json"
    ]
   },
   {
@@ -67989,6 +68253,24 @@
    ]
   },
   {
+   "fr": "La Vigne-Serpent",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
+   "fr": "La Vigne-Serpent se noue : ses sarments t'enferment !",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
+   "fr": "LA VIGNE-SERPENT, SARMENT QUI RAMPE",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
    "fr": "La ville a oublié l'heure qu'il est. Elle, non : elle la frappe.",
    "where": [
     "data/enemies/horloge_sans_aiguilles.json"
@@ -68994,6 +69276,24 @@
    "fr": "Le bouclier protège",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Le Bourdon pendu",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
+   "fr": "Le Bourdon pendu s'affole : le pollen emplit le jardin !",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
+   "fr": "LE BOURDON PENDU, VROMBISSEMENT À L'ENVERS",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
    ]
   },
   {
@@ -71577,6 +71877,24 @@
    ]
   },
   {
+   "fr": "Le Hérisson de ronces",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
+   "fr": "Le Hérisson de ronces se hérisse : gare aux épines !",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
+   "fr": "LE HÉRISSON DE RONCES, BOULE D'ÉPINES",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Le jardin s'est rendormi : la porte s'ouvre.",
    "where": [
     "data/tutorial/premier_envol.json"
@@ -74052,6 +74370,24 @@
    "fr": "Le sas du cœur : bouclier, grappin, téléportation.",
    "where": [
     "data/levels/sylvanox_03.json"
+   ]
+  },
+  {
+   "fr": "Le Saule renversé",
+   "where": [
+    "data/enemies/saule_envers.json"
+   ]
+  },
+  {
+   "fr": "Le Saule renversé pleure de plus belle : l'averse remonte !",
+   "where": [
+    "data/enemies/saule_envers.json"
+   ]
+  },
+  {
+   "fr": "LE SAULE RENVERSÉ, PLEURS QUI MONTENT",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -80977,6 +81313,12 @@
    ]
   },
   {
+   "fr": "Mandibules vertes",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
    "fr": "Manette",
    "where": [
     "editors/level_editor/LevelEditorPowerKeys.cpp",
@@ -84985,9 +85327,21 @@
    ]
   },
   {
+   "fr": "Morsure de grappe",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
    "fr": "Morsure de lune",
    "where": [
     "data/enemies/sautelune.json"
+   ]
+  },
+  {
+   "fr": "Morsure de nuit",
+   "where": [
+    "data/enemies/chauve_fleur.json"
    ]
   },
   {
@@ -85387,7 +85741,8 @@
   {
    "fr": "Mue",
    "where": [
-    "data/enemies/ceraste.json"
+    "data/enemies/ceraste.json",
+    "data/enemies/mere_chenille.json"
    ]
   },
   {
@@ -86426,6 +86781,12 @@
    "fr": "ne tient pas jusqu'à l'arrivée",
    "where": [
     "ui/screens/AdminTasMap.cpp"
+   ]
+  },
+  {
+   "fr": "Nectar attirant",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -89430,6 +89791,12 @@
    ]
   },
   {
+   "fr": "Nuit des jardins",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
    "fr": "Nuit des ombres",
    "where": [
     "server/site/events.js"
@@ -89519,6 +89886,12 @@
    "fr": "Nuée de cendre",
    "where": [
     "data/enemies/soufflerie.json"
+   ]
+  },
+  {
+   "fr": "Nuée de pollen",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
    ]
   },
   {
@@ -98000,6 +98373,12 @@
    ]
   },
   {
+   "fr": "Piquants levés",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Piqueciel",
    "where": [
     "data/enemies/piqueciel.json"
@@ -98105,6 +98484,12 @@
     "data/enemies/echo_cryowyrm.json",
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Piqué pollinisateur",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
    ]
   },
   {
@@ -98270,6 +98655,12 @@
    "where": [
     "data/raids/asterion/coeur/zone_2.json",
     "game/raid/AsterionHeartRoutine.h"
+   ]
+  },
+  {
+   "fr": "Piège ouvert",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -99406,9 +99797,21 @@
    ]
   },
   {
+   "fr": "Pleine floraison",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "Pleine pression",
    "where": [
     "data/enemies/vanne_mere.json"
+   ]
+  },
+  {
+   "fr": "Pleurs montants",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -105746,7 +106149,8 @@
   {
    "fr": "Racine courante",
    "where": [
-    "data/enemies/courtiliere.json"
+    "data/enemies/courtiliere.json",
+    "data/enemies/vigne_serpent.json"
    ]
   },
   {
@@ -106973,6 +107377,12 @@
    "fr": "Rame du passeur",
    "where": [
     "data/levels/pyralis_02.json"
+   ]
+  },
+  {
+   "fr": "Rameaux fouetteurs",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -113156,6 +113566,12 @@
    ]
   },
   {
+   "fr": "Rosée acide",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
    "fr": "Rotation",
    "where": [
     "editors/level_editor/LevelEditorScene.cpp",
@@ -113394,6 +113810,12 @@
    "fr": "Roulecendre",
    "where": [
     "data/enemies/roulecendre.json"
+   ]
+  },
+  {
+   "fr": "Roulé",
+   "where": [
+    "data/enemies/herisson_ronces.json"
    ]
   },
   {
@@ -117006,6 +117428,12 @@
    ]
   },
   {
+   "fr": "Salve d'épines",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Salve d'étincelles",
    "where": [
     "data/enemies/dragon_orage.json",
@@ -117408,6 +117836,12 @@
    "fr": "Saturation et valeur",
    "where": [
     "ui/studio/StudioCanvas.cpp"
+   ]
+  },
+  {
+   "fr": "Saule pleureur",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
@@ -118982,6 +119416,12 @@
    "where": [
     "data/enemies/jardinier_renverse.json",
     "data/raids/horloger_sheets.json"
+   ]
+  },
+  {
+   "fr": "Semis acide",
+   "where": [
+    "data/enemies/dionee.json"
    ]
   },
   {
@@ -120634,6 +121074,12 @@
    ]
   },
   {
+   "fr": "Sillon de râteau",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
    "fr": "Sillonnier",
    "where": [
     "data/enemies/sillonnier.json"
@@ -121131,6 +121577,12 @@
    "fr": "SOCIAL : un globe de tous les joueurs de Cosmic Online par pays (centre du pays seulement, uniquement les joueurs qui ont choisi d'apparaître sur le globe avec un profil public), avec le total de joueurs et de pays.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Soie collante",
+   "where": [
+    "data/enemies/mere_chenille.json"
    ]
   },
   {
@@ -122385,6 +122837,12 @@
    ]
   },
   {
+   "fr": "Sous la treille",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
    "fr": "Sous le dôme de la Serre, le vieux jardinier taille le temps.",
    "where": [
     "data/raids/entree_jardinier.json"
@@ -122748,6 +123206,12 @@
    "fr": "Spirale de sang",
    "where": [
     "data/enemies/heartbreaker.json"
+   ]
+  },
+  {
+   "fr": "Spirale de soie",
+   "where": [
+    "data/enemies/mere_chenille.json"
    ]
   },
   {
@@ -129908,6 +130372,12 @@
    ]
   },
   {
+   "fr": "Torsion",
+   "where": [
+    "data/enemies/mere_chenille.json"
+   ]
+  },
+  {
    "fr": "Total",
    "where": [
     "ui/screens/AdminReports.cpp",
@@ -133658,6 +134128,12 @@
    ]
   },
   {
+   "fr": "Un bourdon gros comme un tonneau qui vole la tête en bas : il pique sur toi, lâche des nuées de pollen qui empoisonnent, et le vent de ses ailes te repousse.",
+   "where": [
+    "data/enemies/bourdon_pendu.json"
+   ]
+  },
+  {
    "fr": "Un bourdon tout rond poudré de pollen : il te tourne autour et lance une pelote de pollen qui te suit.",
    "where": [
     "data/enemies/bourdonne.json"
@@ -134539,6 +135015,12 @@
    ]
   },
   {
+   "fr": "Un hérisson dont les piquants sont des ronces : roulé en boule, il rebondit d'un mur à l'autre, hérisse une couronne d'épines et fonce sur toi, museau bas.",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Un héros seul ne suffit pas contre un titan : les clans l'affrontent ensemble, groupe de huit par groupe de huit, branche par branche, sur son propre corps, jusqu'à son cœur.",
    "where": [
     "data/raids/asterion_sheets.json"
@@ -135221,6 +135703,12 @@
    ]
   },
   {
+   "fr": "Un piège à mouches grand comme une porte, la gueule hérissée de cils : son nectar t'attire vers sa mâchoire qui claque, et ses graines acides brûlent où elles tombent.",
+   "where": [
+    "data/enemies/dionee.json"
+   ]
+  },
+  {
    "fr": "Un placard à vanne !",
    "where": [
     "data/outremonde/conduits_2.json",
@@ -135639,6 +136127,12 @@
    ]
   },
   {
+   "fr": "Un saule pleureur pendu au plafond par ses racines : ses branches remontent au lieu de pendre, elles t'attirent à lui, fouettent, et ses pleurs tombent vers le haut.",
+   "where": [
+    "data/enemies/saule_envers.json"
+   ]
+  },
+  {
    "fr": "Un scarabée d'ocre qui roule devant lui une boule de grès plus grosse que lui : il la lance sur toi, la reprend, et sa corne te soulève.",
    "where": [
     "data/enemies/bousier.json"
@@ -136052,6 +136546,12 @@
    "fr": "Un élément de la Collection du jeu : les gagnants le débloquent, quelle que soit sa condition habituelle.",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Un épouvantail de paille et de toile accroché la tête en bas à son piquet : il passe d'un piquet à l'autre sans toucher terre, lâche ses corbeaux de paille et frappe de son râteau.",
+   "where": [
+    "data/enemies/epouvantail.json"
    ]
   },
   {
@@ -136530,9 +137030,21 @@
    ]
   },
   {
+   "fr": "Une chauve-souris aux ailes de pétales qui dort pendue au plafond comme une fleur fanée : réveillée, elle pique en deux temps, crache une pluie de rosée qui remonte et son cri te cloue sur place.",
+   "where": [
+    "data/enemies/chauve_fleur.json"
+   ]
+  },
+  {
    "fr": "Une chauve-souris de cuir mouillé et de zinc de gouttière : elle lâche une pluie de gouttes d'égout qui empoisonnent et rase le sol sur toi.",
    "where": [
     "data/enemies/suintelle.json"
+   ]
+  },
+  {
+   "fr": "Une chenille verte longue comme une barque, pendue à son fil de soie : elle se laisse tomber sur toi, crache une soie qui colle et fait trembler tout le jardin en se tordant.",
+   "where": [
+    "data/enemies/mere_chenille.json"
    ]
   },
   {
@@ -137358,6 +137870,12 @@
    "fr": "Une main de l'Innommé qui sort de l'ombre pour effacer un mécanisme de la montre : brisez-la avant qu'elle l'efface.",
    "where": [
     "data/enemies/innomme_main.json"
+   ]
+  },
+  {
+   "fr": "Une mante rose qui se tient immobile comme une orchidée : elle surgit derrière toi, fauche de ses deux faux et lance une gerbe de pétales qui coupent.",
+   "where": [
+    "data/enemies/mante_orchidee.json"
    ]
   },
   {
@@ -138434,6 +138952,12 @@
    "fr": "Une vieille souche qui marche : elle se cache derrière son bras d'écorce et frappe le sol pour lancer une onde.",
    "where": [
     "data/enemies/souchard.json"
+   ]
+  },
+  {
+   "fr": "Une vigne qui s'est mise à ramper comme un serpent : ses racines courent sous le sol jusqu'à toi, ses sarments t'enferment, et sa tête de grappes mord.",
+   "where": [
+    "data/enemies/vigne_serpent.json"
    ]
   },
   {
@@ -140102,6 +140626,12 @@
    "fr": "Ven",
    "where": [
     "ui/screens/AdminCalendar.cpp"
+   ]
+  },
+  {
+   "fr": "Vendange",
+   "where": [
+    "data/enemies/vigne_serpent.json"
    ]
   },
   {
@@ -142470,6 +143000,12 @@
    ]
   },
   {
+   "fr": "Vol de corbeaux",
+   "where": [
+    "data/enemies/epouvantail.json"
+   ]
+  },
+  {
    "fr": "Vol de maraude",
    "where": [
     "data/enemies/eperviere.json"
@@ -144373,6 +144909,7 @@
   {
    "fr": "Vrombissement",
    "where": [
+    "data/enemies/bourdon_pendu.json",
     "data/enemies/lucane.json"
    ]
   },
@@ -156130,6 +156667,12 @@
    ]
   },
   {
+   "fr": "Éclosion dans le dos",
+   "where": [
+    "data/enemies/mante_orchidee.json"
+   ]
+  },
+  {
    "fr": "Éclot en",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp"
@@ -157179,6 +157722,12 @@
    ]
   },
   {
+   "fr": "Élan de sarment",
+   "where": [
+    "data/enemies/vigne_serpent.json"
+   ]
+  },
+  {
    "fr": "Élan du rebond",
    "where": [
     "editors/enemy_editor/EnemyEditorMechanics.cpp"
@@ -157516,6 +158065,12 @@
    "fr": "Épinglé : ses anneaux (× 2)",
    "where": [
     "game/raid/bots/TacticVoidworm.cpp"
+   ]
+  },
+  {
+   "fr": "Épouvante",
+   "where": [
+    "data/enemies/epouvantail.json"
    ]
   },
   {
@@ -158029,6 +158584,12 @@
    "where": [
     "data/enemies/kraken.json",
     "data/enemies/meduse_cloche.json"
+   ]
+  },
+  {
+   "fr": "Étreinte des branches",
+   "where": [
+    "data/enemies/saule_envers.json"
    ]
   },
   {
