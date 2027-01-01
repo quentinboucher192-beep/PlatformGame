@@ -40,7 +40,7 @@
       "attackAnim": "attack",
       "count": 3,
       "spread": 120,
-      "radius": 34,
+      "radius": 46,
       "duration": 2.2,
       "knockback": 150,
       "projectile": "eclat_lune",
