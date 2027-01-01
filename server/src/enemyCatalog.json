@@ -109,6 +109,10 @@
    "name": "Le Berger des lunes"
   },
   {
+   "id": "bernaclier",
+   "name": "Bernaclier"
+  },
+  {
    "id": "bibliothecaire",
    "name": "Le Bibliothécaire"
   },
@@ -143,6 +147,10 @@
   {
    "id": "bousier",
    "name": "Le Bousier d'ocre"
+  },
+  {
+   "id": "boussolin",
+   "name": "Boussolin"
   },
   {
    "id": "braisillon",
@@ -281,6 +289,10 @@
    "name": "La Cloche noyée"
   },
   {
+   "id": "clouquet",
+   "name": "Clouquet"
+  },
+  {
    "id": "cocondre",
    "name": "Cocondre"
   },
@@ -315,6 +327,14 @@
   {
    "id": "coquefer",
    "name": "Coquefer"
+  },
+  {
+   "id": "cordelier",
+   "name": "Cordelier"
+  },
+  {
+   "id": "cornebrume",
+   "name": "Cornebrume"
   },
   {
    "id": "cornevent",
@@ -609,6 +629,10 @@
    "name": "L'Écorcé"
   },
   {
+   "id": "ecoutille",
+   "name": "Écoutille"
+  },
+  {
    "id": "ecrevine",
    "name": "Écrevine"
   },
@@ -773,6 +797,10 @@
    "name": "Fusiblette"
   },
   {
+   "id": "gabier",
+   "name": "Gabier"
+  },
+  {
    "id": "gaffeline",
    "name": "Gaffeline"
   },
@@ -821,8 +849,16 @@
    "name": "Glowmite"
   },
   {
+   "id": "goelandre",
+   "name": "Goélandre"
+  },
+  {
    "id": "golem",
    "name": "Golem des ruines"
+  },
+  {
+   "id": "goudronnier",
+   "name": "Goudronnier"
   },
   {
    "id": "gousset",
@@ -831,6 +867,10 @@
   {
    "id": "gouttambre",
    "name": "Gouttambre"
+  },
+  {
+   "id": "grainasse",
+   "name": "Grainasse"
   },
   {
    "id": "grainier",
@@ -923,6 +963,10 @@
   {
    "id": "howling_wyrm",
    "name": "Wyrm Hurlante"
+  },
+  {
+   "id": "hublotin",
+   "name": "Hublotin"
   },
   {
    "id": "ice_burrower",
@@ -1443,6 +1487,10 @@
   {
    "id": "roulecendre",
    "name": "Roulecendre"
+  },
+  {
+   "id": "sabordeur",
+   "name": "Sabordeur"
   },
   {
    "id": "sainte_barbe",

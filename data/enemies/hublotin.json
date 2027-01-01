@@ -1,0 +1,112 @@
+{
+  "format": "cosmic.enemy",
+  "id": "hublotin",
+  "name": "Hublotin",
+  "description": "Un hublot de laiton resté accroché au bordage, et derrière sa vitre un œil de feu follet. Il te regarde, puis son regard brûlant balaie le pont ; de près, il lâche une gerbe d'éclats de verre.",
+  "family": "turret",
+  "animation": "animations/hublotin.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 315,
+  "attackRange": 225,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "regard_brulant",
+      "name": "Regard brûlant",
+      "type": "laser",
+      "damage": 1,
+      "range": 225,
+      "telegraph": 0.9,
+      "active": 0.7,
+      "recover": 0.6,
+      "cooldown": 1.66,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "laserLength": 180,
+      "sweepDegrees": 60,
+      "origin": [
+        9,
+        -9
+      ],
+      "beamWidth": 6,
+      "color": "#5ff0d8",
+      "knockback": 160,
+      "burn": 1.4,
+      "sound": "sounds/supernova.wav"
+    },
+    {
+      "id": "gerbe_de_verre",
+      "name": "Gerbe de verre",
+      "type": "spread",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_gerbe",
+      "attackAnim": "gerbe",
+      "projectile": "eclat_fanal",
+      "projectileSpeed": 420,
+      "gravity": 0,
+      "count": 5,
+      "spread": 70,
+      "origin": [
+        9,
+        -9
+      ],
+      "projectileRadius": 4,
+      "knockback": 140,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shell_shatter.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

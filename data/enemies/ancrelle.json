@@ -38,7 +38,7 @@
       "cooldown": 1.82,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
-      "projectileSpeed": 225,
+      "projectileSpeed": 270,
       "knockback": 230,
       "sound": "sounds/golem_slam.wav",
       "stun": 0.45
