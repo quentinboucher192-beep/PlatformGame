@@ -5036,6 +5036,14 @@ SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier
                       5: ("grue_noyee", 30, 16, "coeur", False)}
 SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
                       4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
+# 1er janvier : les Galeries de poussière à dix boss (tools/contentgen/outremonde_galeries_boss.py) ; leurs arènes sont posées
+# par le module de la région (outremonde_galeries.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
+CHAMPION["galeries"] = "mante_cendre"
+CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: ("scutigere", 30, 14, "coeur", False, False),
+                         4: ("veuve_suie", 28, 18, "cle", True, False)}
+SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
+                         3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
+                         5: ("mangelampe", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

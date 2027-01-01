@@ -1,0 +1,111 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lampyron",
+  "name": "Lampyron",
+  "description": "Un ver luisant mâle qui vole au ras des voûtes : ses grains de lueur froide partent en gerbe, et qui en prend un reste figé un instant.",
+  "family": "flying",
+  "animation": "animations/lampyron.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.4,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 300,
+  "attackRange": 238,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 76,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "gerbe_de_lueur",
+      "name": "Gerbe de lueur",
+      "type": "spread",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectileSpeed": 390,
+      "count": 3,
+      "spread": 28,
+      "lead": 0.5,
+      "origin": [
+        4,
+        4
+      ],
+      "knockback": 120,
+      "stun": 0.4,
+      "projectile": "lueur",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_glow.wav"
+    },
+    {
+      "id": "frolement",
+      "name": "Frôlement",
+      "type": "lunge",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 390,
+      "knockback": 150
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.1
+      }
+    ]
+  },
+  "light": {
+    "color": "#eef0ff",
+    "radius": 34
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}
