@@ -5052,6 +5052,15 @@ CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("
 SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
                         3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
                         5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les Cavernes de cristal à dix boss (tools/contentgen/outremonde_cristal_boss.py) ; leurs arènes sont posées par
+# le module de la région (outremonde_cristal.BOSS), dans les salles qu'il choisit. La Miroitière, le Chandelier et le
+# Kaléidoscope volent.
+CHAMPION["cristal"] = "facetteur"
+CHAMPIONS["cristal"] = {2: ("miroitiere", 30, 18, "coeur", True, True), 3: ("geode_mere", 30, 15, "cle", False, False),
+                        4: ("chandelier", 30, 18, "coeur", True, True)}
+SEIGNEURS["cristal"] = {1: ("dame_reflets", 28, 16, "coeur", False), 2: ("rayonneur", 28, 16, "cle", False),
+                        3: ("plasmere", 30, 18, "coeur", False), 4: ("druse_roi", 30, 16, "cle", False),
+                        5: ("kaleidoscope", 30, 18, "coeur", True)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)
