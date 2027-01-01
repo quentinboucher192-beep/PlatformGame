@@ -881,11 +881,12 @@ def _seconde_vague(R, G, S, pris, larges, petits, air):
     plusieurs = R.cases[0] * R.cases[1] > 1
     for _ in range(1 + plusieurs):
         # a big one of the first wave: an island of 6 tiles with 6 of room above it is enough for the Lingotière and the
-        # Creusard (1.5 tiles wide), the Roulebande keeps its plateau of 12
+        # Creusard (1.5 tiles wide), 9 for the Roulebande
         libres = [i for i in larges + petits if i[1] - i[0] >= 6 and loin((i[0] + i[1]) / 2, i[2]) and S.libre(i[0], i[2] - 6, i[1], i[2])]
         if libres and rng.random() < 0.45:
             x0, x1, y = rng.choice(libres)
-            kind = rng.choice(GROS if x1 - x0 >= 12 else GROS[:2])
+            # the Roulebande, the rarest (17 in the first wave), on any island of 9 tiles, one time in two
+            kind = rng.choice(GROS + ("roulebande",) if x1 - x0 >= 9 else GROS[:2])
             pose(kind, (x0 + x1) / 2, y, 0 if kind != "roulebande" else 2)
             continue
         spots = [p for p in petits + larges if loin((p[0] + p[1]) / 2, p[2])]
@@ -893,6 +894,12 @@ def _seconde_vague(R, G, S, pris, larges, petits, air):
             x0, x1, y = rng.choice(spots)
             kind = rng.choice(VAGUE_SOL)
             pose(kind, (x0 + x1) / 2, y, 0 if kind == "tuyaulin" else max(0, (x1 - x0 - 2) // 2))
+    # the Roulebande, the rarest of the first wave (17 in 806 rooms): an island of 6 tiles is enough for it (40 px, two tiles
+    # of patrol), one room in two
+    plateaux = [i for i in larges + petits if i[1] - i[0] >= 6 and loin((i[0] + i[1]) / 2, i[2]) and S.libre(i[0], i[2] - 3, i[1], i[2])]
+    if plateaux and rng.random() < 0.5:
+        x0, x1, y = rng.choice(plateaux)
+        pose("roulebande", (x0 + x1) / 2, y, 2)
     libres = [q for q in air if loin(*q)]
     if libres:
         pose(rng.choice(VAGUE_AIR), *rng.choice(libres), 3)
