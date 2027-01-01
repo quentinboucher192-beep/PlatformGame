@@ -126,7 +126,8 @@ def embrasee():
     sa couronne de flammes tourne autour d'elle ; ses boules de couchant retombent en un nuage qui brûle."""
     feu = dict(projectile="solar_flame", gravity=0, projectileRadius=6, hitEffect="hit_spark", sound="sounds/fireball.wav")
     attacks = [
-        _atk("serres_ardentes", "Serres ardentes", "melee", 2, 80, 0.8, 0.3, 0.6, 1.8, *PRES, knockback=220, burn=2.6),
+        _atk("serres_ardentes", "Serres ardentes", "lunge", 2, 160, 0.8, 0.3, 0.6, 1.8, *PRES, lungeSpeed=380, lead=0.6,
+             knockback=220, burn=2.6),
         _atk("pique_de_braise", "Piqué de braise", "dive", 2, 560, 0.85, 0.3, 0.7, 3.0, *PRES, lungeSpeed=500, radius=140,
              count=1, burstInterval=0.6, lead=0.8, knockback=200, burn=2.6, trail="fire", trailDuration=2.0, trailSpacing=18,
              trailDamage=1),
@@ -150,15 +151,15 @@ def embrasee():
                                lightColor=COUCHANT),
                          phase("Le couchant", 0.33, third, 1.2, 0.85, "Le couchant déborde : le feu tombe en nuages !",
                                lightColor="#fff0c0"),
-                     ], BRAISE, reaction="chase", speed=140, chase=1.3, attack_range=460, preferred=90)
+                     ], BRAISE, reaction="chase", speed=140, chase=1.3, attack_range=460, preferred=70)
 
 
 def tonnant():
     """Le taureau d'orage ailé. Il fonce tête basse sur Nova (420 px/s, tout droit là où elle va : un saut de côté), son
     tonnerre roule en anneau autour de lui et paralyse qui le touche, ses éclairs tombent en colonnes là où elle va."""
     attacks = [
-        _atk("coup_de_cornes", "Coup de cornes", "melee", 2, 90, 0.8, 0.3, 0.6, 1.8, *PRES, knockback=260, stun=0.8),
-        _atk("ruee_d_orage", "Ruée d'orage", "lunge", 2, 380, 0.85, 0.5, 0.9, 3.0, *PRES, lungeSpeed=420, lead=0.5, minRange=60,
+        _atk("coup_de_cornes", "Coup de cornes", "melee", 2, 120, 0.8, 0.3, 0.6, 1.8, *PRES, knockback=260, stun=0.8),
+        _atk("ruee_d_orage", "Ruée d'orage", "lunge", 2, 380, 0.85, 0.5, 0.9, 3.0, *PRES, lungeSpeed=420, lead=0.85, minRange=60,
              knockback=260, stun=0.6),
         _atk("onde_de_tonnerre", "Onde de tonnerre", "ring", 1, 320, 0.85, 1.2, 0.7, 4.5, *LOIN, projectileSpeed=300,
              radius=280, spread=70, knockback=200, stun=0.6, sound="sounds/golem_slam.wav"),
@@ -168,19 +169,19 @@ def tonnant():
              lead=0.85, count=3, spread=16, projectile="etincelle_orage", gravity=0, projectileRadius=5, knockback=140,
              hitEffect="hit_spark", sound="sounds/laser_fire.wav"),
     ]
-    first = ["coup_de_cornes", "ruee_d_orage", "eclairs_fourchus"]
-    second = first + ["onde_de_tonnerre"]
-    third = second + ["colonnes_d_eclairs"]
+    first = ["coup_de_cornes", "ruee_d_orage", "colonnes_d_eclairs"]
+    second = first + ["eclairs_fourchus"]
+    third = second + ["onde_de_tonnerre"]
     return _seigneur("tonnant", "Le Tonnant", "LE TONNANT, TAUREAU D'ORAGE",
                      "Un taureau noir aux ailes de nuée, les cornes chargées d'éclairs. Il fonce tête basse à travers le ciel, "
                      "et son tonnerre roule jusqu'à toi.",
                      [58, 40], 72, attacks, [
                          phase("Le grondement", 1.0, first, lightColor=TONNERRE),
-                         phase("Le tonnerre", 0.66, second, 1.1, 0.9, "Le Tonnant mugit : son tonnerre roule en cercle !",
+                         phase("Le tonnerre", 0.66, second, 1.1, 0.9, "La foudre tombe en colonnes : ne reste pas sous lui !",
                                lightColor=ECLAIR),
-                         phase("La foudre", 0.33, third, 1.2, 0.85, "La foudre tombe en colonnes : ne reste pas sous lui !",
+                         phase("La foudre", 0.33, third, 1.2, 0.85, "Le Tonnant mugit : son tonnerre roule en cercle !",
                                lightColor="#ffffff"),
-                     ], TONNERRE, reaction="chase", speed=130, chase=1.4, attack_range=460, preferred=80)
+                     ], TONNERRE, reaction="chase", speed=130, chase=1.4, attack_range=460, preferred=70)
 
 
 def nocturle():
@@ -189,7 +190,8 @@ def nocturle():
     sauts 4 s (de nuage en nuage, c'est le saut qui manque)."""
     plume = dict(projectile="feather", gravity=0, projectileRadius=5, hitEffect="hit_spark", sound="sounds/enemy_shoot.wav")
     attacks = [
-        _atk("serres_d_ombre", "Serres d'ombre", "melee", 2, 80, 0.8, 0.3, 0.6, 1.8, *PRES, knockback=220, poison=6.0),
+        _atk("serres_d_ombre", "Serres d'ombre", "lunge", 2, 160, 0.8, 0.3, 0.6, 1.8, *PRES, lungeSpeed=380, lead=0.6,
+             knockback=220, poison=6.0),
         _atk("pas_d_eclipse", "Pas d'éclipse", "blink", 2, 560, 0.8, 0.4, 0.8, 3.0, *PRES, minRange=80, radius=50,
              knockback=240, poison=6.0, projectile="eclat_lune", sound="sounds/teleport_in.wav"),
         _atk("plumes_d_ombre", "Plumes d'ombre", "projectile", 1, 460, 0.8, 0.25, 0.5, 2.8, *LOIN, projectileSpeed=280,
@@ -211,7 +213,7 @@ def nocturle():
                                lightColor=ECLIPSE_PALE),
                          phase("La nuit totale", 0.33, third, 1.2, 0.85, "La Nocturle se dédouble : laquelle est la vraie ?",
                                lightColor="#ffffff"),
-                     ], ECLIPSE, reaction="chase", speed=130, chase=1.3, attack_range=460, preferred=80)
+                     ], ECLIPSE, reaction="chase", speed=130, chase=1.3, attack_range=460, preferred=70)
 
 
 def serpentarc():
