@@ -35,7 +35,7 @@
       "telegraph": 0.9,
       "active": 0.4,
       "recover": 0.6,
-      "cooldown": 2.73,
+      "cooldown": 2.18,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "count": 1,

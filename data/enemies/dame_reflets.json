@@ -1,0 +1,188 @@
+{
+  "format": "cosmic.enemy",
+  "id": "dame_reflets",
+  "name": "La Dame des reflets",
+  "description": "Une dame de miroirs debout au milieu de sa galerie : elle passe d'un reflet à l'autre sans traverser la salle, coupe de sa robe de verre et plie la lumière contre les murs.",
+  "family": "miniboss",
+  "animation": "animations/dame_reflets.json",
+  "size": [
+    36,
+    60
+  ],
+  "scale": 1.0,
+  "hp": 80,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coupure_de_miroir",
+      "name": "Coupure de miroir",
+      "type": "lunge",
+      "damage": 4,
+      "range": 170,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 420,
+      "lead": 0.7,
+      "knockback": 260,
+      "sound": "sounds/ice_shatter.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "pas_du_reflet",
+      "name": "Pas du reflet",
+      "type": "blink",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.585,
+      "active": 0.4,
+      "recover": 1.0,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_pas",
+      "attackAnim": "pas",
+      "minRange": 100,
+      "radius": 52,
+      "knockback": 240,
+      "projectile": "eclat_prisme",
+      "sound": "sounds/teleport_in.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "rayon_plie",
+      "name": "Rayon plié",
+      "type": "prism",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.72,
+      "active": 0.6,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 500,
+      "bounces": 1,
+      "arms": 0,
+      "beamTexture": "prism",
+      "beamWidth": 12,
+      "color": "#ff9be6",
+      "origin": [
+        0,
+        -44
+      ],
+      "knockback": 220,
+      "sound": "sounds/prism.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "galerie_des_glaces",
+      "name": "Galerie des glaces",
+      "type": "mirror",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.675,
+      "active": 0.3,
+      "recover": 0.4,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph_glaces",
+      "attackAnim": "glaces",
+      "duration": 6.0,
+      "projectile": "eclat_prisme",
+      "count": 2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff9be6",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LA DAME DES REFLETS, REINE DES MIROIRS",
+    "barColor": "#ff9be6",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Reflet",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coupure_de_miroir",
+          "pas_du_reflet",
+          "rayon_plie"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff9be6"
+      },
+      {
+        "name": "Galerie des glaces",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coupure_de_miroir",
+          "pas_du_reflet",
+          "rayon_plie",
+          "galerie_des_glaces"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Dame des reflets se multiplie : cherche la vraie !",
+        "lightColor": "#7ff8ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

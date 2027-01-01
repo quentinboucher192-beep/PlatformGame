@@ -197,5 +197,15 @@ def fileuse_orbites():
 
 
 def toutes():
-    """Les neuf définitions, dans l'ordre où elles sont écrites (la gardienne en dernier)."""
-    return creatures() + [fileuse_orbites()]
+    """Les définitions, dans l'ordre où elles sont écrites : les huit créatures et la gardienne (30 décembre), puis (1er
+    janvier) les douze créatures de la seconde vague et les neuf autres boss (outremonde_archipel_faune.py,
+    outremonde_archipel_boss.py)."""
+    import outremonde_archipel_boss
+    import outremonde_archipel_faune
+    return creatures() + [fileuse_orbites()] + outremonde_archipel_faune.toutes() + outremonde_archipel_boss.tous()
+
+
+# 1er janvier : les créatures de l'Archipel passent aussi par « des créatures plus vives » (des tirs qui visent où Nova sera),
+# comme celles des régions ouvertes ; la région reste fermée (tools/levelgen/outremonde_archipel.py, OUVERTE).
+import outremonde_creatures_vives  # noqa: E402
+outremonde_creatures_vives.OUVERTES.add("archipel")

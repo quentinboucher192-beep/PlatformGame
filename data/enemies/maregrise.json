@@ -1,0 +1,100 @@
+{
+  "format": "cosmic.enemy",
+  "id": "maregrise",
+  "name": "Marégrise",
+  "description": "Une méduse grise qui suit les marées d'une lune à l'autre : son onde alourdit tes pas, ses filaments te figent sur place.",
+  "family": "flying",
+  "animation": "animations/maregrise.json",
+  "size": [
+    22,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 345,
+  "attackRange": 180,
+  "loseRange": 759,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "filaments_gris",
+      "name": "Filaments gris",
+      "type": "lunge",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.45,
+      "cooldown": 1.3,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 442,
+      "minRange": 0,
+      "lead": 0.6,
+      "knockback": 200,
+      "sound": "sounds/slime_split.wav",
+      "stun": 0.45
+    },
+    {
+      "id": "onde_grise",
+      "name": "Onde grise",
+      "type": "ring",
+      "damage": 1,
+      "range": 150,
+      "telegraph": 0.7,
+      "active": 0.9,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph_tir",
+      "attackAnim": "tir",
+      "projectileSpeed": 420,
+      "radius": 150,
+      "spread": 80,
+      "knockback": 170,
+      "sound": "sounds/story_tock.wav",
+      "slow": 0.55,
+      "slowDuration": 1.6
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#86d8d2",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "archipel"
+}

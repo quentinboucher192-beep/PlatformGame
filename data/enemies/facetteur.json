@@ -1,0 +1,200 @@
+{
+  "format": "cosmic.enemy",
+  "id": "facetteur",
+  "name": "Le Facetteur",
+  "description": "Un bloc de quartz qui se taille lui-même : ses deux bras sont des burins. Il fonce sur toi, fait pleuvoir les stalactites de la voûte et retombe de tout son poids.",
+  "family": "miniboss",
+  "animation": "animations/facetteur.json",
+  "size": [
+    48,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 84,
+  "contactDamage": 3,
+  "speed": 57,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_taille",
+      "name": "Coup de taille",
+      "type": "lunge",
+      "damage": 4,
+      "range": 170,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 400,
+      "lead": 0.6,
+      "knockback": 300,
+      "sound": "sounds/shell_shatter.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    },
+    {
+      "id": "gerbe_de_facettes",
+      "name": "Gerbe de facettes",
+      "type": "spread",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_gerbe",
+      "attackAnim": "gerbe",
+      "projectileSpeed": 380,
+      "count": 5,
+      "spread": 50,
+      "lead": 0.6,
+      "origin": [
+        22,
+        -34
+      ],
+      "knockback": 140,
+      "projectile": "eclat_prisme",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "stalactites",
+      "name": "Stalactites",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_stalactites",
+      "attackAnim": "stalactites",
+      "projectileSpeed": 320,
+      "gravity": 900,
+      "count": 7,
+      "spread": 44,
+      "lead": 0.7,
+      "rainHeight": 120,
+      "knockback": 150,
+      "warningEffect": "eruption_warning_ice",
+      "projectile": "eclat_prisme",
+      "projectileRadius": 4,
+      "hitEffect": "crystal_shatter",
+      "sound": "sounds/ice_shatter.wav"
+    },
+    {
+      "id": "bond_de_quartz",
+      "name": "Bond de quartz",
+      "type": "leap",
+      "damage": 4,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_bond",
+      "attackAnim": "bond",
+      "minRange": 70,
+      "projectileSpeed": 280,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "slow": 0.5,
+      "slowDuration": 2.2
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7ff8ff",
+    "radius": 96
+  },
+  "sounds": {
+    "death": "sounds/roar_cristal.wav",
+    "alert": "sounds/roar_cristal.wav",
+    "hurt": "sounds/enemy_hurt.wav"
+  },
+  "boss": {
+    "title": "LE FACETTEUR, TAILLEUR DES CAVERNES",
+    "barColor": "#7ff8ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Quartz brut",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_taille",
+          "gerbe_de_facettes",
+          "stalactites"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7ff8ff"
+      },
+      {
+        "name": "Quartz taillé",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_taille",
+          "gerbe_de_facettes",
+          "stalactites",
+          "bond_de_quartz"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Facetteur se taille à vif : la voûte pleut en stalactites !",
+        "lightColor": "#e6fcff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cristal"
+}

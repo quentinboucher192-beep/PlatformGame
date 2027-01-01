@@ -1,0 +1,20 @@
+{
+  "texture": "sprites/enemies/bouc_meteore.png",
+  "frameWidth": 120,
+  "frameHeight": 84,
+  "pivot": [56, 76],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "fps": 6, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 8, "loop": true, "events": [{"frame": 1, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.14, 0.16, 0.16, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 5, "durations": [0.05, 0.07, 0.09, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_ruee": {"row": 4, "count": 4, "durations": [0.14, 0.16, 0.16, 0.16], "loop": false},
+    "ruee": {"row": 5, "count": 5, "durations": [0.05, 0.07, 0.09, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_cratere": {"row": 6, "count": 4, "durations": [0.14, 0.16, 0.16, 0.16], "loop": false},
+    "cratere": {"row": 7, "count": 5, "durations": [0.05, 0.07, 0.09, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "recover": {"row": 8, "count": 3, "durations": [0.18, 0.22, 0.24], "loop": false},
+    "roar": {"row": 9, "count": 6, "fps": 8, "loop": false},
+    "hurt": {"row": 10, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 11, "count": 7, "durations": [0.1, 0.12, 0.12, 0.14, 0.14, 0.2, 0.3], "loop": false}
+  }
+}

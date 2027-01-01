@@ -45,6 +45,83 @@ def poussiere(col, pts):
     return [Em(col, x, y, x + 1, y, "poussière") for x, y in pts]
 
 
+# ------------------------------------------------------------------ 1er janvier: the beasts of its second wave
+# The nine bosses and the twelve creatures of its second wave are drawn as the Forge's are (om_kit_forge2.Forgee.rangs: every
+# clip of a beast in one call), in the colours of the Archipel: `Lunaire`. A creature script:
+#
+#     from om_kit_archipel import *
+#     class Orbitelle(Lunaire):
+#         ID = "orbitelle"
+#         W, H = 48, 40
+#         BOX = (14, 10, 34, 30)         # its box (the JSON size), the pivot at the bottom in the middle
+#         MARKS = lis(DESSIN)            # its rest drawing; the heart: « logement du coeur », « coeur », « point blanc »
+#         VOL = True
+#         def rangees(self):
+#             return self.rangs(marche, [("", armer, frapper, "hit"), ("tir", armer2, tir, "fire")])
+#     emit(Orbitelle, __name__)
+#
+# The clips made: idle, walk, each telegraph_x / x, recover, roar, hurt, death (docstring of om_kit_forge2).
+import om_kit_forge2 as _forge2  # noqa: E402
+
+ECLAT_LUNE = (REGOLITHE[0], OPALE[1])                                # the ring of a roar, the glint of a blow
+ETEINT = {OPALE[0]: OPALE[4], OPALE[1]: OPALE[4], OPALE[2]: OPALE[4], GLACE[0]: GLACE[2], GLACE[1]: GLACE[2],
+          COMETE[0]: COMETE[3], COMETE[1]: COMETE[3], COMETE[2]: COMETE[4], REGOLITHE[0]: REGOLITHE[2],
+          REGOLITHE[1]: REGOLITHE[3]}
+
+
+def anneau(c, r, col=OPALE[1], n=18, label="anneau"):
+    """A ring of 1 pixel, `r` round `c` (the roar, the wave)."""
+    return Tm(1, col, [(c[0] + r * math.cos(TAU * i / n), c[1] + r * math.sin(TAU * i / n)) for i in range(n + 1)], label)
+
+
+def jet(a, b, col=OPALE[1], w=2, label="jet"):
+    """A stroke of light from a to b (a beam, a breath)."""
+    return Tm(w, col, [a, b], label)
+
+
+def gouttes(pts, col=OPALE[1], label="goutte"):
+    return [Em(col, x - 1, y - 1, x + 1, y + 1, label) for x, y in pts]
+
+
+def nuage(x, y, r=3, col=REGOLITHE[2]):
+    """A puff of moon dust, on the floor or in the air."""
+    return Em(col, x - r, y - r // 2 - 1, x + r, y, "poussière")
+
+
+class Lunaire(_forge2.Forgee):
+    """A beast of the Archipel's second wave: Forgee.rangs in the colours of the Archipel, the comet heart."""
+    REGION = "archipel"
+    COEUR = HEART
+
+    def _eteint(self):
+        return {i: ETEINT[m.col] for i, m in enumerate(self.MARKS) if m.col in ETEINT}
+
+    def rangs(self, marche, coups, repos=None, cri=None, mort=None):
+        # Forgee.rangs reads the Forge's glow and ash: the Archipel's, for the time of the call.
+        keep = _forge2.LUEUR, _forge2.CENDRE, _forge2.anneau
+        _forge2.LUEUR, _forge2.CENDRE, _forge2.anneau = (OPALE[1], REGOLITHE[0]), (REGOLITHE[1], REGOLITHE[3]), anneau
+        try:
+            return super().rangs(marche, coups, repos, cri, mort)
+        finally:
+            _forge2.LUEUR, _forge2.CENDRE, _forge2.anneau = keep
+
+    def _mort(self, mid, sol, mort):
+        F = self.f
+        noir = self._eteint()
+        cx = round(mid[0])
+        crack = [fente([(cx, round(mid[1]) - 10), (cx + 1, round(mid[1])), (cx, sol - 2)], w=2)]
+        split = ((cx, 0), (cx, self.H))
+        chute = 4 if self.VOL else 0
+        halves = lambda k: [Moitie(*split, -10 - 6 * k, -1, about=(cx - 8, sol - 1), dx=-k, dy=chute + k),  # noqa: E731
+                            Moitie(*split, 12 + 6 * k, 1, about=(cx + 8, sol - 1), dx=2 + k, dy=chute + k)]
+        tas = self.TAS or [eclat(REGOLITHE[2], (cx - 10, sol - 1)), eclat(OPALE[2], (cx, sol - 1), 0.4),
+                           eclat(REGOLITHE[3], (cx + 10, sol - 1), -0.3), eclat(NUIT[2], (cx - 4, sol - 1), 0.2, 3)] \
+            + poussiere(REGOLITHE[1], [(cx - 14, sol - 1), (cx + 14, sol - 1)])
+        return [F(dx=-2, coeur="h"), F(coeur=-1, cols=noir, dy=chute // 2), F(coeur=-1, cols=noir, dy=chute, add=crack),
+                F(coeur=-2, cols=noir, dy=chute, add=crack, moves=[("*", scale((mid[0], sol), 0.97, 0.97))]),
+                F(coeur=-2, cols=noir, cut=halves(0)), self.vide(tas), self.vide(tas)]
+
+
 def selfcheck():
     import numpy as np
     clash = set(ADDED) & (set(_BEFORE) | set(kit.STYLE_LACS) | set(kit.STYLE_FORGE))
