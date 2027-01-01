@@ -1,0 +1,221 @@
+{
+  "format": "cosmic.enemy",
+  "id": "scutigere",
+  "name": "La Scutigère",
+  "description": "Un mille-pattes aux pattes longues comme des lances : elle court plus vite que toi, mord d'un venin qui brûle les veines, et ses pattes balaient toute la salle.",
+  "family": "miniboss",
+  "animation": "animations/scutigere.json",
+  "size": [
+    64,
+    28
+  ],
+  "scale": 1.0,
+  "hp": 87,
+  "contactDamage": 3,
+  "speed": 89,
+  "chaseSpeedMultiplier": 1.7,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 220,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_venimeuse",
+      "name": "Morsure venimeuse",
+      "type": "melee",
+      "damage": 4,
+      "range": 56,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 0.85,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 6.0,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0
+    },
+    {
+      "id": "ruee_des_pattes",
+      "name": "Ruée des pattes",
+      "type": "charge",
+      "damage": 4,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.7,
+      "recover": 0.8,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 420,
+      "knockback": 260,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "gerbe_de_venin",
+      "name": "Gerbe de venin",
+      "type": "spread",
+      "damage": 2,
+      "range": 460,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph_venin",
+      "attackAnim": "venin",
+      "minRange": 0,
+      "projectileSpeed": 410,
+      "count": 5,
+      "spread": 44,
+      "lead": 0.6,
+      "origin": [
+        28,
+        -10
+      ],
+      "knockback": 140,
+      "poison": 4.0,
+      "projectile": "venin",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/poison_hit.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "balayage_des_pattes",
+      "name": "Balayage des pattes",
+      "type": "sweep",
+      "damage": 4,
+      "range": 560,
+      "telegraph": 0.585,
+      "active": 0.4,
+      "recover": 1.0,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_fouet",
+      "attackAnim": "fouet",
+      "count": 1,
+      "projectileSpeed": 380,
+      "height": 24,
+      "knockback": 220,
+      "weight": 4.0,
+      "projectile": "fil",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "poison": 6.0
+    },
+    {
+      "id": "bond_de_scutigere",
+      "name": "Bond de scutigère",
+      "type": "leap",
+      "damage": 4,
+      "range": 520,
+      "telegraph": 0.55,
+      "active": 1.2,
+      "recover": 0.6,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 70,
+      "projectileSpeed": 260,
+      "lead": 0.9,
+      "leapTime": 0.6,
+      "knockback": 260,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.3
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LA SCUTIGÈRE, CENT PATTES DU NOIR",
+    "barColor": "#c8d0ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pattes froides",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_venimeuse",
+          "ruee_des_pattes",
+          "gerbe_de_venin",
+          "balayage_des_pattes"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c8d0ff"
+      },
+      {
+        "name": "Cent pattes",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_venimeuse",
+          "ruee_des_pattes",
+          "gerbe_de_venin",
+          "balayage_des_pattes",
+          "bond_de_scutigere"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Scutigère s'emballe : ses pattes sont partout !",
+        "lightColor": "#eef0ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "galeries"
+}

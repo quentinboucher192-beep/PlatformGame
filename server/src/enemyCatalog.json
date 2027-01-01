@@ -1,6 +1,10 @@
 {
  "enemies": [
   {
+   "id": "acarine",
+   "name": "Acarine"
+  },
+  {
    "id": "affleurine",
    "name": "Affleurine"
   },
@@ -151,6 +155,10 @@
   {
    "id": "bomber",
    "name": "Bombardier"
+  },
+  {
+   "id": "bombyx",
+   "name": "Le Bombyx"
   },
   {
    "id": "bouc_meteore",
@@ -325,6 +333,10 @@
    "name": "La Cloche noyée"
   },
   {
+   "id": "cloporte_roi",
+   "name": "Le Cloporte-Roi"
+  },
+  {
    "id": "cocciflore",
    "name": "Cocciflore"
   },
@@ -447,6 +459,10 @@
   {
    "id": "cryowyrm",
    "name": "Cryowyrm"
+  },
+  {
+   "id": "cuirassin",
+   "name": "Cuirassin"
   },
   {
    "id": "cupule",
@@ -801,6 +817,10 @@
    "name": "Le Fourmilion"
   },
   {
+   "id": "fourmisse",
+   "name": "Fourmisse"
+  },
+  {
    "id": "frelonne",
    "name": "Frelonne"
   },
@@ -941,6 +961,10 @@
    "name": "Le Grand Piston"
   },
   {
+   "id": "grande_phalene",
+   "name": "La Grande Phalène"
+  },
+  {
    "id": "gravilune",
    "name": "Gravilune"
   },
@@ -979,6 +1003,10 @@
   {
    "id": "grimpaud",
    "name": "Grimpaud"
+  },
+  {
+   "id": "grisette",
+   "name": "Grisette"
   },
   {
    "id": "grue_noyee",
@@ -1109,6 +1137,14 @@
    "name": "Lampriole"
   },
   {
+   "id": "lampyre_mere",
+   "name": "La Lampyre-Mère"
+  },
+  {
+   "id": "lampyron",
+   "name": "Lampyron"
+  },
+  {
    "id": "lanterne_mere",
    "name": "La Lanterne-Mère"
   },
@@ -1135,6 +1171,10 @@
   {
    "id": "lentillard",
    "name": "Lentillard"
+  },
+  {
+   "id": "lepisme",
+   "name": "Lépisme"
   },
   {
    "id": "leurrette",
@@ -1233,8 +1273,16 @@
    "name": "Manchonne"
   },
   {
+   "id": "mangelampe",
+   "name": "Le Mangelampe"
+  },
+  {
    "id": "manometre",
    "name": "Le Manomètre"
+  },
+  {
+   "id": "mante_cendre",
+   "name": "La Mante de cendre"
   },
   {
    "id": "mante_eclipse",
@@ -1301,6 +1349,10 @@
    "name": "Miroiton"
   },
   {
+   "id": "mitelle",
+   "name": "Mitelle"
+  },
+  {
    "id": "monolithe",
    "name": "Monolithe"
   },
@@ -1327,6 +1379,10 @@
   {
    "id": "mycelia_tendre",
    "name": "Mycélia la Câline"
+  },
+  {
+   "id": "mygale",
+   "name": "Mygale"
   },
   {
    "id": "nacrelle",
@@ -1445,6 +1501,10 @@
    "name": "Phénix"
   },
   {
+   "id": "pholque",
+   "name": "Pholque"
+  },
+  {
    "id": "photophore",
    "name": "Photophore abyssal"
   },
@@ -1455,6 +1515,10 @@
   {
    "id": "phyllie",
    "name": "Phyllie"
+  },
+  {
+   "id": "pipistrelle",
+   "name": "Pipistrelle"
   },
   {
    "id": "piqueciel",
@@ -1673,6 +1737,10 @@
    "name": "Le Scorpion d'ambre"
   },
   {
+   "id": "scutigere",
+   "name": "La Scutigère"
+  },
+  {
    "id": "selenelle",
    "name": "Sélénelle"
   },
@@ -1741,6 +1809,10 @@
    "name": "Spectre de la Liche"
   },
   {
+   "id": "spectrelle",
+   "name": "Spectrelle"
+  },
+  {
    "id": "spore_queen",
    "name": "Reine Sporale"
   },
@@ -1783,6 +1855,14 @@
   {
    "id": "tartrier",
    "name": "Tartrier"
+  },
+  {
+   "id": "taupe_ombre",
+   "name": "La Taupe d'ombre"
+  },
+  {
+   "id": "taupette",
+   "name": "Taupette"
   },
   {
    "id": "taupine",
@@ -1915,6 +1995,10 @@
   {
    "id": "vesseloup",
    "name": "Vesseloup"
+  },
+  {
+   "id": "veuve_suie",
+   "name": "La Veuve de suie"
   },
   {
    "id": "vigie",

@@ -1,0 +1,111 @@
+{
+  "format": "cosmic.enemy",
+  "id": "mygale",
+  "name": "Mygale",
+  "description": "L'araignée du terrier, velue et lourde : elle crache une boule de soie qui colle, puis bondit crochets devant.",
+  "family": "heavy",
+  "animation": "animations/mygale.json",
+  "size": [
+    24,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 1,
+  "speed": 37,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 270,
+  "attackRange": 238,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "boule_de_soie",
+      "name": "Boule de soie",
+      "type": "arc",
+      "damage": 1,
+      "range": 238,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectileSpeed": 360,
+      "count": 1,
+      "lead": 0.6,
+      "origin": [
+        10,
+        -8
+      ],
+      "knockback": 130,
+      "slow": 0.45,
+      "slowDuration": 1.8,
+      "projectile": "fil",
+      "gravity": 620,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav"
+    },
+    {
+      "id": "bond_de_mygale",
+      "name": "Bond de mygale",
+      "type": "leap",
+      "damage": 2,
+      "range": 150,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "leapTime": 0.51,
+      "projectileSpeed": 180,
+      "knockback": 190,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 220,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#5a5c8c",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}
