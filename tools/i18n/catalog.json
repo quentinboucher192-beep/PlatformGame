@@ -50720,7 +50720,6 @@
   {
    "fr": "Galerie",
    "where": [
-    "data/enemies/rongefer.json",
     "ui/screens/CollectionScene.cpp"
    ]
   },
@@ -50728,6 +50727,12 @@
    "fr": "Galerie : les planètes atteintes (à enregistrer en image), les gardiens battus avec leurs animations et statistiques, les créatures rencontrées.",
    "where": [
     "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Galerie de rouille",
+   "where": [
+    "data/enemies/rongefer.json"
    ]
   },
   {
@@ -59380,6 +59385,12 @@
    "fr": "Jet de plasma",
    "where": [
     "data/raids/asterion/torse/zone_8.json"
+   ]
+  },
+  {
+   "fr": "Jet de purge",
+   "where": [
+    "data/enemies/purgeoir.json"
    ]
   },
   {
@@ -102475,12 +102486,6 @@
    ]
   },
   {
-   "fr": "Purge",
-   "where": [
-    "data/enemies/purgeoir.json"
-   ]
-  },
-  {
    "fr": "Purge brûlante",
    "where": [
     "data/enemies/chaudronnier.json"
@@ -133735,6 +133740,9 @@
   {
    "fr": "Une bête garde cette salle sous une carapace. Chaque levier la met à nu 30 secondes ; elle tombée, l'alcôve s'ouvre.",
    "where": [
+    "data/outremonde/conduits_2.json",
+    "data/outremonde/conduits_3.json",
+    "data/outremonde/conduits_4.json",
     "data/outremonde/outremonde.json",
     "data/outremonde/profondeurs.json"
    ]

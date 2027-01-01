@@ -135,7 +135,7 @@ def faune():
               "turret", [14, 22], 6,
               [_atk("eventail_brulant", "Éventail brûlant", "spread", 1, 150, 0.7, 0.2, 0.7, 2.6, *CLASSIC,
                     projectileSpeed=160, count=5, spread=28, origin=[0, -20], knockback=140, **BRAISE, **BRULE),
-               _atk("purge_du_purgeoir", "Purge", "laser", 1, 70, 0.6, 0.6, 0.7, 3.0, "telegraph_purge", "purge",
+               _atk("purge_du_purgeoir", "Jet de purge", "laser", 1, 70, 0.6, 0.6, 0.7, 3.0, "telegraph_purge", "purge",
                     laserLength=80, sweepDegrees=-90, origin=[0, -21], beamWidth=10, knockback=170, **JET, **BRULE)],
               movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=210, attack_range=150,
               lose=260, mult={"melee": 1.5}, score=200, drops=[energy(0.45), health(0.15)], light=PILOT, radius=36,

@@ -5630,7 +5630,7 @@
     },
     {
      "id": "purge_du_purgeoir",
-     "name": "Purge",
+     "name": "Jet de purge",
      "type": "laser",
      "damage": 1,
      "range": 88,

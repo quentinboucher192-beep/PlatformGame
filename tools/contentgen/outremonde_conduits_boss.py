@@ -218,7 +218,7 @@ def rongefer():
         "Un mille-pattes long comme un tuyau, qui ronge le fer et le recrache en rouille : sa morsure empoisonne, il creuse "
         "sous le sol et roule en boule de plaques.", [64, 28], 42,
         [_atk("morsure_de_rouille", "Morsure de rouille", "melee", 2, 56, 0.5, 0.25, 0.6, 1.6, *CLASSIC, knockback=240, **ROUGE),
-         _atk("galerie", "Galerie", "tracker", 2, 520, 0.6, 0.2, 0.5, 3.0, "telegraph_terre", "terre", projectileSpeed=260,
+         _atk("galerie", "Galerie de rouille", "tracker", 2, 520, 0.6, 0.2, 0.5, 3.0, "telegraph_terre", "terre", projectileSpeed=260,
               duration=2.4, radius=12, height=40, knockback=210, projectile="colonne", projectileRadius=6, hitEffect="burrow_dirt", **ROUGE),
          _atk("boule_de_plaques", "Boule de plaques", "shell", 3, 320, 0.65, 0.3, 0.5, 3.4, "telegraph_roule", "roule",
               lungeSpeed=340, bounces=1, duration=1.1, knockback=260),
