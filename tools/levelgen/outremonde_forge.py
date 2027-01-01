@@ -347,7 +347,8 @@ def _noyee_totale(S):
     room keeps free (a door and its stair, a hole, the balise) stays dry, walled in slag: a hole in the ceiling becomes a
     dry shaft with a shallow pool at its foot, joined to the passages; a place on the floor gets a lock beside it, two
     steps and a well diving into the passages. Every other cell of the maze has a dome of air with a ledge, where the
-    suit fills again; currents along the way (with Nova on the way across, against her in the blind alleys), crushing
+    suit fills again (and the top of each shaft of the floor); currents along the way (with Nova on the way across, against
+    her in the blind alleys; none in a shaft of the floor, Nova swims back down it within the reserve), crushing
     blocks in the passages, shards in the blind alleys, a dome hidden behind the slag in one of them. Dark: Nova sees a
     few tiles around her. Drawn on a grid of tiles, drained (lava held on no side or from below becomes air,
     tests/test_liquid_containment.cpp), then checked: one body of lava reaching every lock, shaft and dome. Returns False
@@ -478,11 +479,13 @@ def _labyrinthe(S, zones, rng):
             e += 1
         morceaux.append((x, e))
         x = e
+    hauts = set()  # the cells a shaft of the floor rises to
     for a, e in morceaux:
         puits = [(i, j) for i, j in libres if a <= cx(i) + 8 and cx(i) + 11 <= e and not sec(cx(i) + 7, yb(j) - 5, cx(i) + 12, F)]
         for i, j in sorted(puits, key=lambda c: (c[1], rng.random()))[:1 + (e - a > 50)]:
             paint(cx(i) + 8, yb(j) - 5, cx(i) + 11, F - 5, "l")
             liens.add(frozenset(((i, j), (i, 0))))
+            hauts.add((i, j))
     for z in murs:
         paint(*z, "r")
     for z in airs:
@@ -507,7 +510,9 @@ def _labyrinthe(S, zones, rng):
             bouches += [(x - 2, F - 5), (x + 5, F - 5)]
             dernier = x + 3
     for i, j in sorted(libres):
-        if (i + j) % 2 or yb(j) - 10 < Y0:
+        # 1er janvier: the top of a shaft of the floor always breathes (forge_2, r-9_295: 20 tiles of lava from the
+        # floor to a dome, beyond the suit's reserve)
+        if ((i + j) % 2 and (i, j) not in hauts) or yb(j) - 10 < Y0:
             continue
         if tout(cx(i) - 1, yb(j) - 10, cx(i) + 8, yb(j) - 5, "r") and tout(cx(i) + 1, yb(j) - 5, cx(i) + 4, yb(j) - 4, "l"):
             paint(cx(i) + 1, yb(j) - 9, cx(i) + 6, yb(j) - 5, "a")
@@ -606,7 +611,8 @@ def _poser_noyee(S, g, liens, domes, seches, grille, rng):
             if lien in sur and k % 3 == 0 and tout(cx(i) + 10, yb(j) - 5, cx(i) + 13, yb(j), "l"):
                 S.ecraseur(cx(i) + 10, yb(j) - 5, 3, 2, dy=3, mode=rng.choice(("slam", "watch")),
                            rest=round(rng.uniform(1.2, 1.8), 1), phase=round(rng.uniform(0, 2), 1))
-        elif lien in sur and tout(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "l"):
+        elif lien in sur and j > 0 and tout(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "l"):  # never in a shaft of the floor:
+            # against her, its 40 px/s left Nova 30 px/s to swim back down, longer than the reserve
             L.current(cx(i) + 8, yb(n) - 5, cx(i) + 11, yb(j) - 5, "up" if rang[(i, j)] < rang[(m, n)] else "down", 40)
     cachee = rng.choice([c for c in culs if c in domes] or [None])
     for i, j in culs:
