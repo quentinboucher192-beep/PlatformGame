@@ -201,6 +201,7 @@ class K:
         # 2.248 : une bête par variante et par région (champion, seigneur) ; les arènes des Conduits ne répètent pas celles
         # des Racines : ni signature ni part ne les comptent (outremonde_conduits.SALLES_BOSS)
         arene = nom in ("champion", "seigneur") and self.region(r) == "conduits"
+        arene = arene or nom in ("champion", "seigneur") and self.region(r) == "coeur"  # 1er janvier : ses dix bêtes à elle
         dans = {n for n in self.rooms if self.region(n) == self.region(r) and self.age[n] <= self.age[r]}
         nouvelles = sum(self.age[n] >= 1 for n in dans)
         if any(fiches[n]["type"] == nom for n in self.proches(r, 2) if n in fiches):
