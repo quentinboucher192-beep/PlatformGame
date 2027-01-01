@@ -4750,6 +4750,11 @@ CHAMPIONS = {"racines": {2: ("eperviere", 28, 18, "charge_shot", True, False), 3
              # 2.248 : les trois autres champions des Lacs, chacun dans son arène des Lacs (outremonde_lacs_boss.SALLES)
              "lacs": {2: ("crabe_meule", 28, 16, "coeur", False, False), 3: ("meduse_cloche", 30, 18, "cle", True, True),
                       4: ("brochet_lame", 30, 16, "coeur", True, False)}}
+# 1er janvier : les Sables creux à dix boss (tools/contentgen/outremonde_sables_boss.py) ; leurs arènes sont posées par le module de
+# la région (outremonde_sables.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
+CHAMPION["sables"] = "bousier"
+CHAMPIONS["sables"] = {2: ("scolopendre", 28, 14, "coeur", False, False), 3: ("charognard", 30, 18, "coeur", True, True),
+                       4: ("ceraste", 28, 14, "coeur", False, False)}
 TABLETTE = {"charge_shot": "Le Tir chargé : maintiens Attaque, puis relâche pour un tir qui perce.",
             "shield": "Le Bouclier : tiens-le face aux tirs, il les arrête et les renvoie."}
 CHAMPION_AVANT = {"racines": "aubier"}  # 2.201 : rencontré avant lui (sa fiche) : il apprend le dos faible que le champion reprend
@@ -5026,6 +5031,8 @@ CHAMPIONS["forge"] = {2: ("soufflerie", 30, 18, "coeur", True, True), 3: ("lamin
 SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier", 28, 16, "cle", False),
                       3: ("cloche_noyee", 28, 18, "coeur", False), 4: ("creuset_roi", 28, 16, "cle", False),
                       5: ("grue_noyee", 30, 16, "coeur", False)}
+SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
+                      4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

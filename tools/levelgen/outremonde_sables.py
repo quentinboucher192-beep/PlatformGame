@@ -31,6 +31,8 @@ catalogue ne passe pas par les régions qui ont leur module).
 La Foreuse : les Sables la demandent (outremonde_tablettes.py), mais aucune salle du monde ne la donne encore (Les Conduits
 ne sont pas bâtis). Le chemin n'en a donc pas besoin : seules les chambres ensevelies l'attendent.
 """
+import functools
+import os
 import copy
 import random
 
@@ -52,11 +54,19 @@ GRES, CORNICHE = "hollow_sandstone", "sand_shelf"
 CHAUD = "#ffcf8a"
 GENRES = ("dunes", "mouvant", "eboulis", "ensevelie", "rigoles", "colonnes")
 BOIS = [[["eclat", 20]], [["fiole", 1], ["eclat", 10]], [["bombe", 2], ["piece", 1]]]  # the three chests, from the entry on
+# 1er janvier: the nine other bosses (tools/contentgen/outremonde_sables_boss.py), each in the arena of its room type
+# (outremonde_salles.champion and seigneur: the beast under its shell, three timed levers, the alcove), spread along the region.
+BOSS = [("champion", 1), ("seigneur", 1), ("champion", 2), ("seigneur", 2), ("champion", 3), ("seigneur", 3),
+        ("champion", 4), ("seigneur", 4), ("seigneur", 5)]
+BOSS_ESSAIS = 60  # the rooms tried for each, in its stretch
 MAGNET = "L'Aimant : les éclats proches viennent à toi. Passe au-dessus du sable mouvant sans t'arrêter."
 FRAPPE = "La Frappe sismique : en l'air, Bas + Attaque. Elle brise les dalles fissurées, et ouvre la Forge noyée."
 
 _genre = {}      # room -> its kind (a neighbour is never of the same)
 _parcours = {}   # room -> the course of the Boule took it
+_ou = {}         # 1er janvier: boss (type, variant) -> its room, in this pass of the world
+_vus = set()     # the rooms built in this pass
+_boss = {}       # room -> the boss (type, variant) whose arena it holds, None if it tried and it did not fit
 
 
 # ----------------------------------------------------------------------------------------------------------- the plan
@@ -96,7 +106,72 @@ def _plan(G):
     if hasattr(G, "progression_bande"):  # 800 salles par région: its suite's chests and keys
         bande = G.progression_bande(ID)
         coffres, cles = coffres + bande["coffres"], cles + bande["cles"]
-    return {"chemin": ch, "magnet": magnet, "frappe": frappe, "coffres": coffres, "cles": cles, "boule": boule}
+    plan = {"chemin": ch, "magnet": magnet, "frappe": frappe, "coffres": coffres, "cles": cles, "boule": boule}
+    if _candidats.get("G") is not G:  # one world: its candidates once (this plan is asked again at every room)
+        _candidats.update(G=G, boss=_boss_candidates(G, plan))
+    plan["boss"] = _candidats["boss"]
+    return plan
+
+
+_candidats = {}
+
+
+@functools.lru_cache(maxsize=1)
+def _hotes():
+    """The rooms a hidden room delivered opens from, and those hidden rooms (outremonde_cachees_livres.txt)."""
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_cachees_livres.txt"), encoding="utf-8") as f:
+        return {r for c in json.load(f)["cachees"] for r in (c["id"], c["hote"])}
+
+
+@functools.lru_cache(maxsize=1)
+def _livrees():
+    """The rooms something was delivered in since they were built (a mechanism, a hidden room or its host, a catch-up
+    object, a carved passage of a form): an arena lays its room out again, so none of these ever holds one."""
+    import json
+    ici = os.path.dirname(os.path.abspath(__file__))
+    lire = lambda nom: json.load(open(os.path.join(ici, nom), encoding="utf-8"))
+    out = set(lire("outremonde_mecaniques_livres.txt")["salles"])  # (a recoin: its place is kept, _recoins)
+    out |= {o["salle"] for o in lire("outremonde_rattrapage_livres.txt")["objets"]}
+    for c in lire("outremonde_cachees_livres.txt")["cachees"]:
+        out |= {c["id"], c["hote"]}
+    for x0, y0, x1, y1 in lire("outremonde_formes_livres.txt").get("carves", ()):
+        for cx in range(x0 // 72, (x1 - 1) // 72 + 1):
+            for cy in range(y0 // 40, (y1 - 1) // 40 + 1):
+                out.add("r%d_%d" % (cx, cy))
+    return out
+
+
+def _recoins(G, rid):
+    """The recoins delivered in this room (outremonde_secrets_livres.txt): their places in tiles, and their pieces (px)."""
+    import outremonde_secrets as SEC
+    places, pieces = [], []
+    ox, oy = G.SEUIL[0] * G.CW * T, G.SEUIL[1] * G.CH * T
+    for item in SEC._charger().get("salles", {}).get(rid, []):
+        x, F, w = item["place"]
+        places.append(SEC.emprise(item["forme"], x + G.SEUIL[0] * G.CW, F + G.SEUIL[1] * G.CH, w, item.get("double")))
+        pieces += [[o["rect"][0] + ox, o["rect"][1] + oy] + list(o["rect"][2:]) for o in item["objets"]
+                   if o["type"] not in SEC.CALMES]
+    return places, pieces
+
+
+def _boss_candidates(G, plan):
+    """1er janvier, the nine bosses besides the Queen: {(type, variant): [rooms]}. The rooms of one cell of the whole region
+    (its suite too) that the plan keeps nothing in, by depth, cut in nine stretches from the entry to the far end: each boss
+    its stretch, tried room after room in the order the rooms are built (the first one its arena fits in takes it)."""
+    pris = set(plan["chemin"]) | set(plan["coffres"]) | set(plan["cles"]) | set(plan["boule"])
+    cachees = getattr(G, "hidden", ())
+    libres = [r for r in G.rooms if G.region(r) == ID and G.rooms[r].cases == (1, 1) and r not in pris and r not in G.balises
+              and r not in cachees and not getattr(G.rooms[r], "couture", None) and r not in _livrees()]
+    libres.sort(key=lambda r: (G.depth.get(r, 0), r))
+    out = {}
+    n = len(BOSS)
+    for i, quoi in enumerate(BOSS):
+        a, b = len(libres) * i // n, len(libres) * (i + 1) // n
+        tranche = libres[a + (b - a) // 3:b] + libres[a:a + (b - a) // 3]  # from a third into its stretch (no two side by side)
+        tranche += libres[b:b + (b - a)] if i + 1 < n else libres[max(0, a - (b - a)):a]  # and the next one, if none fits
+        out[quoi] = sorted(tranche[:BOSS_ESSAIS], key=lambda r: (G.age.get(r, 0), G.depth.get(r, 0), r))
+    return out
 
 
 # -------------------------------------------------------------------------------------------------------- the tools
@@ -451,6 +526,53 @@ def _parcours_boule(R, G):
     return True
 
 
+def _arene(R, G, quoi):
+    """The arena of a boss (outremonde_salles.champion or seigneur, variant v, their entry « sables »), laid as the catalogue lays
+    it, in the region's sandstone; False, all as before, if it does not fit. A boss room is chosen by the plan, not drawn: the
+    rules of the draw (how many of a type, how far apart) do not judge it here."""
+    import outremonde_salles as S
+    L, K = G.L, G.K
+    kind, v = quoi
+    objets, evenements = L.data["objects"], L.data["events"]
+    n0, e0 = len(objets), len(evenements)
+    avant = copy.deepcopy((L._next, L._ev, R.__dict__)), random.getstate()
+    outils = K.ROCK, K.BRANCH, K.essai
+    K.ROCK, K.BRANCH, K.essai = GRES, CORNICHE, quoi
+    K.interdit = lambda R_, f: None  # (the instance's, over the method: for this room only)
+    random.seed("outremonde sables boss %s %s %d" % (R.id, kind, v))
+    places, pieces = _recoins(G, R.id)
+    for x0, y0, x1, y1 in places:  # a recoin delivered here keeps its place: the arena is laid around it
+        R.take(x0 - 1, y0 - 1, x1 + 1, y1 + 1)
+    try:
+        S.TYPES[kind].batir(K, R, v)
+        del K.interdit
+        import outremonde_secrets as SEC
+        for o in objets[n0:]:
+            if o["type"] not in SEC.CALMES and o["type"] != "enemy" and any(SEC.touche(o["rect"], q) for q in pieces):
+                raise S.Impossible("sur un recoin livré")
+        # Built, it is judged as K.verifier will judge it once the world is made (two rooms that shut Nova in, far apart…):
+        # a fault, and it is undone here, the boss going on to its next room.
+        faute = K.interdit(R, R.fiche) if getattr(R, "fiche", None) else None
+        if faute:
+            raise S.Impossible(faute)
+    except S.Impossible as e:
+        if os.environ.get("OM_SABLES_BOSS"):  # (what keeps a boss out of a room, when asked)
+            print("sables : %s %d refusé dans %s : %s" % (kind, v, R.id, e))
+        (L._next, L._ev, R.__dict__), etat = avant
+        del objets[n0:], evenements[e0:]
+        random.setstate(etat)
+        return False
+    finally:
+        K.ROCK, K.BRANCH, K.essai = outils
+        K.__dict__.pop("interdit", None)
+    random.setstate(avant[1])
+    R.objets, R.evenements = objets[n0:], evenements[e0:]  # what K.verifier reads
+    for o in R.objets:
+        if o["type"] == "combat_zone":
+            o["props"]["music"] = "music/monolithe_boss.ogg"  # the Queen's: the music of the Sables' bosses
+    return True
+
+
 def _ambiance(R, G, rng):
     L = G.L
     L.emitter(R.X0, R.Y0, R.x1, R.F, "ash_fall", 0.6)
@@ -473,6 +595,23 @@ def batir(R, G):
         gardes.append(_tablette(R, G, "magnet", MAGNET))
     if R.id == plan["frappe"]:
         gardes.append(_tablette(R, G, "ground_pound", FRAPPE))
+    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+        _vus.clear()
+        _ou.clear()
+    _vus.add(R.id)
+    for quoi, salles in plan["boss"].items():  # 1er janvier: a boss, in the first room of its stretch its arena fits in
+        if R.id in salles:
+            _boss[R.id] = None
+            if quoi not in _ou and _arene(R, G, quoi):
+                _boss[R.id] = quoi
+                _ou[quoi] = R.id
+                # Its neighbours read the kind it would have had (drawn as below, from the same stream): the rooms around
+                # an arena are built as before it, what was delivered in them stays where it is.
+                voisins = {_genre.get(n) for n in G.way.get(R.id, ())}
+                choix = [g for g in GENRES if g not in voisins] or list(GENRES)
+                _genre[R.id] = choix[rng.randrange(len(choix))]
+                print("sables : %s %d dans %s (%d/%d)" % (quoi[0], quoi[1], R.id, len(_ou), len(BOSS)))
+                return
     if R.id in plan["boule"] and not any(_parcours.get(r) for r in plan["boule"][:plan["boule"].index(R.id)]):
         _parcours[R.id] = _parcours_boule(R, G)
         if _parcours[R.id]:
@@ -523,6 +662,8 @@ AIR = ("gouttambre", "voilesel")
 def peupler(R, G, m):
     """3 to 10 creatures by the room's size, by draws of their own (nothing else moves): on the floor, on the tops of
     the mounds and the plateaus (the Fumerose, rooted), in the pits of quicksand (the Enlisard), and in the air."""
+    if (R.fiche or {}).get("type") in ("champion", "seigneur"):  # 1er janvier: the boss is alone in its arena
+        return 0
     L, F = G.L, R.F
     rng = random.Random("outremonde sables peuple " + R.id)
     veut = {1: 3, 2: 5, 3: 7}.get(R.cases[0] * R.cases[1], 9) + rng.randint(0, 1)
@@ -568,7 +709,57 @@ def peupler(R, G, m):
         if len(poses) >= veut:
             break
         pose(rng.choice(AIR), x, y, 3)
-    return len(poses)
+    return len(poses) + seconde_vague(R, G, libre, poses, fosses, sols, air)
+
+
+# 1er janvier, the second wave (tools/contentgen/outremonde_sables_creatures.py): twelve creatures more, and the rare ones of
+# the first (the Enlisard in the pits left empty, the Sillonnier and the Portejarre on the floor) more often. Their own draws,
+# on the places the first wave left free: nothing laid before moves.
+SOL2 = ("grainier", "scarabelle", "mirageole", "cliquette", "lezardune", "scorpillon", "chapardune", "ecaillon",
+        "sillonnier", "portejarre")
+HAUT2 = ("entonnelle", "scarabelle", "cliquette", "ecaillon", "sillonnier")  # on the tops of the mounds and the plateaus
+AIR2 = ("charognette", "vitrelle", "miroitine", "charognette", "vitrelle", "miroitine", "voilesel")
+
+
+def seconde_vague(R, G, libre, poses, fosses, sols, air):
+    """2 to 4 creatures more by the room's size, on the places still free; returns how many. None in a room something was
+    hosting a hidden room delivered: its door keeps the ground free before it (a recoin minds no creature)."""
+    if R.id in _hotes():
+        return 0
+    L, F = G.L, R.F
+    rng = random.Random("outremonde sables seconde vague " + R.id)
+    veut = {1: 2, 2: 3, 3: 3}.get(R.cases[0] * R.cases[1], 4) + rng.randint(0, 1)
+    n = 0
+
+    def pose(kind, x, y, patrol):
+        nonlocal n
+        w, h = enemy_size(kind)
+        if n >= veut or not libre(x, y, w, h):
+            return False
+        L.enemy(kind, x, y, patrol_tiles=patrol, face_left=rng.random() < 0.5)
+        poses.append((x, y))
+        n += 1
+        return True
+
+    for x0, x1 in rng.sample(fosses, len(fosses)):  # a pit left empty: an Enlisard, one time in two
+        if rng.random() < 0.5:
+            pose("enlisard", (x0 + x1) / 2, F, 0)
+    for x0, x1, y in rng.sample(sols, len(sols)):
+        if n >= veut * 2 // 3:
+            break
+        if y < F and rng.random() < 0.5:
+            kind = rng.choice(HAUT2)
+            pose(kind, (x0 + x1) / 2, y, 0 if kind == "entonnelle" else max(0, (x1 - x0) // 2 - 2))
+    spots = G.floor_spots(R, 3)
+    for x in rng.sample(spots, len(spots)):
+        if n >= veut - 1:
+            break
+        pose(rng.choice(SOL2), x + 1.5, F, rng.randint(2, 5))
+    for x, y in rng.sample(air, len(air)):
+        if n >= veut:
+            break
+        pose(rng.choice(AIR2), x, y, 3)
+    return n
 
 
 # ------------------------------------------------------------------------------------------------------------- the den
