@@ -1,0 +1,16 @@
+{
+  "texture": "sprites/enemies/ecaillon.png",
+  "frameWidth": 64,
+  "frameHeight": 36,
+  "pivot": [32, 36],
+  "clips": {
+    "idle": {"row": 0, "count": 5, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 4, "fps": 7, "loop": true, "events": [{"frame": 0, "name": "footstep"}, {"frame": 2, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.1, 0.11, 0.12, 0.12], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.1, 0.1, 0.13], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_roulade": {"row": 4, "count": 4, "durations": [0.14, 0.14, 0.16, 0.16], "loop": false},
+    "roulade": {"row": 5, "count": 4, "fps": 16, "loop": true},
+    "hurt": {"row": 6, "count": 3, "durations": [0.1, 0.12, 0.1], "loop": false},
+    "death": {"row": 7, "count": 5, "durations": [0.1, 0.14, 0.16, 0.2, 0.3], "loop": false}
+  }
+}
