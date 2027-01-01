@@ -207,7 +207,7 @@ struct Visite {
     }
     /// ↓ until that stop of the pause has the focus.
     bool descendre(const std::string& id) {
-        for (int i = 0; i < 280 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        for (int i = 0; i < 700 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
         return g->ui.focused("pause/" + id);
     }
     /// ← to the first case of the row that has the focus (the column is kept from a row to the next).
@@ -356,7 +356,7 @@ int parcourir(Visite& v, const OutremondeBestiaireVue& b, const PauseMenu& menu,
     for (int r = 0; r < 400; ++r) {  // 1er janvier: thirteen regions of thirty, some 150 rows
         const std::string id = "pause/best" + std::to_string(r);
         if (!v.ui().navigable(id)) break;
-        for (int i = 0; i < 280 && !v.ui().focused(id); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
+        for (int i = 0; i < 700 && !v.ui().focused(id); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
         CHECK(v.ui().focused(id));
         v.debutDeRangee(b);
         for (int c = 0; c < 12; ++c) {
@@ -1172,7 +1172,7 @@ TEST_CASE("outremonde bestiaire 7 bis: a hundred cards — the last row reached 
     CHECK(dedans(r, e->vue.grille, 1.0f));  // the scroll followed the focus
     CHECK(e->vue.choisi >= 99 - 12);
     // Back to the first row: its region's title in view with it.
-    for (int i = 0; i < 280 && !v.ui().focused("pause/best0"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
+    for (int i = 0; i < 700 && !v.ui().focused("pause/best0"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
     CHECK(v.ui().focused("pause/best0"));
     v.app.runFrames(3);
     CHECK(v.ui().navigableRect("pause/best0", r));
