@@ -42,6 +42,7 @@ inline constexpr const char* kMoreProjectiles[] = {
     "animations/outremonde_projectiles_racines_tirs.json",  // ... les Racines : les tirs propres de ceux qui prenaient ceux de la campagne
     "animations/outremonde_projectiles_sables_boss.json",  // ... les boss des Sables creux (boule_ocre, eclat_verre, plume_os, venin, tourbillon, dard_ambre, etincelle_verre)
     "animations/outremonde_projectiles_lacs_boss.json",  // ... les boss et les créatures de 2.248 des Lacs du dessous (etincelle_anguille, gravier_tuf, aiguille_meduse, dent_brochet, boule_vase, nacre_tournante, eau_bouillante, ecaille_tourbillon)
+    "animations/outremonde_projectiles_cite_boss.json",  // ... les boss de la Cité des engrenages (battant_de_cloche, goutte_de_vert_de_gris, palette_d_acier, rivet_rougi, flan_de_laiton, pampille, flammeche_de_gaz)
 };
 /// Those the game has, in order (GameRenderer.cpp, like the two below).
 std::vector<std::shared_ptr<AnimationSet>> moreProjectileSheets(ResourceManager& res);

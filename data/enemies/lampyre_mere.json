@@ -1,0 +1,244 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lampyre_mere",
+  "name": "La Lampyre-Mère",
+  "description": "La reine des vers luisants, qui garde pour elle la dernière lumière des galeries : son rayon froid te cloue sur place, et ses filles brillent partout où elle n'est pas.",
+  "family": "miniboss",
+  "animation": "animations/lampyre_mere.json",
+  "size": [
+    48,
+    40
+  ],
+  "scale": 1.0,
+  "hp": 84,
+  "contactDamage": 3,
+  "speed": 84,
+  "chaseSpeedMultiplier": 1.7,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 320,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "effleurement_froid",
+      "name": "Effleurement froid",
+      "type": "lunge",
+      "damage": 4,
+      "range": 200,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 480,
+      "lead": 0.6,
+      "knockback": 240,
+      "stun": 0.4,
+      "sound": "sounds/story_glow.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "rayon_de_lueur",
+      "name": "Rayon de lueur",
+      "type": "laser",
+      "damage": 3,
+      "range": 420,
+      "telegraph": 0.63,
+      "active": 1.0,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_rayon",
+      "attackAnim": "rayon",
+      "laserLength": 380,
+      "sweepDegrees": 60,
+      "beamTexture": "frost",
+      "beamWidth": 12,
+      "color": "#c8d0ff",
+      "origin": [
+        0,
+        12
+      ],
+      "stun": 0.5,
+      "sound": "sounds/laser_fire.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "grains_de_lueur",
+      "name": "Grains de lueur",
+      "type": "spread",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.7,
+      "telegraphAnim": "telegraph_lueur",
+      "attackAnim": "lueur",
+      "minRange": 0,
+      "projectileSpeed": 410,
+      "count": 5,
+      "spread": 40,
+      "lead": 0.5,
+      "origin": [
+        0,
+        12
+      ],
+      "knockback": 140,
+      "projectile": "lueur",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_glow.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "pluie_de_lueurs",
+      "name": "Pluie de lueurs",
+      "type": "rain",
+      "damage": 2,
+      "range": 700,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_lueur",
+      "attackAnim": "lueur",
+      "count": 6,
+      "spread": 44,
+      "stagger": 0.1,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "projectileSpeed": 340,
+      "knockback": 130,
+      "warningEffect": "shockwave_dust",
+      "stun": 0.4,
+      "projectile": "lueur",
+      "gravity": 900,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/story_glow.wav"
+    },
+    {
+      "id": "filles_de_lueur",
+      "name": "Filles de lueur",
+      "type": "mirror",
+      "damage": 0,
+      "range": 800,
+      "telegraph": 0.72,
+      "active": 0.4,
+      "recover": 0.6,
+      "cooldown": 11.0,
+      "telegraphAnim": "telegraph_appel",
+      "attackAnim": "appel",
+      "duration": 7.0,
+      "sound": "sounds/mirror_split.wav"
+    },
+    {
+      "id": "appel_des_leurrettes",
+      "name": "Appel des leurrettes",
+      "type": "summon",
+      "damage": 0,
+      "range": 900,
+      "telegraph": 0.72,
+      "active": 0.4,
+      "recover": 0.8,
+      "cooldown": 12.0,
+      "telegraphAnim": "telegraph_appel",
+      "attackAnim": "appel",
+      "summonId": "leurrette",
+      "summonCount": 2,
+      "maxSummoned": 3,
+      "sound": "sounds/summon.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#eef0ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LA LAMPYRE-MÈRE, DERNIÈRE LUMIÈRE DES GALERIES",
+    "barColor": "#eef0ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Lueur froide",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "effleurement_froid",
+          "rayon_de_lueur",
+          "grains_de_lueur",
+          "pluie_de_lueurs"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#eef0ff"
+      },
+      {
+        "name": "Mille lueurs",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "effleurement_froid",
+          "rayon_de_lueur",
+          "grains_de_lueur",
+          "pluie_de_lueurs",
+          "filles_de_lueur",
+          "appel_des_leurrettes"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Lampyre-Mère se dédouble : une seule est vraie !",
+        "summonOnEnter": true,
+        "lightColor": "#c8d0ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "galeries"
+}

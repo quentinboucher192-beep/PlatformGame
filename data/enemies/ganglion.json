@@ -1,0 +1,103 @@
+{
+  "format": "cosmic.enemy",
+  "id": "ganglion",
+  "name": "Ganglion",
+  "description": "Un nodule de pierre chair sur six pattes fines : il court vers toi, mord (le sang noué empoisonne) et crache une poignée de spores.",
+  "family": "ground",
+  "animation": "animations/ganglion.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 53,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 255,
+  "attackRange": 175,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "spores_du_ganglion",
+      "name": "Spores",
+      "type": "spread",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.38,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 405,
+      "count": 3,
+      "spread": 30,
+      "origin": [
+        8,
+        -6
+      ],
+      "knockback": 130,
+      "projectile": "spore",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "poison": 4.0,
+      "lead": 0.85
+    },
+    {
+      "id": "morsure_du_ganglion",
+      "name": "Morsure",
+      "type": "melee",
+      "damage": 2,
+      "range": 24,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.34,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph_morsure",
+      "attackAnim": "morsure",
+      "knockback": 160,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

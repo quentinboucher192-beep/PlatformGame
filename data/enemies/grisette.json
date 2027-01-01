@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grisette",
+  "name": "Grisette",
+  "description": "Une boule de poussière tassée qui roule vers toi : frappe-la, et elle éclate en un nuage qui fait éclater ses voisines.",
+  "family": "ground",
+  "animation": "animations/grisette.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 240,
+  "attackRange": 140,
+  "loseRange": 528,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 30,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "roule_poussiere",
+      "name": "Roule-poussière",
+      "type": "charge",
+      "damage": 2,
+      "range": 140,
+      "telegraph": 0.5,
+      "active": 0.6,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "lungeSpeed": 312,
+      "knockback": 170,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "sound": "sounds/story_puff.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 140,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e6dccb",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/story_puff.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "fuse": {
+    "seconds": 2.5,
+    "trigger": "hit",
+    "radius": 48,
+    "damage": 2,
+    "knockback": 260,
+    "chain": true,
+    "effect": "slam_dust",
+    "sound": "sounds/story_puff.wav"
+  },
+  "outremonde": "galeries"
+}

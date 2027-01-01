@@ -1,0 +1,201 @@
+{
+  "format": "cosmic.enemy",
+  "id": "beffroi",
+  "name": "Le Beffroi",
+  "description": "Le clocher de la place a quitté son toit : il marche sur ses quatre pieds de fonte, frappe de son battant et sonne un glas qui assourdit. Sous sa cloche, son cœur double bat à toute volée.",
+  "family": "miniboss",
+  "animation": "animations/beffroi.json",
+  "size": [
+    48,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 87,
+  "contactDamage": 3,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_battant",
+      "name": "Coup de battant",
+      "type": "melee",
+      "damage": 4,
+      "range": 72,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "stun": 0.7,
+      "weight": 4.0,
+      "sound": "sounds/story_gong.wav"
+    },
+    {
+      "id": "volee_de_battants",
+      "name": "Volée de battants",
+      "type": "arc",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph_volee",
+      "attackAnim": "volee",
+      "weight": 3.0,
+      "minRange": 70,
+      "projectileSpeed": 340,
+      "gravity": 700,
+      "count": 3,
+      "spread": 40,
+      "lead": 0.8,
+      "origin": [
+        0,
+        -50
+      ],
+      "knockback": 160,
+      "projectile": "battant_de_cloche",
+      "projectileRadius": 6,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/story_gong.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "glas",
+      "name": "Glas",
+      "type": "ring",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.72,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_glas",
+      "attackAnim": "glas",
+      "weight": 2.0,
+      "projectileSpeed": 260,
+      "radius": 170,
+      "spread": 60,
+      "knockback": 180,
+      "slow": 0.5,
+      "slowDuration": 1.6,
+      "projectile": "tintement",
+      "stun": 0.5
+    },
+    {
+      "id": "pluie_de_cloches",
+      "name": "Pluie de cloches",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "projectileSpeed": 340,
+      "count": 6,
+      "spread": 44,
+      "stagger": 0,
+      "lead": 0.7,
+      "rainHeight": 120,
+      "knockback": 140,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "timbre_fele",
+      "projectileRadius": 6,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/story_gong.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_cite.wav",
+    "alert": "sounds/roar_cite.wav"
+  },
+  "boss": {
+    "title": "LE BEFFROI, CLOCHER QUI MARCHE",
+    "barColor": "#ea5cff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "À la volée",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_battant",
+          "volee_de_battants",
+          "glas"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#c4a868"
+      },
+      {
+        "name": "Le tocsin",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_battant",
+          "volee_de_battants",
+          "glas",
+          "pluie_de_cloches"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Beffroi sonne le tocsin : les cloches tombent du ciel !",
+        "lightColor": "#ea5cff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cite"
+}

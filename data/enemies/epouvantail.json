@@ -1,0 +1,218 @@
+{
+  "format": "cosmic.enemy",
+  "id": "epouvantail",
+  "name": "L'Épouvantail pendu",
+  "description": "Un épouvantail de paille et de toile accroché la tête en bas à son piquet : il passe d'un piquet à l'autre sans toucher terre, lâche ses corbeaux de paille et frappe de son râteau.",
+  "family": "miniboss",
+  "animation": "animations/epouvantail.json",
+  "size": [
+    44,
+    72
+  ],
+  "scale": 1.0,
+  "hp": 102,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.6,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 260,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_rateau",
+      "name": "Coup de râteau",
+      "type": "melee",
+      "damage": 5,
+      "range": 68,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 0.98,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 270,
+      "poison": 6.0,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0
+    },
+    {
+      "id": "piquet_a_piquet",
+      "name": "De piquet en piquet",
+      "type": "blink",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_piquet",
+      "attackAnim": "piquet",
+      "minRange": 90,
+      "radius": 56,
+      "knockback": 250,
+      "stun": 0.6,
+      "sound": "sounds/shadow_step.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "corbeaux_de_paille",
+      "name": "Corbeaux de paille",
+      "type": "spread",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.9,
+      "telegraphAnim": "telegraph_corbeaux",
+      "attackAnim": "corbeaux",
+      "minRange": 0,
+      "projectileSpeed": 400,
+      "count": 3,
+      "spread": 22,
+      "bursts": 2,
+      "burstInterval": 0.35,
+      "lead": 0.5,
+      "origin": [
+        10,
+        -50
+      ],
+      "knockback": 150,
+      "projectile": "corbeau_paille",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/bat_screech.wav"
+    },
+    {
+      "id": "sillon_de_rateau",
+      "name": "Sillon de râteau",
+      "type": "slam",
+      "damage": 5,
+      "range": 160,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph_piquet",
+      "attackAnim": "piquet",
+      "projectileSpeed": 300,
+      "knockback": 300,
+      "stun": 0.5,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "vol_de_corbeaux",
+      "name": "Vol de corbeaux",
+      "type": "rain",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_corbeaux",
+      "attackAnim": "corbeaux",
+      "projectileSpeed": 300,
+      "count": 7,
+      "spread": 42,
+      "lead": 0.8,
+      "rainHeight": 100,
+      "knockback": 150,
+      "projectile": "corbeau_paille",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/bat_screech.wav",
+      "poison": 5.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "impulse": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e2bf62",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "L'ÉPOUVANTAIL PENDU, GARDIEN DES SEMIS",
+    "barColor": "#e2bf62",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Au piquet",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_rateau",
+          "piquet_a_piquet",
+          "corbeaux_de_paille",
+          "sillon_de_rateau"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e2bf62"
+      },
+      {
+        "name": "Épouvante",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_rateau",
+          "piquet_a_piquet",
+          "corbeaux_de_paille",
+          "sillon_de_rateau",
+          "vol_de_corbeaux"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Épouvantail pendu lâche tous ses corbeaux !",
+        "lightColor": "#9a7458"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "jardins"
+}

@@ -1,0 +1,106 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fuselle",
+  "name": "Fuselle",
+  "description": "Un fuseau de tisserand qui roule sur lui-même, du fil d'or plein le ventre : il fonce droit sur toi et lance des perles.",
+  "family": "ground",
+  "animation": "animations/fuselle.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 255,
+  "attackRange": 188,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "perles_lancees",
+      "name": "Perles lancées",
+      "type": "projectile",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "origin": [
+        10,
+        -6
+      ],
+      "knockback": 140,
+      "projectile": "perle_huit",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/inhale.wav",
+      "stun": 0.3,
+      "lead": 0.85,
+      "bursts": 2,
+      "burstInterval": 0.35
+    },
+    {
+      "id": "fuseau_fou",
+      "name": "Fuseau fou",
+      "type": "charge",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.9,
+      "recover": 0.6,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_roule",
+      "attackAnim": "roule",
+      "minRange": 26,
+      "lungeSpeed": 312,
+      "knockback": 200,
+      "sound": "sounds/dash.wav",
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ffd86a",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

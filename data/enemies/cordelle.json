@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cordelle",
+  "name": "Cordelle",
+  "description": "Un serpent de corde de huit brins : il se love, puis se détend d'un coup sur toi (le sang noué empoisonne), ou lance une goutte en cloche.",
+  "family": "ground",
+  "animation": "animations/cordelle.json",
+  "size": [
+    20,
+    10
+  ],
+  "scale": 1.0,
+  "hp": 5,
+  "contactDamage": 2,
+  "speed": 40,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 255,
+  "attackRange": 175,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "goutte_en_cloche",
+      "name": "Goutte en cloche",
+      "type": "arc",
+      "damage": 2,
+      "range": 188,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 24,
+      "projectileSpeed": 319,
+      "gravity": 520,
+      "count": 1,
+      "spread": 0,
+      "lead": 1.0,
+      "origin": [
+        10,
+        -8
+      ],
+      "knockback": 140,
+      "projectile": "goutte_coeur",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav",
+      "burn": 1.8
+    },
+    {
+      "id": "detente",
+      "name": "Détente",
+      "type": "lunge",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_love",
+      "attackAnim": "love",
+      "lungeSpeed": 442,
+      "knockback": 200,
+      "poison": 4.0,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff6a8a",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

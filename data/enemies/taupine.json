@@ -1,0 +1,100 @@
+{
+  "format": "cosmic.enemy",
+  "id": "taupine",
+  "name": "Taupine",
+  "description": "Une taupe de velours qui creuse la terre pendue au plafond : sa motte court sous le sol jusqu'à toi et éclate, et ses griffes en pelle fouillent.",
+  "family": "ground",
+  "animation": "animations/taupine.json",
+  "size": [
+    18,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 37,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.5,
+  "detectionRange": 270,
+  "attackRange": 196,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "motte_courante",
+      "name": "Motte courante",
+      "type": "tracker",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.7,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "graine_lourde",
+      "projectileSpeed": 240,
+      "duration": 1.8,
+      "radius": 10,
+      "height": 30,
+      "hitEffect": "burrow_dirt",
+      "knockback": 170
+    },
+    {
+      "id": "griffes_en_pelle",
+      "name": "Griffes en pelle",
+      "type": "melee",
+      "damage": 2,
+      "range": 24,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 0.98,
+      "telegraphAnim": "telegraph_griffes",
+      "attackAnim": "griffes",
+      "knockback": 180,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#e07cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/burrow.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

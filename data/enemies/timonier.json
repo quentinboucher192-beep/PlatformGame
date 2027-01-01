@@ -1,0 +1,197 @@
+{
+  "format": "cosmic.enemy",
+  "id": "timonier",
+  "name": "Le Timonier",
+  "description": "Le fantôme de l'homme de barre, qui n'a jamais lâché sa roue : il perd le cap et reparaît dans ton dos, et sa roue tourne en spirale de boulets.",
+  "family": "miniboss",
+  "animation": "animations/timonier.json",
+  "size": [
+    32,
+    56
+  ],
+  "scale": 1.0,
+  "hp": 79,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_barre_franche",
+      "name": "Coup de barre franche",
+      "type": "lunge",
+      "damage": 4,
+      "range": 180,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 400,
+      "lead": 0.7,
+      "knockback": 260,
+      "sound": "sounds/story_tock.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "cap_perdu",
+      "name": "Cap perdu",
+      "type": "blink",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.4,
+      "recover": 1.0,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_cap",
+      "attackAnim": "cap",
+      "minRange": 100,
+      "radius": 52,
+      "knockback": 240,
+      "projectile": "feu_follet",
+      "sound": "sounds/wisp_teleport.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "roue_du_gouvernail",
+      "name": "Roue du gouvernail",
+      "type": "spiral",
+      "damage": 2,
+      "range": 320,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.5,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_roue",
+      "attackAnim": "roue",
+      "projectileSpeed": 300,
+      "arms": 4,
+      "spread": 14,
+      "burstInterval": 0.22,
+      "duration": 1.8,
+      "origin": [
+        0,
+        -30
+      ],
+      "knockback": 130,
+      "projectile": "boulet",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/bomb_explode.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "rayons_de_la_roue",
+      "name": "Rayons de la roue",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.63,
+      "active": 3.0,
+      "recover": 0.8,
+      "cooldown": 4.5,
+      "telegraphAnim": "telegraph_rayons",
+      "attackAnim": "rayons",
+      "count": 6,
+      "spread": 130,
+      "radius": 60,
+      "duration": 3.0,
+      "knockback": 160,
+      "projectile": "feu_follet",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/wisp_teleport.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LE TIMONIER, HOMME DE BARRE DE L'AMIRAL",
+    "barColor": "#5ff0d8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Cap tenu",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_barre_franche",
+          "cap_perdu",
+          "roue_du_gouvernail"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#9ff2e0"
+      },
+      {
+        "name": "Cap perdu",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_barre_franche",
+          "cap_perdu",
+          "roue_du_gouvernail",
+          "rayons_de_la_roue"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Timonier lâche la barre : les rayons de sa roue tournent autour de lui !",
+        "lightColor": "#e4fff8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

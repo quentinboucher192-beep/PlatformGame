@@ -5042,6 +5042,56 @@ SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier
                       5: ("grue_noyee", 30, 16, "coeur", False)}
 SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
                       4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
+# 1er janvier : l'Archipel des lunes à dix boss (tools/contentgen/outremonde_archipel_boss.py) ; leurs arènes sont posées par le
+# module de la région (outremonde_archipel.BOSS), dans les salles qu'il choisit.
+CHAMPION["archipel"] = "bouc_meteore"
+CHAMPIONS["archipel"] = {2: ("mante_eclipse", 30, 18, "coeur", True, True), 3: ("carapace_lune", 28, 15, "cle", False, False),
+                         4: ("albatros_orbite", 30, 18, "coeur", True, False)}
+SEIGNEURS["archipel"] = {1: ("mere_marees", 30, 18, "coeur", False), 2: ("veilleur_eclipse", 30, 18, "cle", True),
+                         3: ("grand_cometaire", 30, 16, "coeur", False), 4: ("avaleur_astres", 28, 16, "cle", False),
+                         5: ("roi_selenite", 28, 18, "coeur", False)}
+# 1er janvier : le Ciel des épaves à dix boss (tools/contentgen/outremonde_ciel_boss.py) ; leurs arènes sont posées par le module de
+# la région (outremonde_ciel.BOSS), dans les salles qu'il choisit. La Voile-Spectre et l'Albatros volent.
+CHAMPION["ciel"] = "figure_proue"
+CHAMPIONS["ciel"] = {2: ("voile_spectre", 30, 18, "coeur", True, True), 3: ("cabestan", 28, 15, "cle", False, False),
+                     4: ("sainte_barbe", 30, 16, "coeur", False, False)}
+SEIGNEURS["ciel"] = {1: ("timonier", 28, 16, "coeur", False), 2: ("albatros", 30, 18, "cle", True),
+                     3: ("noeud_coulant", 28, 16, "coeur", False), 4: ("lanterne_mere", 28, 18, "cle", False),
+                     5: ("brise_mats", 30, 16, "coeur", False)}
+# 1er janvier : les Jardins à l'envers à dix boss (tools/contentgen/outremonde_jardins_boss.py) ; leurs arènes sont posées par le
+# module de la région (outremonde_jardins.BOSS), dans les salles qu'il choisit.
+CHAMPION["jardins"] = "mante_orchidee"
+CHAMPIONS["jardins"] = {2: ("bourdon_pendu", 30, 18, "coeur", True, True), 3: ("herisson_ronces", 28, 14, "coeur", False, False),
+                        4: ("chauve_fleur", 30, 18, "coeur", True, True)}
+SEIGNEURS["jardins"] = {1: ("vigne_serpent", 30, 16, "coeur", False), 2: ("saule_envers", 30, 18, "cle", True),
+                        3: ("dionee", 28, 16, "coeur", False), 4: ("epouvantail", 28, 18, "cle", False),
+                        5: ("mere_chenille", 30, 16, "coeur", False)}
+# 1er janvier : les Galeries de poussière à dix boss (tools/contentgen/outremonde_galeries_boss.py) ; leurs arènes sont posées
+# par le module de la région (outremonde_galeries.BOSS), qui bâtit ces deux types dans les salles qu'il choisit.
+CHAMPION["galeries"] = "mante_cendre"
+CHAMPIONS["galeries"] = {2: ("grande_phalene", 30, 18, "coeur", True, True), 3: ("scutigere", 30, 14, "coeur", False, False),
+                         4: ("veuve_suie", 28, 18, "cle", True, False)}
+SEIGNEURS["galeries"] = {1: ("cloporte_roi", 30, 16, "coeur", False), 2: ("lampyre_mere", 30, 18, "cle", True),
+                         3: ("bombyx", 30, 16, "coeur", False), 4: ("taupe_ombre", 28, 16, "cle", False),
+                         5: ("mangelampe", 30, 16, "coeur", False)}
+# 1er janvier : le Cœur de l'Outremonde (tools/contentgen/outremonde_coeur_boss.py ; posés par outremonde_coeur.BOSS) : Le Grand
+# Nœud, L'Artère vive (elle vole), La Chambre close, La Navette d'or (elle vole) ; La Grande Valve (sa crue de sang), Le Caillot
+# (il vole), Le Ventricule, La Redite-Mère (ses doubles), La Tresseuse.
+CHAMPION["coeur"] = "grand_noeud"
+CHAMPIONS["coeur"] = {2: ("artere_vive", 30, 18, "coeur", True, False), 3: ("chambre_close", 26, 18, "coeur", False, False),
+                      4: ("navette_or", 30, 18, "coeur", True, True)}
+SEIGNEURS["coeur"] = {1: ("grande_valve", 30, 18, "coeur", False), 2: ("caillot", 30, 18, "cle", True),
+                      3: ("ventricule", 28, 18, "coeur", False), 4: ("redite_mere", 28, 16, "cle", False),
+                      5: ("tresseuse", 30, 16, "coeur", False)}
+# La Cité des engrenages (fermée, prête à ouvrir) : ses quatre champions et ses cinq seigneurs des lieux
+# (tools/contentgen/outremonde_cite_boss.py) ; leurs arènes sont posées par le module de la région (outremonde_cite.BOSS), dans
+# les salles qu'il choisit d'après l'arbre (aucun id de salle : la région sera tirée de nouveau à sa place finale).
+CHAMPION["cite"] = "beffroi"
+CHAMPIONS["cite"] = {2: ("herse", 28, 16, "coeur", False, False), 3: ("metronome", 28, 16, "cle", False, False),
+                     4: ("manege", 30, 16, "coeur", False, False)}
+SEIGNEURS["cite"] = {1: ("balancier", 28, 16, "coeur", False), 2: ("remontoir", 30, 18, "cle", True),
+                     3: ("lustre", 30, 18, "coeur", True), 4: ("reverbere_noir", 28, 16, "cle", False),
+                     5: ("echappement", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

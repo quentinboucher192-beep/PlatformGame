@@ -40,7 +40,8 @@
       "attackAnim": "attack",
       "lungeSpeed": 286,
       "knockback": 150,
-      "sound": "sounds/slash.wav"
+      "sound": "sounds/slash.wav",
+      "lead": 0.5
     }
   ],
   "powers": {

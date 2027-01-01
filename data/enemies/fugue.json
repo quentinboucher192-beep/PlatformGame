@@ -1,0 +1,90 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fugue",
+  "name": "Fugue",
+  "description": "L'éteignoir de la chapelle, qui a filé de son clou : il disparaît, reparaît plus loin et lance ses éclats d'acier.",
+  "family": "flying",
+  "animation": "animations/fugue.json",
+  "size": [
+    12,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 55,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 330,
+  "attackRange": 288,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eclats_de_plomb",
+      "name": "Éclats d'éteignoir",
+      "type": "spread",
+      "damage": 1,
+      "range": 288,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.12,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "palette_d_acier",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 22,
+      "lead": 0.85,
+      "origin": [
+        0,
+        4
+      ],
+      "knockback": 120,
+      "sound": "sounds/story_tick.wav",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "charge_spark"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": true,
+      "cooldown": 4.0,
+      "range": 110
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 210,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "cite"
+}

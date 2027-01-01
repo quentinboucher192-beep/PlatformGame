@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "arrosette",
+  "name": "Arrosette",
+  "description": "Un vieil arrosoir de fer-blanc qui a pris vie et marche sur son fond : il arrose vers le haut, la pluie qui monte retombe sur toi, et il cogne de son anse.",
+  "family": "ground",
+  "animation": "animations/arrosette.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 2,
+  "speed": 33,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": false,
+  "knockbackResist": 0.6,
+  "detectionRange": 270,
+  "attackRange": 182,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "arrosage_montant",
+      "name": "Arrosage montant",
+      "type": "spread",
+      "damage": 1,
+      "range": 188,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 20,
+      "projectileSpeed": 364,
+      "count": 4,
+      "spread": 24,
+      "origin": [
+        12,
+        -12
+      ],
+      "gravity": -1145,
+      "knockback": 140,
+      "projectile": "goutte_montante",
+      "projectileRadius": 4,
+      "hitEffect": "spores",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "coup_d_anse",
+      "name": "Coup d'anse",
+      "type": "melee",
+      "damage": 2,
+      "range": 26,
+      "telegraph": 0.4,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 0.98,
+      "telegraphAnim": "telegraph_anse",
+      "attackAnim": "anse",
+      "knockback": 200,
+      "stun": 0.3
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#9ff0ff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/shield_block.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "goelandre",
+  "name": "Goélandre",
+  "description": "Un goéland fantôme aux ailes de brume, qui crie en tournant au-dessus des épaves. Il pique bec en avant, et de loin il lâche ses plumes de suie qui empoisonnent.",
+  "family": "flying",
+  "animation": "animations/goelandre.json",
+  "size": [
+    24,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 97,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.4,
+  "detectionRange": 330,
+  "attackRange": 300,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 85,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "pique_de_goeland",
+      "name": "Piqué de goéland",
+      "type": "dive",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.6,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 560,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 160,
+      "sound": "sounds/bat_screech.wav"
+    },
+    {
+      "id": "plumes_lachees",
+      "name": "Plumes lâchées",
+      "type": "spread",
+      "damage": 1,
+      "range": 312,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.14,
+      "telegraphAnim": "telegraph_plumes",
+      "attackAnim": "plumes",
+      "projectileSpeed": 420,
+      "count": 3,
+      "spread": 26,
+      "origin": [
+        8,
+        -4
+      ],
+      "poison": 2.5,
+      "projectile": "plume_suie",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/bat_screech.wav",
+      "lead": 0.85
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 150,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

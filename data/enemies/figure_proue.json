@@ -1,0 +1,196 @@
+{
+  "format": "cosmic.enemy",
+  "id": "figure_proue",
+  "name": "La Figure de proue",
+  "description": "La sirène de bois sculptée sous le beaupré du vaisseau amiral, arrachée à sa proue quand il a sombré : elle éperonne tout ce qui passe, crache ses échardes et fait tomber les vergues autour d'elle.",
+  "family": "miniboss",
+  "animation": "animations/figure_proue.json",
+  "size": [
+    40,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 86,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "eperonnage",
+      "name": "Éperonnage",
+      "type": "lunge",
+      "damage": 4,
+      "range": 200,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 400,
+      "lead": 0.6,
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "echardes",
+      "name": "Échardes",
+      "type": "spread",
+      "damage": 2,
+      "range": 440,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_echardes",
+      "attackAnim": "echardes",
+      "count": 5,
+      "spread": 50,
+      "projectileSpeed": 360,
+      "lead": 0.5,
+      "origin": [
+        18,
+        -40
+      ],
+      "knockback": 140,
+      "projectile": "clou_rouille",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/shield_block.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "plongeon_de_proue",
+      "name": "Plongeon de proue",
+      "type": "leap",
+      "damage": 4,
+      "range": 560,
+      "telegraph": 0.55,
+      "active": 1.4,
+      "recover": 0.6,
+      "cooldown": 2.34,
+      "telegraphAnim": "telegraph_plongeon",
+      "attackAnim": "plongeon",
+      "minRange": 70,
+      "projectileSpeed": 280,
+      "lead": 0.9,
+      "leapTime": 0.7,
+      "knockback": 280,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.6,
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "chute_de_vergues",
+      "name": "Chute de vergues",
+      "type": "skyfall",
+      "damage": 3,
+      "range": 1800,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.5,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_vergues",
+      "attackAnim": "vergues",
+      "count": 2,
+      "duration": 0.9,
+      "radius": 30,
+      "projectileSpeed": 340,
+      "projectileRadius": 10,
+      "burstInterval": 0.4,
+      "knockback": 300,
+      "sound": "sounds/story_stone.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LA FIGURE DE PROUE, SIRÈNE DE L'AMIRAL",
+    "barColor": "#5ff0d8",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Bois peint",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "eperonnage",
+          "echardes",
+          "plongeon_de_proue"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e8c060"
+      },
+      {
+        "name": "Bois fendu",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "eperonnage",
+          "echardes",
+          "plongeon_de_proue",
+          "chute_de_vergues"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Figure de proue se fend : les vergues pleuvent sur le pont !",
+        "lightColor": "#5ff0d8"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

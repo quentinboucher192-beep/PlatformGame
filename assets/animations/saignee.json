@@ -1,0 +1,15 @@
+{
+  "texture": "sprites/enemies/saignee.png",
+  "frameWidth": 40,
+  "frameHeight": 32,
+  "pivot": [20, 31],
+  "clips": {
+    "idle": {"row": 0, "count": 6, "durations": [0.25, 0.1, 0.12, 0.1, 0.25, 0.3], "loop": true},
+    "telegraph": {"row": 1, "count": 4, "durations": [0.12, 0.14, 0.14, 0.16], "loop": false},
+    "attack": {"row": 2, "count": 3, "durations": [0.06, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_pique": {"row": 3, "count": 3, "durations": [0.12, 0.14, 0.14], "loop": false},
+    "pique": {"row": 4, "count": 3, "durations": [0.06, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "hurt": {"row": 5, "count": 2, "fps": 12, "loop": false},
+    "death": {"row": 6, "count": 5, "durations": [0.1, 0.12, 0.14, 0.16, 0.3], "loop": false}
+  }
+}

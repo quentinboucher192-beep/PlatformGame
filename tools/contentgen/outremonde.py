@@ -92,16 +92,26 @@ from drakonys import CLASSIC, DATA, enemy, phase  # noqa: E402
 import outremonde_nuages_boss  # noqa: E402  (2.240: the bosses of the Mer de nuages, their own module)
 import outremonde_lacs_boss  # noqa: E402  (2.248: the nine bosses of the Lacs du dessous, their own module)
 import outremonde_lacs_faune  # noqa: E402  (2.248: the eleven creatures more of the Lacs du dessous)
+import outremonde_cite_boss  # noqa: E402  (the nine bosses more of the Cité des engrenages, their own module)
+import outremonde_cite_faune  # noqa: E402  (the twelve creatures more of the Cité des engrenages)
 import outremonde_nuages_seigneurs  # noqa: E402  (1er janvier : six seigneurs du ciel de plus aux Nuages)
 import outremonde_nuages_faune  # noqa: E402  (1er janvier : douze créatures de plus aux Nuages)
 from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatures ordinaires, plus dangereuses)
 import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
 import outremonde_conduits_boss  # noqa: E402  (2.248 : les neuf boss de plus des Conduits, leur module)
+import outremonde_jardins_boss  # noqa: E402  (1er janvier : les neuf boss de plus des Jardins à l'envers, leur module)
+import outremonde_jardins_faune  # noqa: E402  (1er janvier : les douze créatures de plus des Jardins à l'envers)
 import outremonde_conduits_faune  # noqa: E402  (2.249 : les douze créatures de plus des Conduits, leur module)
 import outremonde_forge_boss  # noqa: E402  (les quatre champions et les cinq seigneurs de la Forge noyée)
 import outremonde_forge_creatures  # noqa: E402  (ses onze créatures ordinaires de la seconde vague)
+import outremonde_cristal_boss  # noqa: E402  (1er janvier : les quatre champions et les cinq seigneurs des Cavernes de cristal)
+import outremonde_cristal_creatures  # noqa: E402  (1er janvier : ses douze créatures ordinaires de la seconde vague)
 import outremonde_sables_boss  # noqa: E402  (1er janvier : les neuf autres boss des Sables creux)
+import outremonde_ciel_boss  # noqa: E402  (1er janvier : les neuf autres boss du Ciel des épaves)
+import outremonde_ciel_faune  # noqa: E402  (ses douze créatures de la seconde vague ; ses créatures plus vives)
 import outremonde_sables_creatures  # noqa: E402  (1er janvier : douze créatures de plus aux Sables creux)
+import outremonde_galeries_boss  # noqa: E402  (1er janvier : les neuf autres boss des Galeries de poussière)
+import outremonde_galeries_faune  # noqa: E402  (1er janvier : douze créatures de plus aux Galeries de poussière)
 
 AMBER, PINK, GREEN = "#ffc24a", "#ff7cc0", "#7cf0a8"  # la sève, la fleur, la canopée
 PILOT, PATINA, COPPER = "#6fc4ff", "#7fd0bd", "#ffc08a"  # la veilleuse, le vert-de-gris, le cuivre chaud
@@ -2860,7 +2870,14 @@ def coeur():
                     radius=130, spread=80, knockback=170, sound="sounds/golem_slam.wav")],
               movement="stationary", reaction="none", speed=0, chase=1.0, knockback=1, detect=180, attack_range=120,
               lose=250, preferred=0, score=220, drops=[energy(0.4)], light=ORCHID, radius=32),
-    ]
+    ] + _coeur_plus()
+
+
+def _coeur_plus():
+    """1er janvier : les douze créatures de plus et les neuf boss de plus du Cœur (leurs modules)."""
+    import outremonde_coeur_boss
+    import outremonde_coeur_faune
+    return outremonde_coeur_faune.faune() + outremonde_coeur_boss.tous()
 
 
 # ====================================================================== le gardien du cœur
@@ -2893,14 +2910,21 @@ def coeur_lui_meme():
              "gouttes", projectile="goutte_coeur", projectileSpeed=60, gravity=260, count=8, spread=60, stagger=0,
              rainHeight=110, lead=0, projectileRadius=6, knockback=160, warningEffect="eruption_warning_spore",
              hitEffect="spores", sound="sounds/boss_roar.wav"),
+        # 1er janvier : le boss le plus dur de l'Outremonde vient au corps à corps : ses huit racines serrent (le poison de
+        # outremonde_boss_durs), et il fonce sur Nova d'un bout à l'autre de sa chambre.
+        _atk("etreinte_des_racines", "Étreinte des huit racines", "melee", 2, 96, 0.6, 0.3, 0.7, 2.0, "telegraph_battement",
+             "battement", knockback=290, sound="sounds/golem_slam.wav"),
+        _atk("ruee_du_coeur", "Ruée du Cœur", "charge", 2, 460, 0.7, 0.8, 1.0, 3.6, "telegraph_battement", "battement",
+             minRange=100, lungeSpeed=320, knockback=290, sound="sounds/dash.wav"),
     ]
-    first = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur"]
-    second = ["battement", "pouls", "ronde_des_huit_grande", "noeuds", "echo"]
-    third = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "ronde_des_huit_grande", "noeuds", "echo"]
+    first = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "etreinte_des_racines"]
+    second = ["battement", "pouls", "ronde_des_huit_grande", "noeuds", "echo", "etreinte_des_racines", "ruee_du_coeur"]
+    third = ["battement", "pouls", "fils_tendus", "gouttes_de_coeur", "ronde_des_huit_grande", "noeuds", "echo",
+             "etreinte_des_racines", "ruee_du_coeur"]
     d = enemy("coeur_lui_meme", "Le Cœur lui-même",
               "Le cœur du monde caché, debout sur ses huit racines tressées, une de chaque fil que Nova a trouvé. Il bat "
               "deux fois, et tout l'Outremonde bat avec lui.",
-              "miniboss", [72, 84], 120, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
+              "miniboss", [72, 84], 140, attacks, movement="guard", speed=44, chase=1.25, contact=2, knockback=1,
               detect=360, attack_range=140, lose=2000, preferred=150, mult={"charge_shot": 1.2, "impulse": 1.2},
               score=9000, drops=[health(1.0), energy(1.0)], light=ORCHID, radius=120,
               sounds=sounds(death="boss_roar", alert="boss_roar"), los=False)
@@ -3085,10 +3109,11 @@ def main():
     racines_toutes = racines() + [aieule_racine()] + racines_roles() + ronces() + racines_troisieme() + racines_quatrieme() + racines_cinquieme() + racines_seigneurs()
     for region, natives in (("racines", racines_toutes), ("conduits", conduits() + outremonde_conduits_faune.faune() + [ver_conduits()] + outremonde_conduits_boss.boss()),
                             ("sables", sables() + outremonde_sables_creatures.toutes() + [reine_sables()] + outremonde_sables_boss.tous()), ("forge", forge() + outremonde_forge_creatures.tous() + [fondeur()] + outremonde_forge_boss.tous()),
-                            ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
-                            ("ciel", ciel() + [amiral_fantome()]),
-                            ("cristal", cristal() + [le_prisme()]), ("jardins", jardins() + [jardinier_renverse()]),
-                            ("galeries", galeries() + [tisseur_poussiere()])):
+                            ("lacs", lacs() + outremonde_lacs_faune.creatures() + outremonde_lacs_boss.en_jeu() + [leviathan_pale()]), ("cite", cite() + outremonde_cite_faune.creatures() + outremonde_cite_boss.en_jeu() + [horloge_sans_aiguilles()]), ("coeur", coeur() + [coeur_lui_meme()]), ("nuages", nuages() + [agnelune(), berger_des_lunes()] + nuages_ciel() + outremonde_nuages_faune.tous() + outremonde_nuages_boss.en_jeu() + outremonde_nuages_seigneurs.tous()),
+                            ("ciel", ciel() + outremonde_ciel_faune.tous() + [amiral_fantome()] + outremonde_ciel_boss.tous()),
+                            ("cristal", cristal() + [le_prisme()] + outremonde_cristal_creatures.tous() + outremonde_cristal_boss.tous()),
+                            ("jardins", jardins() + [jardinier_renverse()]),
+                            ("galeries", galeries() + outremonde_galeries_faune.toutes() + outremonde_galeries_boss.tous() + [tisseur_poussiere()])):
         for d in natives:
             d["outremonde"] = region
             if region == "racines":
@@ -3117,6 +3142,21 @@ def main():
     ecrire_archipel()
     # Simulation 57 : les champions des Racines sans générateur, durcis depuis leur fiche gardée.
     outremonde_boss_durs.ecrire_sans_generateur(DATA)
+    # 1er janvier : les Jardins à l'envers, leurs neuf boss de plus et leurs créatures nouvelles (leurs modules à eux).
+    ecrire_region("jardins", outremonde_jardins_faune.toutes() + outremonde_jardins_boss.tous())
+
+
+def ecrire_region(region, natives):
+    """Des fiches d'une région écrites à part (leur module), passées comme celles de la boucle de main."""
+    for d in natives:
+        d["outremonde"] = region
+        cri_de_region(d, region)
+        durcir(d, region)
+        outremonde_boss_durs.durcir(d)
+        with open(os.path.join(DATA, d["id"] + ".json"), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(d["id"], "PV", d["hp"], "attaques", len(d.get("attacks", [])), "région", region)
 
 
 def ecrire_archipel():

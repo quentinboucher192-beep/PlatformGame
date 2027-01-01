@@ -187,7 +187,8 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     // 2.240: the bosses of the Mer de nuages (L'Éclairaie's dives leave lightning, the Mère-Brume's bubbles seek Nova and can be burst).
     // 30 décembre: and l'Archipel des lunes (moons that hang, hooks that follow and break, a comet that speeds up with a trail of
     // ice, dust that waits as a mine, moons that bounce from rock to rock); and les Jardins à l'envers (the Pendeloque's and the
-    // Jardinier renversé's seeds lie as mines).
+    // Jardinier renversé's seeds lie as mines). 1er janvier: the whole Ciel des épaves (the Cabestan's and the
+    // Sainte-Barbe's kegs bounce on the deck).
     static const std::set<std::string> ciel{"canonnet", "poudrin", "amiral_fantome"};
     static const std::set<std::string> bossNuages{"eclairaie", "mere_brume", "brumeline"};
     // 2.248: the definitive bestiaries: the Comételle's, the Embrasée's, the Grêleur's and the Torpille noire's dives leave a trail.
@@ -195,7 +196,7 @@ TEST_CASE("Enemy shots: the rules are read, written only when set, and the attac
     for (const EnemyDefinition* d : shotContent().enemies())
         if (!drakonys(d->id) && !quatriemeVague.contains(d->id) && !ciel.contains(d->id) && d->id != "virebise" &&
             d->id != "berger_des_lunes" && !bossNuages.contains(d->id) && !sillages.contains(d->id) &&
-            d->outremonde != "archipel" && d->outremonde != "jardins")
+            d->outremonde != "archipel" && d->outremonde != "jardins" && d->outremonde != "ciel")
             for (const AttackDef& a : d->attacks) CHECK(!a.shot.any());
 }
 
