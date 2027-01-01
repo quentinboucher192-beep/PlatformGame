@@ -2199,7 +2199,8 @@ Nova traverse son dessus et se pose sur la dalle.
 
 **Salles cachées accrochées (2.245)** (`outremonde_secrets.cachees` et `amenager`) : avant les murs, `cachees(G)` demande
 à `G.accrocher_cachee(salle, côté)` (session Grand monde) des cases de roche contre le mur ouest ou est des salles de
-chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée). Après les recoins, `amenager` en meuble au
+chaque région, deux par salle voulue (environ une sur deux n'a pas d'entrée) ; huit à la Forge noyée depuis la 2.250
+(`CACHEES_DEMANDES_REGION` : la lave contre ses murs n'en laissait entrer que 10 sur 120, 22 depuis). Après les recoins, `amenager` en meuble au
 plus 60 par région (30 avant la 2.249) : la case est remplie de la roche de son rang, et un coffret double y est creusé, sa porte au bord de
 la roche de l'hôte qui court jusqu'au mur commun (au plus 16 tuiles), Nova au sol devant. Il contient la barrière d'une
 forme gagnée dans la région ou avant (camouflée), une chambre d'éclats, la barrière d'une seconde forme (le secret dans le

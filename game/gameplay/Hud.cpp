@@ -1473,9 +1473,14 @@ void Hud::drawBoss(UIContext& ui, GameWorld& w, Vec2 o, float k) {
     for (const auto& ph : b->def().phases)
         if (ph.hpThreshold < 0.999f) art.flat({bar.x + bar.w * ph.hpThreshold - S(1), bar.y - S(4), S(3), bar.h + S(8)}, 0.0f, {255, 217, 138, 220});
     art.rim(bar.expanded(S(4)), S(8), {255, 77, 109, 160}, S(2));
-    TextStyle st = style(ui, k * 26, {255, 230, 235, 255}, FontFace::Title, Align::Center, VAlign::Bottom);
+    // 2.250: on its own plate, never wider than the bar: the boss standing under it no longer shows through the letters.
     std::string title = b->def().bossTitle.empty() ? b->def().name : b->def().bossTitle;
-    ui.text().draw(title, {bar.center().x, bar.y - S(10)}, st);
+    const float fs = ui.fitFont(title, FontFace::Title, k * 26, bw - S(24));
+    TextStyle st = style(ui, fs, {255, 230, 235, 255}, FontFace::Title, Align::Center, VAlign::Bottom);
+    const Vec2 tsz = ui.text().measure(title, FontFace::Title, st.size);
+    const Vec2 at{bar.center().x, bar.y - S(10)};
+    art.panel({at.x - tsz.x * 0.5f - S(12), at.y - tsz.y - S(3), tsz.x + S(24), tsz.y + S(6)}, S(8), {6, 8, 18, 200});
+    ui.text().draw(title, at, st);
 }
 
 void Hud::drawInteractPrompt(UIContext& ui, GameWorld& w, const WorldView& view) {

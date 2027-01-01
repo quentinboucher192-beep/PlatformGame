@@ -51381,6 +51381,12 @@
    ]
   },
   {
+   "fr": "Forge noyée : plus de salles cachées, 22 au lieu de 10, derrière des passages que seule une forme ouvre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Forge noyée : une salle que la lave recouvrait par erreur est réparée, et des bassins de magma sont maintenant bordés de roche à leurs deux bouts.",
    "where": [
     "data/news/changelog.json"
@@ -75643,6 +75649,12 @@
    "fr": "Le niveau reçu est vide ou trop volumineux : il n'est pas installé.",
    "where": [
     "ui/screens/CoopLobbyScene.cpp"
+   ]
+  },
+  {
+   "fr": "Le nom d'un boss, au-dessus de sa barre de vie, est posé sur un bandeau et ne dépasse plus la barre : le boss qui se tient dessous ne se voit plus au travers des lettres.",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
