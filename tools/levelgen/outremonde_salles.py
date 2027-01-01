@@ -5036,6 +5036,15 @@ SEIGNEURS["forge"] = {1: ("coulee_mere", 30, 18, "coeur", False), 2: ("tisonnier
                       5: ("grue_noyee", 30, 16, "coeur", False)}
 SEIGNEURS["sables"] = {1: ("trombe", 30, 18, "cle", True), 2: ("fourmilion", 28, 16, "coeur", False), 3: ("obelisque", 28, 18, "cle", False),
                       4: ("fulgurine", 28, 16, "coeur", False), 5: ("scorpion_ambre", 30, 16, "cle", False)}  # 1er janvier (outremonde_sables.BOSS)
+# La Cité des engrenages (fermée, prête à ouvrir) : ses quatre champions et ses cinq seigneurs des lieux
+# (tools/contentgen/outremonde_cite_boss.py) ; leurs arènes sont posées par le module de la région (outremonde_cite.BOSS), dans
+# les salles qu'il choisit d'après l'arbre (aucun id de salle : la région sera tirée de nouveau à sa place finale).
+CHAMPION["cite"] = "beffroi"
+CHAMPIONS["cite"] = {2: ("herse", 28, 16, "coeur", False, False), 3: ("metronome", 28, 16, "cle", False, False),
+                     4: ("manege", 30, 16, "coeur", False, False)}
+SEIGNEURS["cite"] = {1: ("balancier", 28, 16, "coeur", False), 2: ("remontoir", 30, 18, "cle", True),
+                     3: ("lustre", 30, 18, "coeur", True), 4: ("reverbere_noir", 28, 16, "cle", False),
+                     5: ("echappement", 30, 16, "coeur", False)}
 
 
 @type_de_salle(depuis=(13, 13, 13, 13, 13), tension=3, combat=True)

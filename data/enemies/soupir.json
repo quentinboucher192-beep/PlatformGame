@@ -1,0 +1,97 @@
+{
+  "format": "cosmic.enemy",
+  "id": "soupir",
+  "name": "Soupir",
+  "description": "Un petit soufflet d'orgue qui respire encore : entre deux temps il n'est plus que de l'air, et les coups le traversent. Ses bouffées alourdissent.",
+  "family": "flying",
+  "animation": "animations/soupir.json",
+  "size": [
+    14,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 2,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.3,
+  "detectionRange": 315,
+  "attackRange": 250,
+  "loseRange": 693,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 85,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "bouffee",
+      "name": "Bouffée",
+      "type": "projectile",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.28,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "tintement",
+      "projectileSpeed": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.85,
+      "origin": [
+        6,
+        0
+      ],
+      "knockback": 110,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "sound": "sounds/inhale.wav",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "charge_spark",
+      "bursts": 2,
+      "burstInterval": 0.35
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "phase": {
+    "phaseSeconds": 1.6,
+    "cycleSeconds": 4.8,
+    "telegraph": 0.4
+  },
+  "outremonde": "cite"
+}

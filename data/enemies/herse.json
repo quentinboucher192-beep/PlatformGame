@@ -1,0 +1,201 @@
+{
+  "format": "cosmic.enemy",
+  "id": "herse",
+  "name": "La Herse",
+  "description": "La grille de la porte de ville s'est détachée de ses chaînes : elle tombe de tout son poids, charge, et ses pointes rongées de vert-de-gris empoisonnent ce qu'elles griffent.",
+  "family": "miniboss",
+  "animation": "animations/herse.json",
+  "size": [
+    56,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 84,
+  "contactDamage": 3,
+  "speed": 65,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 150,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "chute_de_herse",
+      "name": "Chute de herse",
+      "type": "slam",
+      "damage": 4,
+      "range": 150,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.8,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 300,
+      "knockback": 260,
+      "poison": 5.0,
+      "weight": 4.0,
+      "sound": "sounds/golem_slam.wav",
+      "stun": 0.7
+    },
+    {
+      "id": "pointes_de_vert_de_gris",
+      "name": "Pointes de vert-de-gris",
+      "type": "spread",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph_pointes",
+      "attackAnim": "pointes",
+      "weight": 3.0,
+      "projectileSpeed": 360,
+      "count": 3,
+      "spread": 16,
+      "lead": 0.7,
+      "origin": [
+        26,
+        -20
+      ],
+      "knockback": 130,
+      "poison": 4.0,
+      "projectile": "goutte_de_vert_de_gris",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/spore_spit.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "ruee_de_herse",
+      "name": "Ruée de herse",
+      "type": "charge",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.1,
+      "cooldown": 1.95,
+      "telegraphAnim": "telegraph_ruee",
+      "attackAnim": "ruee",
+      "minRange": 80,
+      "lungeSpeed": 340,
+      "knockback": 270,
+      "poison": 4.0,
+      "sound": "sounds/story_chain.wav",
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "herses_tombantes",
+      "name": "Herses tombantes",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.2,
+      "telegraphAnim": "telegraph_herses",
+      "attackAnim": "herses",
+      "projectileSpeed": 360,
+      "count": 6,
+      "spread": 44,
+      "stagger": 0,
+      "lead": 0.7,
+      "rainHeight": 120,
+      "knockback": 150,
+      "poison": 4.0,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "picot_tournant",
+      "gravity": 0,
+      "projectileRadius": 4.5,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/story_tick.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fc4a0",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_cite.wav",
+    "alert": "sounds/roar_cite.wav"
+  },
+  "boss": {
+    "title": "LA HERSE, GRILLE DE LA PORTE DE VILLE",
+    "barColor": "#7fc4a0",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "La porte close",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "chute_de_herse",
+          "pointes_de_vert_de_gris",
+          "ruee_de_herse"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7fc4a0"
+      },
+      {
+        "name": "La ville assiégée",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "chute_de_herse",
+          "pointes_de_vert_de_gris",
+          "ruee_de_herse",
+          "herses_tombantes"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Herse arrache ses chaînes : les grilles tombent de partout !",
+        "lightColor": "#ea5cff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cite"
+}

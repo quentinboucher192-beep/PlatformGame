@@ -1,0 +1,83 @@
+{
+  "format": "cosmic.enemy",
+  "id": "gigue",
+  "name": "Gigue",
+  "description": "Un petit poids d'horloge monté sur son ressort, qui ne s'arrête plus de sauter : sur ses flancs il cogne, sur son ressort il te renvoie très haut.",
+  "family": "fast",
+  "animation": "animations/gigue.json",
+  "size": [
+    14,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 110,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 0.3,
+  "detectionRange": 255,
+  "attackRange": 24,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "bounce",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 40,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_spire",
+      "name": "Coup de spire",
+      "type": "melee",
+      "damage": 2,
+      "range": 24,
+      "telegraph": 0.35,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.2,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 170,
+      "sound": "sounds/lever.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "bounce": {
+    "angle": 60,
+    "gain": 6,
+    "maxSpeed": 170,
+    "bouncyTop": true,
+    "boost": 500
+  },
+  "outremonde": "cite"
+}

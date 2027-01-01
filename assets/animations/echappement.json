@@ -1,0 +1,22 @@
+{
+  "texture": "sprites/enemies/echappement.png",
+  "frameWidth": 104,
+  "frameHeight": 84,
+  "pivot": [52, 84],
+  "clips": {
+    "idle": {"row": 0, "count": 4, "fps": 5, "loop": true},
+    "walk": {"row": 1, "count": 6, "fps": 8, "loop": true, "events": [{"frame": 1, "name": "footstep"}, {"frame": 4, "name": "footstep"}]},
+    "telegraph": {"row": 2, "count": 4, "durations": [0.08, 0.16, 0.08, 0.16], "loop": false},
+    "attack": {"row": 3, "count": 4, "durations": [0.05, 0.1, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_pas": {"row": 4, "count": 4, "durations": [0.08, 0.16, 0.08, 0.16], "loop": false},
+    "pas": {"row": 5, "count": 4, "durations": [0.05, 0.1, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "telegraph_palettes": {"row": 6, "count": 4, "durations": [0.08, 0.16, 0.08, 0.16], "loop": false},
+    "palettes": {"row": 7, "count": 4, "durations": [0.05, 0.1, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "fire"}]},
+    "telegraph_cage": {"row": 8, "count": 4, "durations": [0.08, 0.16, 0.08, 0.16], "loop": false},
+    "cage": {"row": 9, "count": 4, "durations": [0.05, 0.1, 0.1, 0.12], "loop": false, "events": [{"frame": 0, "name": "hit"}]},
+    "recover": {"row": 10, "count": 3, "durations": [0.16, 0.2, 0.2], "loop": false},
+    "roar": {"row": 11, "count": 6, "fps": 7, "loop": false},
+    "hurt": {"row": 12, "count": 2, "durations": [0.08, 0.14], "loop": false},
+    "death": {"row": 13, "count": 6, "durations": [0.1, 0.1, 0.18, 0.1, 0.12, 0.16], "loop": false}
+  }
+}

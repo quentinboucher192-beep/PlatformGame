@@ -1,0 +1,191 @@
+{
+  "format": "cosmic.enemy",
+  "id": "remontoir",
+  "name": "Le Remontoir",
+  "description": "La clé qui remontait la grande horloge vole seule : elle te retient de son ressort, fond sur toi d'un coup de détente et crache en spirale les dents de la roue qu'elle remontait. Tout ce qu'elle touche ralentit.",
+  "family": "miniboss",
+  "animation": "animations/remontoir.json",
+  "size": [
+    44,
+    52
+  ],
+  "scale": 1.0,
+  "hp": 80,
+  "contactDamage": 3,
+  "speed": 94,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "tour_de_cle",
+      "name": "Tour de clé",
+      "type": "melee",
+      "damage": 4,
+      "range": 74,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "slow": 0.4,
+      "slowDuration": 2.0,
+      "weight": 4.0,
+      "sound": "sounds/lever.wav",
+      "stun": 0.7
+    },
+    {
+      "id": "detente",
+      "name": "Détente",
+      "type": "dive",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.585,
+      "active": 0.35,
+      "recover": 0.8,
+      "cooldown": 1.69,
+      "telegraphAnim": "telegraph_detente",
+      "attackAnim": "detente",
+      "lungeSpeed": 520,
+      "radius": 150,
+      "count": 2,
+      "burstInterval": 0.55,
+      "lead": 0.8,
+      "knockback": 230,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "aspiration_du_ressort",
+      "name": "Aspiration du ressort",
+      "type": "vortex",
+      "damage": 3,
+      "range": 640,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.7,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_aspiration",
+      "attackAnim": "aspiration",
+      "pull": 120,
+      "duration": 2.4,
+      "knockback": 250
+    },
+    {
+      "id": "spirale_de_dents",
+      "name": "Spirale de dents",
+      "type": "spiral",
+      "damage": 2,
+      "range": 340,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 1.6,
+      "telegraphAnim": "telegraph_spirale",
+      "attackAnim": "spirale",
+      "weight": 3.0,
+      "projectileSpeed": 280,
+      "arms": 3,
+      "spread": 14,
+      "burstInterval": 0.25,
+      "duration": 1.6,
+      "knockback": 130,
+      "slow": 0.5,
+      "slowDuration": 1.4,
+      "projectile": "dent_de_compte",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/lever.wav",
+      "stun": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_cite.wav",
+    "alert": "sounds/roar_cite.wav"
+  },
+  "boss": {
+    "title": "LE REMONTOIR, CLÉ DE LA GRANDE HORLOGE",
+    "barColor": "#ea5cff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Remonté",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "tour_de_cle",
+          "detente",
+          "spirale_de_dents"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#a9b6c6"
+      },
+      {
+        "name": "À bout de ressort",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "tour_de_cle",
+          "detente",
+          "aspiration_du_ressort",
+          "spirale_de_dents"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Remontoir se tend jusqu'au dernier cran : son ressort t'attire !",
+        "lightColor": "#ea5cff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cite"
+}

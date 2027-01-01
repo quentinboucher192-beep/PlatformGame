@@ -81,6 +81,10 @@
    "name": "Avaloir"
   },
   {
+   "id": "balancier",
+   "name": "Le Balancier"
+  },
+  {
    "id": "baliveau",
    "name": "Baliveau"
   },
@@ -91,6 +95,10 @@
   {
    "id": "bechon",
    "name": "Bêchon"
+  },
+  {
+   "id": "beffroi",
+   "name": "Le Beffroi"
   },
   {
    "id": "belladone",
@@ -131,6 +139,10 @@
   {
    "id": "bourdonne",
    "name": "Bourdonne"
+  },
+  {
+   "id": "bourree",
+   "name": "Bourrée"
   },
   {
    "id": "bousier",
@@ -193,6 +205,10 @@
    "name": "Buvonde"
   },
   {
+   "id": "canon",
+   "name": "Canon"
+  },
+  {
    "id": "canonnet",
    "name": "Canonnet"
   },
@@ -211,6 +227,10 @@
   {
    "id": "cetoine",
    "name": "Cétoine"
+  },
+  {
+   "id": "chaconne",
+   "name": "Chaconne"
   },
   {
    "id": "chapardune",
@@ -309,6 +329,10 @@
    "name": "La Coulée-Mère"
   },
   {
+   "id": "courante",
+   "name": "Courante"
+  },
+  {
    "id": "courtiliere",
    "name": "Courtilière"
   },
@@ -343,6 +367,10 @@
   {
    "id": "crissel",
    "name": "Crissel"
+  },
+  {
+   "id": "croche",
+   "name": "Croche"
   },
   {
    "id": "crochetier",
@@ -479,6 +507,10 @@
   {
    "id": "ecaillon",
    "name": "Écaillon"
+  },
+  {
+   "id": "echappement",
+   "name": "L'Échappement"
   },
   {
    "id": "echo_archon_catacombs",
@@ -725,6 +757,10 @@
    "name": "Feu follet gelé"
   },
   {
+   "id": "fugue",
+   "name": "Fugue"
+  },
+  {
    "id": "fuitard",
    "name": "Fuitard"
   },
@@ -745,6 +781,10 @@
    "name": "Gaffeline"
   },
   {
+   "id": "gavotte",
+   "name": "Gavotte"
+  },
+  {
    "id": "geodelune",
    "name": "Géodelune"
   },
@@ -755,6 +795,10 @@
   {
    "id": "geysire",
    "name": "La Geysire"
+  },
+  {
+   "id": "gigue",
+   "name": "Gigue"
   },
   {
    "id": "girovanne",
@@ -879,6 +923,10 @@
   {
    "id": "heartbreaker_plaque",
    "name": "Plaque d'armure de Heartbreaker"
+  },
+  {
+   "id": "herse",
+   "name": "La Herse"
   },
   {
    "id": "horloge_sans_aiguilles",
@@ -1049,6 +1097,10 @@
    "name": "Lunule"
   },
   {
+   "id": "lustre",
+   "name": "Le Lustre"
+  },
+  {
    "id": "machelot",
    "name": "Mâchelot"
   },
@@ -1071,6 +1123,10 @@
   {
    "id": "manchonne",
    "name": "Manchonne"
+  },
+  {
+   "id": "manege",
+   "name": "Le Manège"
   },
   {
    "id": "manometre",
@@ -1097,12 +1153,20 @@
    "name": "Médusette"
   },
   {
+   "id": "menuet",
+   "name": "Menuet"
+  },
+  {
    "id": "mere_brume",
    "name": "La Mère-Brume"
   },
   {
    "id": "mere_vase",
    "name": "La Mère-Vase"
+  },
+  {
+   "id": "metronome",
+   "name": "Le Métronome"
   },
   {
    "id": "mirageole",
@@ -1207,6 +1271,10 @@
   {
    "id": "ostinet",
    "name": "Ostinet"
+  },
+  {
+   "id": "passacaille",
+   "name": "Passacaille"
   },
   {
    "id": "pavane",
@@ -1341,12 +1409,20 @@
    "name": "La Reine des sables"
   },
   {
+   "id": "remontoir",
+   "name": "Le Remontoir"
+  },
+  {
    "id": "resinelle",
    "name": "Résinelle"
   },
   {
    "id": "ressorelle",
    "name": "Ressorelle"
+  },
+  {
+   "id": "reverbere_noir",
+   "name": "Le Réverbère noir"
   },
   {
    "id": "ricochelle",
@@ -1485,6 +1561,10 @@
    "name": "La Soufflerie"
   },
   {
+   "id": "soupir",
+   "name": "Soupir"
+  },
+  {
    "id": "spectre",
    "name": "Spectre de la Liche"
   },
@@ -1519,6 +1599,10 @@
   {
    "id": "syncope",
    "name": "Syncope"
+  },
+  {
+   "id": "tarentelle",
+   "name": "Tarentelle"
   },
   {
    "id": "tartrier",

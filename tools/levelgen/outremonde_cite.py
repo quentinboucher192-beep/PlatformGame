@@ -30,6 +30,7 @@ import outremonde_formes
 
 ID = "cite"
 OUVERTE = False  # True at the release that opens the region (outremonde.py --ouvrir cite to try it before)
+GRANDE = 760  # 800 salles par région: the band under its grid (outremonde.py, GRANDES), built as soon as the region is drawn
 # Its rows of the grid, from its first row (outremonde.py: CITE), 23 columns, the letters of GRID. 39 rooms, the den of
 # L'Horloge sans aiguilles (H) at the end, by a door on its side.
 GRILLE = [
