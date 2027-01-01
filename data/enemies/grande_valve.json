@@ -1,0 +1,205 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grande_valve",
+  "name": "La Grande Valve",
+  "description": "La valve qui ferme le Cœur, trois lèvres de pierre chair sur un gouffre : ses lèvres mordent, et quand elle s'ouvre, la salle se remplit d'un sang noir. Grimpe et attends qu'il redescende.",
+  "family": "miniboss",
+  "animation": "animations/grande_valve.json",
+  "size": [
+    56,
+    46
+  ],
+  "scale": 1.0,
+  "hp": 82,
+  "contactDamage": 3,
+  "speed": 46,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 160,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_des_levres",
+      "name": "Morsure des lèvres",
+      "type": "melee",
+      "damage": 4,
+      "range": 58,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 240,
+      "poison": 6.0,
+      "weight": 2.0
+    },
+    {
+      "id": "pouls_en_anneau",
+      "name": "Pouls en anneau",
+      "type": "ring",
+      "damage": 3,
+      "range": 240,
+      "telegraph": 0.63,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_pouls",
+      "attackAnim": "pouls",
+      "projectileSpeed": 250,
+      "radius": 200,
+      "spread": 84,
+      "knockback": 200,
+      "stun": 0.6
+    },
+    {
+      "id": "crue_de_sang",
+      "name": "Crue de sang",
+      "type": "flood",
+      "damage": 2,
+      "range": 2000,
+      "telegraph": 0.9,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 10.0,
+      "telegraphAnim": "telegraph_crue",
+      "attackAnim": "crue",
+      "duration": 3.5,
+      "height": 56,
+      "look": "souls"
+    },
+    {
+      "id": "caillots_lances",
+      "name": "Caillots lancés",
+      "type": "arc",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_pouls",
+      "attackAnim": "pouls",
+      "projectileSpeed": 320,
+      "gravity": 520,
+      "count": 3,
+      "spread": 30,
+      "lead": 0.8,
+      "origin": [
+        24,
+        -30
+      ],
+      "knockback": 150,
+      "projectile": "sticky_glob",
+      "projectileRadius": 5,
+      "hitEffect": "splash_water",
+      "sound": "sounds/spore_spit.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0,
+      "stun": 0.5
+    },
+    {
+      "id": "gueule_ouverte",
+      "name": "Gueule ouverte",
+      "type": "well",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.72,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 7.0,
+      "telegraphAnim": "telegraph_crue",
+      "attackAnim": "crue",
+      "pull": 95,
+      "radius": 24,
+      "duration": 3.2,
+      "knockback": 220,
+      "poison": 6.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff6a8a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
+  },
+  "boss": {
+    "title": "LA GRANDE VALVE, PORTE DU SANG",
+    "barColor": "#ff6a8a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Valve close",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_des_levres",
+          "pouls_en_anneau",
+          "crue_de_sang",
+          "caillots_lances"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff6a8a"
+      },
+      {
+        "name": "Valve ouverte",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_des_levres",
+          "pouls_en_anneau",
+          "crue_de_sang",
+          "caillots_lances",
+          "gueule_ouverte"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Grande Valve s'ouvre en grand : le sang monte !",
+        "lightColor": "#e070ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "coeur"
+}

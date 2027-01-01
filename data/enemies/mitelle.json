@@ -1,0 +1,111 @@
+{
+  "format": "cosmic.enemy",
+  "id": "mitelle",
+  "name": "Mitelle",
+  "description": "Une mite des vieux tissus, toute de poudre grise : elle lâche sur toi un nuage qui colle aux jambes et ronge.",
+  "family": "flying",
+  "animation": "animations/mitelle.json",
+  "size": [
+    16,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 285,
+  "attackRange": 238,
+  "loseRange": 627,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 80,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "nuage_de_mite",
+      "name": "Nuage de mite",
+      "type": "cloud_shot",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.6,
+      "active": 0.25,
+      "recover": 0.38,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "flocon",
+      "projectileSpeed": 220,
+      "gravity": 420,
+      "count": 1,
+      "spread": 0,
+      "lead": 0.6,
+      "radius": 34,
+      "duration": 2.4,
+      "look": "ash",
+      "projectileRadius": 6,
+      "origin": [
+        0,
+        6
+      ],
+      "knockback": 110,
+      "hitEffect": "slam_dust",
+      "slow": 0.5,
+      "slowDuration": 1.6,
+      "poison": 3.0,
+      "sound": "sounds/story_puff.wav"
+    },
+    {
+      "id": "battement_de_mite",
+      "name": "Battement",
+      "type": "lunge",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 364,
+      "knockback": 150
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.5
+  },
+  "rewards": {
+    "score": 160,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#e6dccb",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/story_wings.wav"
+  },
+  "outremonde": "galeries"
+}

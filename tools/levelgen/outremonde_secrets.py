@@ -893,7 +893,8 @@ def camoufler(G, avant, passages=()):
 
 # The regions in the order Nova goes through them: a form is earned in its guardian's region, and a nook of the lot 2
 # asks only for a form earned there or before (never one she cannot have yet at that place).
-REGIONS = ("racines", "nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "archipel", "ciel", "cristal", "coeur")
+REGIONS = ("racines", "nuages", "sables", "forge", "conduits", "lacs", "cite", "jardins", "galeries", "archipel", "ciel", "cristal",
+           "coeur")  # 1er janvier : les Galeries, sous les Jardins (une branche : rien n'y est gagné)
 PLUS = 3             # the lot 2's nooks in an ordinary room of a region of its own module, beside those of the first lot
 PLUS_NUAGES = 2      # in the Mer de nuages
 PLUS_RACINES = 1     # in les Racines (Mini alone is earned there)

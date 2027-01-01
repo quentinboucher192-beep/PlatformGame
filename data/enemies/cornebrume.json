@@ -1,0 +1,109 @@
+{
+  "format": "cosmic.enemy",
+  "id": "cornebrume",
+  "name": "Cornebrume",
+  "description": "La corne de brume d'une épave, qui souffle encore toute seule. Son mugissement roule sur le pont en une onde qui étourdit ; de près, son pavillon te repousse d'un souffle.",
+  "family": "turret",
+  "animation": "animations/cornebrume.json",
+  "size": [
+    22,
+    22
+  ],
+  "scale": 1.0,
+  "hp": 6,
+  "contactDamage": 1,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.0,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 330,
+  "attackRange": 200,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "none",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 0,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "mugissement",
+      "name": "Mugissement",
+      "type": "ring",
+      "damage": 1,
+      "range": 200,
+      "telegraph": 0.8,
+      "active": 0.9,
+      "recover": 0.45,
+      "cooldown": 1.35,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 420,
+      "radius": 200,
+      "spread": 60,
+      "knockback": 180,
+      "stun": 0.4,
+      "sound": "sounds/boss_roar.wav"
+    },
+    {
+      "id": "souffle_de_corne",
+      "name": "Souffle de corne",
+      "type": "gust",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.7,
+      "active": 1.4,
+      "recover": 0.52,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_souffle",
+      "attackAnim": "souffle",
+      "pull": 120,
+      "duration": 1.4,
+      "burstInterval": 0.5,
+      "count": 1,
+      "spread": 8,
+      "projectileSpeed": 280,
+      "origin": [
+        12,
+        -12
+      ],
+      "knockback": 150,
+      "projectile": "rafale",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/inhale.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#5ff0d8",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "ciel"
+}

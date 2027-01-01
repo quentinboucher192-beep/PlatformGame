@@ -1,0 +1,214 @@
+{
+  "format": "cosmic.enemy",
+  "id": "artere_vive",
+  "name": "L'Artère vive",
+  "description": "Une artère arrachée au Cœur qui nage dans son air comme un serpent : sa morsure empoisonne, et le sang qu'elle crache balaie la salle d'un bout à l'autre.",
+  "family": "miniboss",
+  "animation": "animations/artere_vive.json",
+  "size": [
+    60,
+    26
+  ],
+  "scale": 1.0,
+  "hp": 72,
+  "contactDamage": 3,
+  "speed": 135,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_d_artere",
+      "name": "Morsure d'artère",
+      "type": "dive",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.55,
+      "active": 0.5,
+      "recover": 0.6,
+      "cooldown": 0.78,
+      "telegraphAnim": "telegraph_plonge",
+      "attackAnim": "plonge",
+      "lungeSpeed": 520,
+      "count": 1,
+      "radius": 60,
+      "lead": 0.5,
+      "knockback": 220,
+      "poison": 6.0,
+      "weight": 2.0
+    },
+    {
+      "id": "coup_de_queue_artere",
+      "name": "Coup de queue",
+      "type": "lunge",
+      "damage": 4,
+      "range": 200,
+      "telegraph": 0.5,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 460,
+      "knockback": 240,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "jet_de_sang",
+      "name": "Jet de sang",
+      "type": "laser",
+      "damage": 3,
+      "range": 240,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 0.6,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "laserLength": 240,
+      "sweepDegrees": 70,
+      "origin": [
+        26,
+        -12
+      ],
+      "beamWidth": 10,
+      "knockback": 190,
+      "color": "#ff6a8a",
+      "beamTexture": "thorn",
+      "burn": 2.4,
+      "stun": 0.5
+    },
+    {
+      "id": "gouttes_en_spirale",
+      "name": "Gouttes en spirale",
+      "type": "spiral",
+      "damage": 2,
+      "range": 480,
+      "telegraph": 0.63,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "projectileSpeed": 210,
+      "arms": 4,
+      "spread": 16,
+      "burstInterval": 0.14,
+      "duration": 1.6,
+      "knockback": 150,
+      "projectile": "goutte_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
+      "id": "anneau_de_sang",
+      "name": "Anneau de sang",
+      "type": "orbit",
+      "damage": 2,
+      "range": 110,
+      "telegraph": 0.675,
+      "active": 2.6,
+      "recover": 0.6,
+      "cooldown": 4.2,
+      "telegraphAnim": "telegraph_jet",
+      "attackAnim": "jet",
+      "count": 4,
+      "spread": 90,
+      "radius": 84,
+      "duration": 2.6,
+      "knockback": 170,
+      "projectile": "goutte_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#ff6a8a",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
+  },
+  "boss": {
+    "title": "L'ARTÈRE VIVE, FLEUVE DU CŒUR",
+    "barColor": "#ff6a8a",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Pouls lent",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_d_artere",
+          "coup_de_queue_artere",
+          "jet_de_sang",
+          "gouttes_en_spirale"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#ff6a8a"
+      },
+      {
+        "name": "Pouls emballé",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_d_artere",
+          "coup_de_queue_artere",
+          "jet_de_sang",
+          "gouttes_en_spirale",
+          "anneau_de_sang"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "L'Artère vive s'emballe : le sang tourne autour d'elle !",
+        "lightColor": "#e070ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "coeur"
+}

@@ -35,15 +35,15 @@
       "telegraph": 0.8,
       "active": 0.4,
       "recover": 0.6,
-      "cooldown": 1.6,
+      "cooldown": 1.28,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "projectile": "tintement",
-      "projectileSpeed": 105,
+      "projectileSpeed": 240,
       "gravity": 0,
       "count": 3,
       "spread": 40,
-      "lead": 0.01,
+      "lead": 0.85,
       "origin": [
         0,
         -2

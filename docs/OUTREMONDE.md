@@ -902,6 +902,52 @@ Ses trois phases (seuils 100, 66 et 33 % de sa vie) :
   tuiles de sol plat, jamais deux dans une salle ; deux Ostinets au plus ; une Tocsine seulement avec deux ou trois bêtes
   de sol à moins de 8 tuiles, jamais endormies, et jamais avec une Sarabande.
 
+#### La Cité à dix boss et vingt créatures (prête à ouvrir, toujours fermée)
+
+Comme les autres régions, la Cité se prépare à 800 salles (`GRANDE = 760` : la bande sous sa grille, construite dès que la
+région est tirée) et à dix boss : L'Horloge sans aiguilles, quatre champions et cinq seigneurs des lieux
+(`tools/contentgen/outremonde_cite_boss.py`), chacun dans l'arène de son type de salle (`outremonde_salles.champion` et
+`seigneur`, leur entrée « cite »), dans la première salle d'une case de son tronçon de la région où elle tient
+(`outremonde_cite.BOSS` : les salles sont choisies dans l'arbre, jamais par leur place ; `OM_CITE_BOSS=1` dit pourquoi une
+salle refuse). Sa bande reçoit un coffre toutes les 50 salles et sa clé avant lui (`progression_bande`) et une boutique de
+Lumen (`om_marchand` « epicerie ») toutes les 100 salles, à côté d'une balise.
+
+| Boss | Rôle | Ce qu'il fait |
+|---|---|---|
+| Le Beffroi | champion 1 | marche sur quatre pieds, coup de battant, volée de battants, glas (anneau), pluie de cloches |
+| La Herse | champion 2 | tombe de tout son poids, pointes de vert-de-gris (poison), ruée, herses tombantes |
+| Le Métronome | champion 3 | coup de balancier, balayage de palettes, saut de mesure, accélérando ; ralentit |
+| Le Manège | champion 4 | coup de barre, roulade, ronde et volée de rivets rougis, plancher tournant |
+| Le Balancier | seigneur 1 | frappe de presse, flans en éventail, presses, pluie de flans |
+| Le Remontoir | seigneur 2 (vole) | tour de clé, détente (piqué), aspiration du ressort, spirale de dents |
+| Le Lustre | seigneur 3 (vole) | griffes de bronze, pluie de pampilles, chute, nuage de vert-de-gris |
+| Le Réverbère noir | seigneur 4 | coup de hampe, rayon de lanterne, flamme de gaz (brûlure), jets de gaz |
+| L'Échappement | seigneur 5 | croc d'ancre, pas de l'ancre (il saute d'un cran à l'autre), palettes, cage |
+
+Les douze créatures de plus (`tools/contentgen/outremonde_cite_faune.py`), placées par `peupler` :
+
+| Créature | Déplacement | Sa règle |
+|---|---|---|
+| Gavotte | sol | sa cymbale arrête les coups de face (`frontShield`) : passer dans son dos |
+| Bourrée | sol, bonds | retombe en une onde qui fige |
+| Gigue | sol, rebonds | son ressort renvoie très haut qui lui saute dessus |
+| Chaconne | sol, lourde | deux plaques d'émail devant, une poupe nue (`armorPlates`, dos faible) |
+| Menuet | sol | frappé, sa mèche s'allume : il éclate au bout de 3 s avec ses voisins (`fuse`) ; deux au plus par salle |
+| Passacaille | sol | blessée de moitié, elle s'emballe (`enrage`, clip `rage`) |
+| Courante | vol | ses coups démontent un pouvoir 6 s (`stealPower`) |
+| Canon | vol, par deux | reliés (`link`) : les abattre à quelques secondes d'écart |
+| Soupir | vol | n'est que de l'air entre deux temps (`phase`) ; ses bouffées ralentissent |
+| Croche | vol, piqué | abattue, lâche deux Soupirs (`deathSpawn`) |
+| Tarentelle | vol | t'enroule vers son cœur (`pullAura`) ; une par salle |
+| Fugue | vol | disparaît et reparaît plus loin (`teleport`) |
+
+* Planches : `tools/assetgen/characters/outremonde_<id>.py`, avec le kit de la seconde vague
+  `tools/assetgen/characters/om_kit_cite2.py` (classe `Machine` ; couleurs vert-de-gris et flamme de gaz ajoutées à
+  `_style.md`). Tirs des boss : `tools/assetgen/outremonde_projectiles_cite_boss.py` (`battant_de_cloche`,
+  `goutte_de_vert_de_gris`, `palette_d_acier`, `rivet_rougi`, `flan_de_laiton`, `pampille`, `flammeche_de_gaz`), sur leur
+  propre planche, inscrite dans `kMoreProjectiles`.
+* Parties de frappe des neuf boss : `python3 tools/assetgen/hitparts.py --only <id>` (profil silhouette).
+
 ### La Mer de nuages (2.236)
 
 Les trois premières créatures de la sixième région, posées dans ses salles dès leur arrivée (`peupler_nuages` dans
@@ -1350,6 +1396,28 @@ cristal sur le palier de la porte une fois vaincu ; il ne donne rien d'autre. Es
 --ouvrir coeur` — tant que les Cavernes de cristal (rangées 113 à 118) n'existent pas, l'essai pose le Cœur juste sous la
 dernière rangée du monde pour l'y accrocher (jamais livré ainsi : `OUVERTE = True` attend les régions au-dessus de lui).
 
+#### Le Cœur, 1er janvier : dix boss, vingt créatures, 800 salles
+
+Neuf boss de plus (`tools/contentgen/outremonde_coeur_boss.py`), chacun seul dans son arène sous une carapace que trois
+leviers à minuterie mettent à nu (`arene_de_bete`) : les champions Le Grand Nœud (il serre, roule, fouette de ses tresses
+qui collent), L'Artère vive (volante : morsure qui empoisonne, jet de sang qui brûle), La Chambre close (claque de valve,
+bond, cage de fils) et La Navette d'or (volante : elle passe dans la trame et ressort derrière Nova) ; les seigneurs des
+lieux La Grande Valve (sa crue de sang remplit le bas de la salle), Le Caillot (volant : aspiration, nuage qui empoisonne),
+Le Ventricule (double frappe, double onde), La Redite-Mère (ses doubles, ses âmes qui suivent) et La Tresseuse (perles,
+fil d'or qui balaie, cocon). Ils passent par la passe des boss durs (le poison de près, la paralysie de loin). Le Cœur
+lui-même vient désormais au corps à corps (Étreinte des huit racines, Ruée du Cœur) : 250 PV, le plus dur de l'Outremonde.
+
+Douze créatures de plus (`tools/contentgen/outremonde_coeur_faune.py`), vingt en tout, chacune une attaque de près et une
+de loin : au sol le Tressin, la Grumelle, le Battoir, le Ganglion, la Fuselle, la Cordelle ; fixe la Saignée ; dans les
+airs la Plaquette, la Globuline, l'Effilure, la Batteline, la Bouclette. Le Cœur est compté parmi les régions « vives »
+(`outremonde_creatures_vives.py`). Planches : kit `om_kit_coeur` (et `om_kit_coeur_petites`, `om_kit_coeur_sol`,
+`om_kit_coeur_vol`).
+
+Les salles : `GRANDE = 760` (une bande sous la grille, `coeur_2`, `coeur_3`…). Les neuf arènes sont tirées du plan
+(`BOSS`, `_boss_candidates` : les salles d'une case libres, en neuf tranches de l'entrée au fond ; la première où l'arène
+tient la prend), rien n'est réglé pour une salle d'une place absolue. La bande reçoit ses coffres et leurs clés
+(`G.progression_bande`, `BUTINS`) et un étal de Lumen pour environ 110 salles (`etal` 1 du catalogue).
+
 ### L'Archipel des lunes : le bestiaire (30 décembre)
 
 Huit créatures et une gardienne neuve pour l'Archipel des lunes (`"outremonde": "archipel"`), dans leur propre module
@@ -1408,6 +1476,33 @@ coup (comme les champions des Racines) : tout son corps se frappe.
   d'au-dessus (Cité, Jardins, Galeries) ne sont pas ouvertes, l'essai la pose juste sous la dernière rangée du monde (`ESSAI` :
   rangées 83 à 88 sous les Lacs), avec son propre fichier ; fermée, elle n'en a pas ; à l'ouverture, elle reprend sa rangée 101.
   Preuves (`outremonde_preuve.py tout`) : 36 salles sur 36, 295 preuves sur 295.
+
+### L'Archipel des lunes : dix boss, vingt créatures, 800 salles (1er janvier)
+
+Prête à ouvrir, laissée fermée (`OUVERTE = False`) : la session qui livre l'ouvre, régénère et gèle.
+* **Neuf boss de plus** (`tools/contentgen/outremonde_archipel_boss.py`, tables `CHAMPION`, `CHAMPIONS`, `SEIGNEURS` « archipel »
+  de `tools/levelgen/outremonde_salles.py`), `bossKind` champion, deux phases, passés par `outremonde_boss_durs.py` comme les
+  autres : quatre champions — Le Bouc-Météore (charge, cratère, pluie de météores), La Mante d'éclipse (vole ; pas de l'ombre,
+  piqué, spirale qui brûle), La Carapace-Lune (roulade, gravité qui attire, poussière qui empoisonne), L'Albatros d'orbite
+  (vole ; piqué, coup d'ailes, lunes en orbite) — et cinq seigneurs des lieux — La Mère des marées (marée d'opale qui monte,
+  filaments qui paralysent), Le Veilleur d'éclipse (vole ; regard qui balaie, cage de lumière, reflets), Le Grand Cométaire
+  (comètes verrouillées, galop de glace, chute de comète), L'Avaleur d'astres (aspiration, nuée qui empoisonne, bond du
+  fond), Le Roi-Sélénite (presses, cratères en feu, rayon qui rebondit). Chacun porte poison, brûlure, ralentissement ou
+  paralysie, vient au corps à corps et tire vite (280 à 420 px/s). Leurs arènes (`arene_de_bete`, carapace et trois leviers)
+  sont posées par `outremonde_archipel.py` (`BOSS`) : neuf tranches de la région par profondeur, chacun dans la première salle
+  d'une case de sa tranche où son arène tient — choisies par l'arbre, jamais par une place (la région bouge à l'ouverture).
+* **Douze créatures de plus** (`tools/contentgen/outremonde_archipel_faune.py`) : Orbitelle, Bolidon, Marégrise, Sélénelle,
+  Nébulin, Fusétoile, Crochelune (elles volent) ; Régolard, Gravilune, Astroche, Phasmelune, Volcanule (le sol ; le Volcanule ne
+  bouge pas). Une attaque de près, une de loin, un effet néfaste chacune. Les créatures de l'Archipel passent aussi par
+  `outremonde_creatures_vives.py` (ajoutée par `tools/contentgen/outremonde_archipel.py`).
+* **Les planches** : `tools/assetgen/characters/outremonde_<id>.py`, classe `Lunaire` du kit `om_kit_archipel.py` (l'assistant
+  `rangs` de la Forge, aux couleurs de l'Archipel). Le ×4 : `--scale 4 --out DOSSIER`.
+* **800 salles** : `GRANDE = 760` dans `outremonde_archipel.py` (une bande sous sa grille, `archipel_2`, `archipel_3`…). Trois
+  genres de plus pour la bande et la grille : `filins` (un pilier de régolithe et sa tyrolienne au-dessus d'un cratère),
+  `geysers` (des colonnes d'air qui montent vers des corniches hautes), `eclipse` (la salle dans l'ombre, des corniches qui
+  s'effacent sous les pieds). La progression de la bande (`G.progression_bande`) : un coffre et sa clé pour ≈ 50 salles ; une
+  boutique de Lumen (`om_marchand` « epicerie ») pour ≈ 100 salles, à côté d'une balise. Les recoins et les salles cachées des
+  formes, les mécanismes et le platforming durci viennent des passes communes.
 
 ### Le trou noir (simulation 47)
 

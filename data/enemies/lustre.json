@@ -1,0 +1,205 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lustre",
+  "name": "Le Lustre",
+  "description": "Le grand lustre de l'opéra s'est décroché : il plane sous les voûtes, griffe de ses bras de bronze rongés, et ses pampilles tombent en pluie de vert-de-gris. Le poison colle longtemps.",
+  "family": "miniboss",
+  "animation": "animations/lustre.json",
+  "size": [
+    56,
+    44
+  ],
+  "scale": 1.0,
+  "hp": 77,
+  "contactDamage": 3,
+  "speed": 78,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": true,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "griffes_de_bronze",
+      "name": "Griffes de bronze",
+      "type": "melee",
+      "damage": 4,
+      "range": 72,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.6,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 220,
+      "poison": 6.0,
+      "weight": 4.0,
+      "sound": "sounds/story_chain.wav",
+      "stun": 0.7
+    },
+    {
+      "id": "pluie_de_pampilles",
+      "name": "Pluie de pampilles",
+      "type": "rain",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.6,
+      "telegraphAnim": "telegraph_pluie",
+      "attackAnim": "pluie",
+      "weight": 2.0,
+      "projectileSpeed": 340,
+      "count": 6,
+      "spread": 44,
+      "stagger": 0,
+      "lead": 0.7,
+      "rainHeight": 110,
+      "knockback": 130,
+      "poison": 4.0,
+      "warningEffect": "eruption_warning_spore",
+      "projectile": "pampille",
+      "projectileRadius": 4,
+      "hitEffect": "ice_burst",
+      "sound": "sounds/ice_shatter.wav",
+      "stun": 0.5
+    },
+    {
+      "id": "chute_du_lustre",
+      "name": "Chute du lustre",
+      "type": "dive",
+      "damage": 4,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.35,
+      "recover": 0.8,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_chute",
+      "attackAnim": "chute",
+      "lungeSpeed": 500,
+      "radius": 150,
+      "count": 1,
+      "burstInterval": 0.6,
+      "lead": 0.8,
+      "knockback": 240,
+      "poison": 4.0,
+      "weight": 2.0,
+      "stun": 0.7
+    },
+    {
+      "id": "nuage_de_vert_de_gris",
+      "name": "Nuage de vert-de-gris",
+      "type": "cloud_shot",
+      "damage": 2,
+      "range": 560,
+      "telegraph": 0.585,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.2,
+      "telegraphAnim": "telegraph_nuage",
+      "attackAnim": "nuage",
+      "projectileSpeed": 320,
+      "count": 2,
+      "spread": 50,
+      "lead": 0.7,
+      "radius": 44,
+      "duration": 3.0,
+      "look": "ash",
+      "origin": [
+        0,
+        10
+      ],
+      "knockback": 150,
+      "poison": 4.0,
+      "projectile": "goutte_de_vert_de_gris",
+      "gravity": 500,
+      "projectileRadius": 4,
+      "hitEffect": "charge_spark",
+      "sound": "sounds/spore_spit.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "wave": 1.25
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#7fc4a0",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_cite.wav",
+    "alert": "sounds/roar_cite.wav"
+  },
+  "boss": {
+    "title": "LE LUSTRE, BRONZE RONGÉ DE VERT-DE-GRIS",
+    "barColor": "#7fc4a0",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Les bougies éteintes",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "griffes_de_bronze",
+          "pluie_de_pampilles",
+          "chute_du_lustre",
+          "nuage_de_vert_de_gris"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#7fc4a0"
+      },
+      {
+        "name": "L'opéra en ruine",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "griffes_de_bronze",
+          "pluie_de_pampilles",
+          "chute_du_lustre",
+          "nuage_de_vert_de_gris"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 2,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Lustre se balance : son vert-de-gris retombe en nuage !",
+        "lightColor": "#ea5cff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "cite"
+}

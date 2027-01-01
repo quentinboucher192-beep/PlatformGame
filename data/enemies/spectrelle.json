@@ -1,0 +1,114 @@
+{
+  "format": "cosmic.enemy",
+  "id": "spectrelle",
+  "name": "Spectrelle",
+  "description": "Une silhouette de poussière qui flotte entre les poutres : un moment, tout passe au travers d'elle ; puis son souffle froid te glace les jambes.",
+  "family": "flying",
+  "animation": "animations/spectrelle.json",
+  "size": [
+    16,
+    20
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 51,
+  "chaseSpeedMultiplier": 1.75,
+  "flying": true,
+  "knockbackResist": 0,
+  "detectionRange": 285,
+  "attackRange": 238,
+  "loseRange": 627,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "souffle_froid",
+      "name": "Souffle froid",
+      "type": "projectile",
+      "damage": 1,
+      "range": 250,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectileSpeed": 390,
+      "lead": 0.6,
+      "origin": [
+        6,
+        -6
+      ],
+      "knockback": 130,
+      "slow": 0.5,
+      "slowDuration": 1.6,
+      "projectile": "flocon",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_puff.wav"
+    },
+    {
+      "id": "etreinte_de_poussiere",
+      "name": "Étreinte de poussière",
+      "type": "lunge",
+      "damage": 2,
+      "range": 80,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 364,
+      "knockback": 160,
+      "poison": 3.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.2
+      }
+    ]
+  },
+  "light": {
+    "color": "#eef0ff",
+    "radius": 26
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/story_soul.wav"
+  },
+  "phase": {
+    "cycleSeconds": 5.0,
+    "phaseSeconds": 1.8,
+    "telegraph": 0.6
+  },
+  "outremonde": "galeries"
+}

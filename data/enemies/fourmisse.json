@@ -1,0 +1,92 @@
+{
+  "format": "cosmic.enemy",
+  "id": "fourmisse",
+  "name": "Fourmisse",
+  "description": "Une fourmi soldat de cendre, la tête plus grosse que le corps : elle charge tête baissée et ses mandibules empoisonnent.",
+  "family": "ground",
+  "animation": "animations/fourmisse.json",
+  "size": [
+    20,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 1,
+  "speed": 48,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": false,
+  "knockbackResist": 0.4,
+  "detectionRange": 255,
+  "attackRange": 160,
+  "loseRange": 561,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 30,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "charge_de_fourmi",
+      "name": "Charge de fourmi",
+      "type": "charge",
+      "damage": 2,
+      "range": 160,
+      "telegraph": 0.55,
+      "active": 0.6,
+      "recover": 0.45,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "lungeSpeed": 338,
+      "knockback": 200
+    },
+    {
+      "id": "mandibules",
+      "name": "Mandibules",
+      "type": "melee",
+      "damage": 2,
+      "range": 20,
+      "telegraph": 0.4,
+      "active": 0.15,
+      "recover": 0.34,
+      "cooldown": 0.85,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 160,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.35
+      }
+    ]
+  },
+  "light": {
+    "color": "#c8d0ff",
+    "radius": 20
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}

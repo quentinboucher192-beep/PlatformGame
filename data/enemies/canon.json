@@ -1,0 +1,94 @@
+{
+  "format": "cosmic.enemy",
+  "id": "canon",
+  "name": "Canon",
+  "description": "Une clochette de table qui sonne pour personne. Elles vont par deux, reliées : abats l'une, l'autre la relève si tu ne frappes pas aussi la seconde à temps.",
+  "family": "flying",
+  "animation": "animations/canon.json",
+  "size": [
+    18,
+    16
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.2,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 330,
+  "attackRange": 275,
+  "loseRange": 726,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "keepDistance",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 94,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_girouette",
+      "name": "Volée de clochette",
+      "type": "spread",
+      "damage": 1,
+      "range": 275,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.4,
+      "cooldown": 1.28,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectile": "picot_tournant",
+      "projectileSpeed": 420,
+      "count": 2,
+      "spread": 20,
+      "lead": 0.85,
+      "origin": [
+        6,
+        0
+      ],
+      "knockback": 120,
+      "sound": "sounds/story_tick.wav",
+      "gravity": 0,
+      "projectileRadius": 4.5,
+      "hitEffect": "charge_spark"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 200,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#ea5cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "link": {
+    "reviveSeconds": 4,
+    "beamDamage": 1,
+    "beamColor": "#a071c4",
+    "range": 220
+  },
+  "outremonde": "cite"
+}

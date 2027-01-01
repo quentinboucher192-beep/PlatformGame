@@ -1,0 +1,105 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lepisme",
+  "name": "Lépisme",
+  "description": "Un poisson d'argent des vieux papiers, vif comme l'éclair : il file d'un coin d'ombre à l'autre et frappe où tu ne regardes pas.",
+  "family": "fast",
+  "animation": "animations/lepisme.json",
+  "size": [
+    20,
+    8
+  ],
+  "scale": 1.0,
+  "hp": 3,
+  "contactDamage": 1,
+  "speed": 70,
+  "chaseSpeedMultiplier": 2.0,
+  "flying": false,
+  "knockbackResist": 0,
+  "detectionRange": 270,
+  "attackRange": 212,
+  "loseRange": 594,
+  "needsLineOfSight": true,
+  "movement": "patrol",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 50,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_d_argent",
+      "name": "Coup d'argent",
+      "type": "lunge",
+      "damage": 2,
+      "range": 90,
+      "telegraph": 0.4,
+      "active": 0.3,
+      "recover": 0.34,
+      "cooldown": 0.91,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 442,
+      "knockback": 170,
+      "poison": 3.0
+    },
+    {
+      "id": "ecailles_d_argent",
+      "name": "Écailles d'argent",
+      "type": "spread",
+      "damage": 1,
+      "range": 212,
+      "telegraph": 0.5,
+      "active": 0.2,
+      "recover": 0.34,
+      "cooldown": 1.56,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 40,
+      "projectile": "ecaille",
+      "projectileSpeed": 390,
+      "gravity": 0,
+      "count": 3,
+      "spread": 24,
+      "projectileRadius": 4,
+      "origin": [
+        8,
+        -4
+      ],
+      "knockback": 120,
+      "hitEffect": "slam_dust"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": true,
+      "cooldown": 3.0,
+      "range": 100
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#eef0ff",
+    "radius": 18
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "galeries"
+}

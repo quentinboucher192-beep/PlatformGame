@@ -1,0 +1,102 @@
+{
+  "format": "cosmic.enemy",
+  "id": "effilure",
+  "name": "Effilure",
+  "description": "Une touffe de fils effilochés qui flotte comme une méduse : ses fils tournent en spirale autour d'elle (ils collent) et elle fouette ce qui passe.",
+  "family": "flying",
+  "animation": "animations/effilure.json",
+  "size": [
+    16,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 51,
+  "chaseSpeedMultiplier": 1.62,
+  "flying": true,
+  "knockbackResist": 0.5,
+  "detectionRange": 300,
+  "attackRange": 188,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "fils_en_spirale",
+      "name": "Fils en spirale",
+      "type": "spiral",
+      "damage": 2,
+      "range": 200,
+      "telegraph": 0.7,
+      "active": 1.2,
+      "recover": 0.45,
+      "cooldown": 1.66,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 344,
+      "arms": 3,
+      "spread": 18,
+      "burstInterval": 0.18,
+      "duration": 1.2,
+      "knockback": 120,
+      "projectile": "fil_coeur",
+      "projectileRadius": 4,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav",
+      "slow": 0.55,
+      "slowDuration": 1.4
+    },
+    {
+      "id": "fouet_d_effilure",
+      "name": "Fouet",
+      "type": "melee",
+      "damage": 2,
+      "range": 30,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_fouet",
+      "attackAnim": "fouet",
+      "knockback": 170,
+      "slow": 0.55,
+      "slowDuration": 1.4
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.3
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 24
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "coeur"
+}

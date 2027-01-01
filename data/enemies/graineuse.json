@@ -1,0 +1,101 @@
+{
+  "format": "cosmic.enemy",
+  "id": "graineuse",
+  "name": "Graineuse",
+  "description": "Une cosse mûre grosse comme un tonneau, plantée la tête en bas : elle éclate en une couronne de graines, et sa fente mord qui la touche.",
+  "family": "turret",
+  "animation": "animations/graineuse.json",
+  "size": [
+    18,
+    18
+  ],
+  "scale": 1.0,
+  "hp": 7,
+  "contactDamage": 2,
+  "speed": 0,
+  "chaseSpeedMultiplier": 1.25,
+  "flying": false,
+  "knockbackResist": 1.0,
+  "detectionRange": 285,
+  "attackRange": 136,
+  "loseRange": 627,
+  "needsLineOfSight": true,
+  "movement": "stationary",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 110,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "couronne_de_graines",
+      "name": "Couronne de graines",
+      "type": "ring",
+      "damage": 1,
+      "range": 140,
+      "telegraph": 0.7,
+      "active": 1.0,
+      "recover": 0.45,
+      "cooldown": 1.66,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "projectileSpeed": 324,
+      "radius": 150,
+      "spread": 70,
+      "knockback": 150,
+      "projectile": "graine_lourde",
+      "projectileRadius": 5,
+      "hitEffect": "burrow_dirt",
+      "sound": "sounds/slime_split.wav"
+    },
+    {
+      "id": "fente_mordante",
+      "name": "Fente mordante",
+      "type": "melee",
+      "damage": 2,
+      "range": 28,
+      "telegraph": 0.45,
+      "active": 0.2,
+      "recover": 0.45,
+      "cooldown": 1.04,
+      "telegraphAnim": "telegraph_fente",
+      "attackAnim": "fente",
+      "knockback": 190,
+      "poison": 4.0
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 190,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      },
+      {
+        "type": "health_orb",
+        "chance": 0.15
+      }
+    ]
+  },
+  "light": {
+    "color": "#e07cff",
+    "radius": 22
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

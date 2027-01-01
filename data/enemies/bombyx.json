@@ -1,0 +1,248 @@
+{
+  "format": "cosmic.enemy",
+  "id": "bombyx",
+  "name": "Le Bombyx",
+  "description": "Le ver à soie des galeries, gros comme un tonneau : toute la soie des poutres sort de lui. Il crache ses fils en spirale et t'enferme dans son cocon.",
+  "family": "miniboss",
+  "animation": "animations/bombyx.json",
+  "size": [
+    60,
+    36
+  ],
+  "scale": 1.0,
+  "hp": 103,
+  "contactDamage": 3,
+  "speed": 62,
+  "chaseSpeedMultiplier": 1.7,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 260,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "morsure_de_soie",
+      "name": "Morsure de soie",
+      "type": "melee",
+      "damage": 4,
+      "range": 62,
+      "telegraph": 0.5,
+      "active": 0.25,
+      "recover": 0.5,
+      "cooldown": 0.85,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 260,
+      "slow": 0.5,
+      "slowDuration": 1.8,
+      "sound": "sounds/slash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "ruee_du_ver",
+      "name": "Ruée du ver",
+      "type": "lunge",
+      "damage": 4,
+      "range": 220,
+      "telegraph": 0.55,
+      "active": 0.35,
+      "recover": 0.5,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 460,
+      "lead": 0.6,
+      "knockback": 280,
+      "sound": "sounds/dash.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "spirale_de_soie",
+      "name": "Spirale de soie",
+      "type": "spiral",
+      "damage": 2,
+      "range": 420,
+      "telegraph": 0.55,
+      "active": 1.6,
+      "recover": 0.6,
+      "cooldown": 3.6,
+      "telegraphAnim": "telegraph_soie",
+      "attackAnim": "soie",
+      "projectileSpeed": 320,
+      "arms": 3,
+      "spread": 17,
+      "burstInterval": 0.16,
+      "duration": 1.6,
+      "knockback": 150,
+      "projectile": "fil",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "fil_balaye",
+      "name": "Fil balayé",
+      "type": "sweep",
+      "damage": 4,
+      "range": 600,
+      "telegraph": 0.55,
+      "active": 0.4,
+      "recover": 0.9,
+      "cooldown": 1.82,
+      "telegraphAnim": "telegraph_soie",
+      "attackAnim": "soie",
+      "count": 1,
+      "projectileSpeed": 380,
+      "height": 30,
+      "burstInterval": 1.0,
+      "knockback": 180,
+      "projectile": "fil",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav",
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "grande_mue",
+      "name": "Grande mue",
+      "type": "ring",
+      "damage": 2,
+      "range": 900,
+      "telegraph": 0.63,
+      "active": 0.2,
+      "recover": 0.6,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_cocon",
+      "attackAnim": "cocon",
+      "projectileSpeed": 320,
+      "radius": 700,
+      "spread": 40,
+      "knockback": 200,
+      "stun": 0.5,
+      "projectile": "flocon",
+      "gravity": 0,
+      "projectileRadius": 5,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_puff.wav"
+    },
+    {
+      "id": "cocon",
+      "name": "Cocon",
+      "type": "cage",
+      "damage": 2,
+      "range": 240,
+      "telegraph": 0.63,
+      "active": 1.8,
+      "recover": 0.6,
+      "cooldown": 5.5,
+      "telegraphAnim": "telegraph_cocon",
+      "attackAnim": "cocon",
+      "radius": 84,
+      "height": 72,
+      "duration": 1.8,
+      "count": 4,
+      "burstInterval": 0.35,
+      "projectileSpeed": 150,
+      "knockback": 140,
+      "projectile": "fil",
+      "gravity": 0,
+      "projectileRadius": 4,
+      "hitEffect": "slam_dust",
+      "sound": "sounds/story_thread.wav",
+      "slow": 0.5,
+      "slowDuration": 1.8
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#f6f2ea",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/boss_roar.wav",
+    "alert": "sounds/boss_roar.wav"
+  },
+  "boss": {
+    "title": "LE BOMBYX, VER À SOIE DES GALERIES",
+    "barColor": "#f6f2ea",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Soie blanche",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "morsure_de_soie",
+          "ruee_du_ver",
+          "spirale_de_soie",
+          "fil_balaye",
+          "grande_mue"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#f6f2ea"
+      },
+      {
+        "name": "Cocon noir",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "morsure_de_soie",
+          "ruee_du_ver",
+          "spirale_de_soie",
+          "fil_balaye",
+          "grande_mue",
+          "cocon"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Bombyx file son cocon : sors avant qu'il se ferme !",
+        "lightColor": "#c8d0ff"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "galeries"
+}

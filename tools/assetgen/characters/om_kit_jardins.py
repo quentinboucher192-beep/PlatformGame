@@ -128,6 +128,16 @@ class BossJardin(Bete):
         ]
 
 
+class PetiteJardin(BossJardin):
+    """A creature of the gardens (1er janvier, the twelve more): the animation of BossJardin without the boss's own clips (its
+    second move, « recover », « roar »): idle, walk or move, telegraph and attack, telegraph_A and A, hurt, death."""
+    B = "_sans"
+
+    def rangees(self):
+        garde = {"telegraph_" + self.B, self.B, "recover", "roar"}
+        return [r for r in BossJardin.rangees(self) if r[0] not in garde]
+
+
 def _selfcheck():
     import numpy as np
     assert not set(ADDED) & set(kit.STYLE[:len(kit.STYLE) - len(ADDED)]), "a colour of the gardens is already in the style sheet"

@@ -1,0 +1,203 @@
+{
+  "format": "cosmic.enemy",
+  "id": "grand_noeud",
+  "name": "Le Grand Nœud",
+  "description": "Huit tresses serrées sur une pierre chair, grosses comme des troncs : ce qu'il attrape, il le serre jusqu'au sang, et il roule sur tout ce qui reste au sol.",
+  "family": "miniboss",
+  "animation": "animations/grand_noeud.json",
+  "size": [
+    52,
+    50
+  ],
+  "scale": 1.0,
+  "hp": 79,
+  "contactDamage": 3,
+  "speed": 59,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 180,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 60,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "serrage",
+      "name": "Serrage",
+      "type": "melee",
+      "damage": 4,
+      "range": 58,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "knockback": 250,
+      "poison": 6.0,
+      "weight": 2.0
+    },
+    {
+      "id": "roulade_du_noeud",
+      "name": "Roulade du nœud",
+      "type": "charge",
+      "damage": 4,
+      "range": 460,
+      "telegraph": 0.63,
+      "active": 0.8,
+      "recover": 1.2,
+      "cooldown": 2.08,
+      "telegraphAnim": "telegraph_roule",
+      "attackAnim": "roule",
+      "minRange": 80,
+      "lungeSpeed": 320,
+      "knockback": 260,
+      "weight": 2.0,
+      "poison": 6.0
+    },
+    {
+      "id": "fouets_de_tresse",
+      "name": "Fouets de tresse",
+      "type": "spread",
+      "damage": 2,
+      "range": 520,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.6,
+      "cooldown": 2.4,
+      "telegraphAnim": "telegraph_fouet",
+      "attackAnim": "fouet",
+      "projectileSpeed": 330,
+      "count": 5,
+      "spread": 44,
+      "origin": [
+        22,
+        -30
+      ],
+      "knockback": 150,
+      "projectile": "fil_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav",
+      "slow": 0.5,
+      "slowDuration": 2.0
+    },
+    {
+      "id": "noeud_coulant_geant",
+      "name": "Nœud coulant",
+      "type": "vortex",
+      "damage": 2,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 1.8,
+      "recover": 0.8,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_serre",
+      "attackAnim": "serre",
+      "minRange": 40,
+      "pull": 140,
+      "duration": 1.8,
+      "knockback": 230
+    },
+    {
+      "id": "battement_sourd",
+      "name": "Battement sourd",
+      "type": "ring",
+      "damage": 3,
+      "range": 260,
+      "telegraph": 0.675,
+      "active": 1.0,
+      "recover": 0.8,
+      "cooldown": 4.0,
+      "telegraphAnim": "telegraph_serre",
+      "attackAnim": "serre",
+      "projectileSpeed": 260,
+      "radius": 220,
+      "spread": 80,
+      "knockback": 200,
+      "stun": 0.6
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "charge_shot": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e070ff",
+    "radius": 90
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_coeur.wav",
+    "alert": "sounds/roar_coeur.wav"
+  },
+  "boss": {
+    "title": "LE GRAND NŒUD, GARDE DU CŒUR",
+    "barColor": "#e070ff",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Nœud serré",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "serrage",
+          "roulade_du_noeud",
+          "fouets_de_tresse",
+          "noeud_coulant_geant"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e070ff"
+      },
+      {
+        "name": "Nœud qui se défait",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "serrage",
+          "roulade_du_noeud",
+          "fouets_de_tresse",
+          "noeud_coulant_geant",
+          "battement_sourd"
+        ],
+        "speedMultiplier": 1.3,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "Le Grand Nœud se desserre : ses tresses fouettent !",
+        "lightColor": "#ff6a8a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "coeur"
+}
