@@ -28,6 +28,7 @@ Mesure : tests/test_creature_bench.cpp (COSMIC_CREATURE_BENCH=1), chiffres dans 
 vives »."""
 
 OUVERTES = {"racines", "conduits", "sables", "forge", "lacs", "nuages"}
+OUVERTES |= {"jardins"}  # 1er janvier : le bestiaire définitif des Jardins à l'envers (prêts à ouvrir)
 SANS_BOND = {"cupule", "tuteur", "perlaguet", "belladone", "virevolte"}
 
 DROITS = {"projectile", "spread", "spiral"}

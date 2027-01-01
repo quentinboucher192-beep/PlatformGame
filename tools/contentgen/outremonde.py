@@ -98,6 +98,7 @@ from outremonde_durcir import durcir  # noqa: E402  (30 décembre : les créatur
 import outremonde_boss_durs  # noqa: E402  (simulation 57 : les gardiens et champions, bien plus durs)
 import outremonde_conduits_boss  # noqa: E402  (2.248 : les neuf boss de plus des Conduits, leur module)
 import outremonde_jardins_boss  # noqa: E402  (1er janvier : les neuf boss de plus des Jardins à l'envers, leur module)
+import outremonde_jardins_faune  # noqa: E402  (1er janvier : les douze créatures de plus des Jardins à l'envers)
 import outremonde_conduits_faune  # noqa: E402  (2.249 : les douze créatures de plus des Conduits, leur module)
 import outremonde_forge_boss  # noqa: E402  (les quatre champions et les cinq seigneurs de la Forge noyée)
 import outremonde_forge_creatures  # noqa: E402  (ses onze créatures ordinaires de la seconde vague)
@@ -3119,7 +3120,7 @@ def main():
     # Simulation 57 : les champions des Racines sans générateur, durcis depuis leur fiche gardée.
     outremonde_boss_durs.ecrire_sans_generateur(DATA)
     # 1er janvier : les Jardins à l'envers, leurs neuf boss de plus et leurs créatures nouvelles (leurs modules à eux).
-    ecrire_region("jardins", outremonde_jardins_boss.tous())
+    ecrire_region("jardins", outremonde_jardins_faune.toutes() + outremonde_jardins_boss.tous())
 
 
 def ecrire_region(region, natives):

@@ -1,0 +1,107 @@
+{
+  "format": "cosmic.enemy",
+  "id": "lucionne",
+  "name": "Lucionne",
+  "description": "Une luciole verte qui clignote entre les feuilles : ses lueurs la suivent et brûlent, et elle fonce sur toi en s'éteignant.",
+  "family": "flying",
+  "animation": "animations/lucionne.json",
+  "size": [
+    12,
+    12
+  ],
+  "scale": 1.0,
+  "hp": 4,
+  "contactDamage": 2,
+  "speed": 53,
+  "chaseSpeedMultiplier": 1.88,
+  "flying": true,
+  "knockbackResist": 0.2,
+  "detectionRange": 300,
+  "attackRange": 208,
+  "loseRange": 660,
+  "needsLineOfSight": true,
+  "movement": "fly",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 90,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "lueurs",
+      "name": "Lueurs",
+      "type": "spread",
+      "damage": 1,
+      "range": 212,
+      "telegraph": 0.55,
+      "active": 0.2,
+      "recover": 0.38,
+      "cooldown": 1.25,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "minRange": 30,
+      "projectileSpeed": 344,
+      "count": 3,
+      "spread": 18,
+      "origin": [
+        6,
+        2
+      ],
+      "knockback": 130,
+      "projectile": "pollen_dore",
+      "projectileRadius": 5,
+      "hitEffect": "spores",
+      "sound": "sounds/poison_hit.wav",
+      "burn": 1.8,
+      "lead": 0.85
+    },
+    {
+      "id": "eclair_vert",
+      "name": "Éclair vert",
+      "type": "lunge",
+      "damage": 2,
+      "range": 120,
+      "telegraph": 0.45,
+      "active": 0.3,
+      "recover": 0.38,
+      "cooldown": 1.43,
+      "telegraphAnim": "telegraph_eclair",
+      "attackAnim": "eclair",
+      "minRange": 0,
+      "lungeSpeed": 390,
+      "knockback": 170,
+      "burn": 1.8,
+      "lead": 0.5
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {},
+  "rewards": {
+    "score": 170,
+    "drops": [
+      {
+        "type": "energy_orb",
+        "chance": 0.4
+      }
+    ]
+  },
+  "light": {
+    "color": "#b9f5a8",
+    "radius": 28
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/enemy_death.wav",
+    "alert": "sounds/enemy_alert.wav"
+  },
+  "outremonde": "jardins"
+}

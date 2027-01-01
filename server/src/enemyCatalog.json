@@ -53,6 +53,10 @@
    "name": "Archonte des Catacombes"
   },
   {
+   "id": "arrosette",
+   "name": "Arrosette"
+  },
+  {
    "id": "ash_wing",
    "name": "Aile de cendre"
   },
@@ -87,6 +91,10 @@
   {
    "id": "bardane",
    "name": "Bardane"
+  },
+  {
+   "id": "bavelle",
+   "name": "Bavelle"
   },
   {
    "id": "bechon",
@@ -229,6 +237,10 @@
    "name": "Chardonne"
   },
   {
+   "id": "chardonnet",
+   "name": "Chardonnet"
+  },
+  {
    "id": "charognard",
    "name": "Le Charognard des dunes"
   },
@@ -267,6 +279,10 @@
   {
    "id": "cloche_noyee",
    "name": "La Cloche noyée"
+  },
+  {
+   "id": "cocciflore",
+   "name": "Cocciflore"
   },
   {
    "id": "cocondre",
@@ -327,6 +343,10 @@
   {
    "id": "crabe_meule",
    "name": "Le Crabe-Meule"
+  },
+  {
+   "id": "crapaudine",
+   "name": "Crapaudine"
   },
   {
    "id": "crassiere",
@@ -713,6 +733,10 @@
    "name": "Le Fourmilion"
   },
   {
+   "id": "frelonne",
+   "name": "Frelonne"
+  },
+  {
    "id": "frost_bloom",
    "name": "Fleur de givre"
   },
@@ -815,6 +839,10 @@
   {
    "id": "gouttambre",
    "name": "Gouttambre"
+  },
+  {
+   "id": "graineuse",
+   "name": "Graineuse"
   },
   {
    "id": "grainier",
@@ -1061,6 +1089,10 @@
    "name": "Lucelle"
   },
   {
+   "id": "lucionne",
+   "name": "Lucionne"
+  },
+  {
    "id": "lumignon",
    "name": "Lumignon"
   },
@@ -1237,6 +1269,10 @@
    "name": "Ostinet"
   },
   {
+   "id": "papillombre",
+   "name": "Papillombre"
+  },
+  {
    "id": "pavane",
    "name": "Pavane"
   },
@@ -1397,6 +1433,10 @@
    "name": "Ronceau"
   },
   {
+   "id": "ronceline",
+   "name": "Ronceline"
+  },
+  {
    "id": "ronciere",
    "name": "La Roncière"
   },
@@ -1555,6 +1595,10 @@
   {
    "id": "tartrier",
    "name": "Tartrier"
+  },
+  {
+   "id": "taupine",
+   "name": "Taupine"
   },
   {
    "id": "tenaillon",
@@ -1723,6 +1767,10 @@
   {
    "id": "volubile",
    "name": "Volubile"
+  },
+  {
+   "id": "vrillette",
+   "name": "Vrillette"
   },
   {
    "id": "weaver",
