@@ -207,7 +207,7 @@ struct Visite {
     }
     /// ↓ until that stop of the pause has the focus.
     bool descendre(const std::string& id) {
-        for (int i = 0; i < 280 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
+        for (int i = 0; i < 700 && !g->ui.focused("pause/" + id); ++i) press(SDL_SCANCODE_DOWN, SDLK_DOWN);
         return g->ui.focused("pause/" + id);
     }
     /// ← to the first case of the row that has the focus (the column is kept from a row to the next).
@@ -353,10 +353,10 @@ void verifierImage(Visite& v, const OutremondeBestiaireVue& b, const PauseMenu& 
 int parcourir(Visite& v, const OutremondeBestiaireVue& b, const PauseMenu& menu, const std::vector<std::string>& onglets, const char* quand) {
     int vus = 0;
     std::set<int> faits;
-    for (int r = 0; r < 120; ++r) {
+    for (int r = 0; r < 300; ++r) {
         const std::string id = "pause/best" + std::to_string(r);
         if (!v.ui().navigable(id)) break;
-        for (int i = 0; i < 280 && !v.ui().focused(id); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
+        for (int i = 0; i < 700 && !v.ui().focused(id); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
         CHECK(v.ui().focused(id));
         v.debutDeRangee(b);
         for (int c = 0; c < 12; ++c) {
@@ -843,7 +843,7 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
         Visite v;  // a new game: shadows only
         CHECK(v.ouvrirBestiaire());
         int fermees = 0;  // the first region and the one after it, not open yet: its shadows say so, guardian included
-        for (int r = 0; r < 120 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {  // 2.201: the Racines take more rows
+        for (int r = 0; r < 300 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {  // 2.201: the Racines take more rows
             CHECK(v.descendre("best" + std::to_string(r)));
             v.debutDeRangee(v.pause->bestiaire());
             for (int c = 0; c < 6; ++c) {
@@ -874,7 +874,7 @@ TEST_CASE("outremonde bestiaire 5: a shadow tells nothing — no name, descripti
         CHECK(compte(b.fiches, true, true) == 1);
         verifierComptes(v);
         bool radicelle = false, gardienne = false;
-        for (int r = 0; r < 120 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+        for (int r = 0; r < 300 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
             CHECK(v.descendre("best" + std::to_string(r)));
             v.debutDeRangee(v.pause->bestiaire());
             for (int c = 0; c < 6; ++c) {
@@ -1056,7 +1056,7 @@ TEST_CASE("outremonde bestiaire 6: at the keyboard, the pad and the mouse — th
         // The keys reach the grid on its row: the new creature stays described, not the first of the list.
         // Its row: where its card is, the grid's columns counted (2.201: the Racines' list grew, its row with it).
         auto rangee = [&] {
-            for (int r = 0; r < 120; ++r)
+            for (int r = 0; r < 300; ++r)
                 if (v.ui().focused("pause/best" + std::to_string(r))) return r;
             return -1;
         };
@@ -1121,8 +1121,8 @@ TEST_CASE("outremonde bestiaire 7: the tab measured — shadows, then all known,
                 const std::string quand = ou + ", " + nom;
                 if (save == &battu) {  // only the guardians' bands change: each of them, « Vaincu » and its trophy
                     int gardiens = 0;
-                    for (int r = 0; r < 120 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
-                        for (int i = 0; i < 280 && !v.ui().focused("pause/best" + std::to_string(r)); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
+                    for (int r = 0; r < 300 && v.ui().navigable("pause/best" + std::to_string(r)); ++r) {
+                        for (int i = 0; i < 700 && !v.ui().focused("pause/best" + std::to_string(r)); ++i) v.press(SDL_SCANCODE_DOWN, SDLK_DOWN, 2);
                         // A row of golden cases holds several bosses (the four champions of the Racines, 2.211): each of them.
                         v.debutDeRangee(e->vue);
                         std::set<int> faits;
@@ -1173,7 +1173,7 @@ TEST_CASE("outremonde bestiaire 7 bis: a hundred cards — the last row reached 
     CHECK(dedans(r, e->vue.grille, 1.0f));  // the scroll followed the focus
     CHECK(e->vue.choisi >= 99 - 12);
     // Back to the first row: its region's title in view with it.
-    for (int i = 0; i < 280 && !v.ui().focused("pause/best0"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
+    for (int i = 0; i < 700 && !v.ui().focused("pause/best0"); ++i) v.press(SDL_SCANCODE_UP, SDLK_UP);
     CHECK(v.ui().focused("pause/best0"));
     v.app.runFrames(3);
     CHECK(v.ui().navigableRect("pause/best0", r));
