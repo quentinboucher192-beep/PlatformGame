@@ -116,7 +116,7 @@ def toutes():
         [_atk("dard_de_scorpillon", "Dard de scorpillon", "projectile", 1, 200, 0.5, 0.2, 0.45, 2.0, *CLASSIC,
               minRange=40, projectile="dard_ambre", projectileSpeed=260, gravity=0, projectileRadius=4, lead=0.6,
               origin=[2, -10], knockback=130, poison=4.0, hitEffect="rock_shatter"),
-         _atk("pincee", "Pincée", "melee", 1, 18, 0.4, 0.15, 0.4, 1.3, *CLASSIC, knockback=150)],
+         _atk("pincee", "Pince d'ambre", "melee", 1, 18, 0.4, 0.15, 0.4, 1.3, *CLASSIC, knockback=150)],
         movement="patrol", reaction="chase", speed=40, chase=1.4, knockback=0, detect=170, attack_range=180, lose=240,
         preferred=70, score=160, drops=[_e(0.3), _h(0.15)], light="#f7b548", radius=22)
     scorpillon["egg"] = {"hatchSeconds": 4, "hp": 3, "anim": "egg", "size": [14, 12]}

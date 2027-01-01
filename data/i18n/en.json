@@ -26621,7 +26621,6 @@
     "Pas de foudre": "Lightning Step",
     "Pierre levée": "Standing Stone",
     "Pinces": "Pincers",
-    "Pincée": "Pinch",
     "Plumes jetées": "Thrown Feathers",
     "Plumes-lames": "Blade Feathers",
     "Queue levée": "Tail Raised",
@@ -26901,6 +26900,7 @@
     "Voile de cendre": "Ash Veil",
     "Volée de braises": "Ember Volley",
     "Éclatement": "Burst",
-    "Bullefonte": "Moltbubble"
+    "Bullefonte": "Moltbubble",
+    "Pince d'ambre": "Amber Pincer"
   }
 }
