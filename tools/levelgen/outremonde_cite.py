@@ -582,11 +582,14 @@ def _herse(S):
 
 # ------------------------------------------------------------------------------------------------------------- build
 def batir(R, G):
-    o = _region(G)
-    if R.id in _vus:  # built again: a new pass of the world, its bosses placed again
+    if R.id in _vus:  # built again: a new pass of the world, its bosses (and its plan) placed again
         _vus.clear()
         _ou.clear()
+        _genre.clear()
+        _ordre.clear()
     _vus.add(R.id)
+    R.__dict__.pop("cite", None)  # (the last pass's: it holds the generator)
+    o = _region(G)
     for quoi, salles in o["boss"].items():  # a boss, in the first room of its stretch its arena fits in
         if R.id in salles and quoi not in _ou and _arene(R, G, quoi):
             _ou[quoi] = R.id

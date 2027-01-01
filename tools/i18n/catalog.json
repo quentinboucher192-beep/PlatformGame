@@ -65533,7 +65533,7 @@
    ]
   },
   {
-   "fr": "La clé qui remontait la grande horloge vole seule : elle te retient de son ressort, fond sur toi d'un coup de détente et crache en spirale les dents de la roue qu'elle remontait. Tout ce qu'elle touche ralentit.",
+   "fr": "La clé qui remontait la grande horloge vole seule : elle tourne sur elle-même en semant des dents, fond sur toi d'un coup de détente, te retient de son ressort et crache en spirale les dents de la roue qu'elle remontait. Tout ce qu'elle touche ralentit.",
    "where": [
     "data/enemies/remontoir.json"
    ]

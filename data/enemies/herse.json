@@ -48,9 +48,9 @@
     {
       "id": "pointes_de_vert_de_gris",
       "name": "Pointes de vert-de-gris",
-      "type": "spread",
+      "type": "arc",
       "damage": 2,
-      "range": 480,
+      "range": 900,
       "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
@@ -58,18 +58,19 @@
       "telegraphAnim": "telegraph_pointes",
       "attackAnim": "pointes",
       "weight": 3.0,
-      "projectileSpeed": 360,
+      "minRange": 70,
+      "projectileSpeed": 340,
       "count": 3,
-      "spread": 16,
-      "lead": 0.7,
+      "spread": 40,
+      "lead": 0.8,
       "origin": [
-        26,
-        -20
+        0,
+        -30
       ],
       "knockback": 130,
       "poison": 4.0,
       "projectile": "goutte_de_vert_de_gris",
-      "gravity": 0,
+      "gravity": 700,
       "projectileRadius": 4,
       "hitEffect": "charge_spark",
       "sound": "sounds/spore_spit.wav",
@@ -114,10 +115,10 @@
       "lead": 0.7,
       "rainHeight": 120,
       "knockback": 150,
-      "poison": 4.0,
+      "slow": 0.5,
+      "slowDuration": 1.4,
       "warningEffect": "eruption_warning_spore",
       "projectile": "picot_tournant",
-      "gravity": 0,
       "projectileRadius": 4.5,
       "hitEffect": "charge_spark",
       "sound": "sounds/story_tick.wav"
@@ -170,7 +171,8 @@
         "attacks": [
           "chute_de_herse",
           "pointes_de_vert_de_gris",
-          "ruee_de_herse"
+          "ruee_de_herse",
+          "herses_tombantes"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

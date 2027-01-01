@@ -47,9 +47,9 @@
     {
       "id": "flans_en_eventail",
       "name": "Flans en éventail",
-      "type": "spread",
+      "type": "arc",
       "damage": 2,
-      "range": 480,
+      "range": 900,
       "telegraph": 0.55,
       "active": 0.25,
       "recover": 0.5,
@@ -57,10 +57,11 @@
       "telegraphAnim": "telegraph_flans",
       "attackAnim": "flans",
       "weight": 3.0,
-      "projectileSpeed": 360,
-      "count": 5,
-      "spread": 14,
-      "lead": 0.7,
+      "minRange": 70,
+      "projectileSpeed": 340,
+      "count": 4,
+      "spread": 40,
+      "lead": 0.8,
       "origin": [
         20,
         -30
@@ -68,7 +69,7 @@
       "knockback": 130,
       "stun": 0.5,
       "projectile": "flan_de_laiton",
-      "gravity": 0,
+      "gravity": 700,
       "projectileRadius": 5,
       "hitEffect": "charge_spark",
       "sound": "sounds/lever.wav"
@@ -102,7 +103,7 @@
       "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.6,
-      "cooldown": 7.0,
+      "cooldown": 4.5,
       "telegraphAnim": "telegraph_pluie",
       "attackAnim": "pluie",
       "duration": 2.6,
@@ -167,7 +168,8 @@
         "attacks": [
           "frappe_du_balancier",
           "flans_en_eventail",
-          "presses"
+          "presses",
+          "pluie_de_flans"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

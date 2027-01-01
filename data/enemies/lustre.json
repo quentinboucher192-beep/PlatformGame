@@ -35,7 +35,7 @@
       "telegraph": 0.55,
       "active": 0.35,
       "recover": 0.6,
-      "cooldown": 1.17,
+      "cooldown": 0.91,
       "telegraphAnim": "telegraph",
       "attackAnim": "attack",
       "knockback": 220,
@@ -81,7 +81,7 @@
       "telegraph": 0.63,
       "active": 0.35,
       "recover": 0.8,
-      "cooldown": 1.82,
+      "cooldown": 1.43,
       "telegraphAnim": "telegraph_chute",
       "attackAnim": "chute",
       "lungeSpeed": 500,
@@ -173,7 +173,8 @@
         "attacks": [
           "griffes_de_bronze",
           "pluie_de_pampilles",
-          "chute_du_lustre"
+          "chute_du_lustre",
+          "nuage_de_vert_de_gris"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,

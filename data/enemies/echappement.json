@@ -102,7 +102,7 @@
       "telegraph": 0.72,
       "active": 0.2,
       "recover": 0.6,
-      "cooldown": 7.0,
+      "cooldown": 5.0,
       "telegraphAnim": "telegraph_cage",
       "attackAnim": "cage",
       "duration": 3.4,
@@ -165,7 +165,8 @@
         "attacks": [
           "croc_d_ancre",
           "pas_de_l_ancre",
-          "palettes"
+          "palettes",
+          "cage_d_echappement"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
