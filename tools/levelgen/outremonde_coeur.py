@@ -515,6 +515,9 @@ def batir(R, G):
 
 
 # ------------------------------------------------------------------------------------------------------- creatures
+_rangs = {}  # room -> its rank in the whole region (by depth), for one world
+
+
 def peupler(R, G, m):
     """3 to 9 creatures by the room's size, by draws of their own (nothing else moves): on the floor and the pillars, a
     Chapelet or a Valvule rooted on the floor (one, in a room of two cells or more, far from the passages) and the flyers
@@ -537,7 +540,10 @@ def peupler(R, G, m):
         return True
     poses, poses_kinds = 0, []
     # Each kind in turn from room to room (by the room's rank in the region): every creature of the bestiary is met.
-    rang = _salles(G).index(R.id) if R.id in _salles(G) else 0
+    if _rangs.get("G") is not G or R.id not in _rangs:  # (its band too: a rank of 0 for all its rooms gave them the same kinds)
+        _rangs.clear()
+        _rangs.update({r: i for i, r in enumerate(_toutes(G))}, G=G)
+    rang = _rangs.get(R.id, 0)
     tour = lambda kinds, k: kinds[(rang + k) % len(kinds)]
     dedans = lambda x: R.X0 + 8 <= x <= R.x1 - 8
     sols = [s for s in R.coeur_sols if s[1] - s[0] >= 3 and dedans((s[0] + s[1]) / 2)]

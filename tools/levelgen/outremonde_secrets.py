@@ -822,11 +822,10 @@ def camoufler(G, avant, passages=()):
         garde.append(o)
     objs[:] = garde
     # Its inside, seen from the side, hidden too: a secret wall (2.174: drawn as the rock, see-through while Nova is
-    # behind it, no collision) over each chamber, of the box's own rock. The Ressort's slab is open to the sky: not it.
+    # behind it, no collision) over each chamber, of the box's own rock. 2.249: the Ressort's slab too (its treasure on top,
+    # open to the sky, was seen from anywhere): a block of rock in the air, Nova drops through its top onto the slab.
     pierres = [o for o in neufs if o["type"] == "solid"]
     for p in passages:
-        if p.get("kind") == "dalle":
-            continue
         x, y, w, h = p["rect"]
         mat = next((o["props"]["material"] for o in pierres if touche([x - T, y - T, w + 2 * T, h + 2 * T], o["rect"])), None)
         if mat is None:
@@ -1038,7 +1037,7 @@ def poser_plus(G, salles, neuf, out):
 # The Boussole des secrets knows them (metadata rooms[], « kind » « cachee »). Delivered in outremonde_cachees_livres.txt
 # (host, side, id, then its floor and its forms): what is delivered never moves.
 CACHEES_LIVRES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outremonde_cachees_livres.txt")
-CACHEES_PAR_REGION = 30
+CACHEES_PAR_REGION = 60  # 2.249: 30 before (about 800 rooms a region now)
 CACHEES_DEMANDES = 2  # cells asked for by region, per hidden room wanted: about one in two finds no way in (given back to rock)
 CACHEES_DEHORS = ("seuil", "antre")  # never against these
 

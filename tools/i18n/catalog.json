@@ -37621,6 +37621,12 @@
    ]
   },
   {
+   "fr": "Deux fois plus de salles cachées : jusqu'à 60 par région (30 avant), derrière des passages que seule une forme ouvre.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Deux fresques, deux codes : l'une ment. Compte ses marques, compte les leviers : la menteuse se trompe aussi sur cette salle. Recopie l'autre.",
    "where": [
     "data/outremonde/outremonde.json"
@@ -70526,6 +70532,12 @@
    "fr": "Lac souterrain",
    "where": [
     "data/levels/glacior_02.json"
+   ]
+  },
+  {
+   "fr": "Lacs du dessous : dans l'arène du Crabe-Meule et celles des autres boss des Lacs, les recoins à forme d'avant reposent de nouveau sur la roche (ils flottaient depuis la 2.248 : la Mini et l'Hélicoptère n'y trouvaient plus leur chemin).",
+   "where": [
+    "data/news/changelog.json"
    ]
   },
   {
@@ -111997,6 +112009,12 @@
    ]
   },
   {
+   "fr": "Recoins du Ressort cachés eux aussi : leur dalle en l'air est couverte d'une façade de roche, sa récompense ne se voit plus de loin ; Nova traverse le dessus du bloc et se pose sur la dalle.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Recolorer",
    "where": [
     "ui/studio/StudioImport.cpp"
@@ -133162,6 +133180,12 @@
    ]
   },
   {
+   "fr": "Tests : chaque processus prend le test libre suivant, et la suite n'est plus coupée par la limite de six heures de la construction automatique.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
    "fr": "Tests de raid : les invitations partent dès les réglages ; les invités acceptent avant le lancement, attendent dans la « Salle d'attente du test » et disent « prêt » ; « Lancer · 2/3 prêts » démarre tout le monde au pas 0, sans rattrapage.",
    "where": [
     "data/news/changelog.json"
@@ -140654,6 +140678,12 @@
   },
   {
    "fr": "Un seul tableau des contributions, partout (raid simulé, menu du raid, résultats, récapitulatif) : Asterion dessiné à gauche, chaque partie avec le portrait de son Gigaboss, ses groupes, tombée ou non et sa relique ; « Raid entier » avec une carte par groupe et tous les joueurs ; chaque partie avec ses onglets de zones et leur progression ; le Cœur fermé tant que les sept Gigaboss ne sont pas tombés ; un joueur ouvert montre ses dégâts zone par zone ; en-têtes toujours entiers, lignes qui défilent ; panneaux du raid opaques et titre « RAID COMPLET — TEST LOCAL » sans carré vide.",
+   "where": [
+    "data/news/changelog.json"
+   ]
+  },
+  {
+   "fr": "Un seul titre à la fois à l'écran : le nom d'un boss qui se réveille remplace celui de la région au lieu de le chevaucher, et l'état du boss (« Carapace : actionne un levier ») se range hors du titre.",
    "where": [
     "data/news/changelog.json"
    ]
