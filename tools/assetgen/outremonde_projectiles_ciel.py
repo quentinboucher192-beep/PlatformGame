@@ -11,6 +11,11 @@ touches the border.
   ancre        a little iron anchor turning over and over (L'Amiral fantôme: it bounces on the decks)
   mitraille    a cluster of three iron balls (L'Amiral fantôme's grapeshot)
   boulet_rame  two half-balls joined by a short chain, spinning (L'Amiral fantôme's chain shot, which weaves)
+  (1er janvier, the nine bosses and the new creatures of the region, rows added after the others: nothing before moves)
+  plume_suie   a black feather of soot, its quill pale, a wisp of soot behind (L'Albatros de suie)
+  goutte_goudron  a drop of hot tar, a glint on it, a thread behind (Le Nœud-Coulant, the tar creatures)
+  clou_rouille a rusted ship's nail turning over (La Figure de proue's splinters, Le Brise-Mâts' hail)
+  eclat_fanal  a shard of lantern glass with the wisp's light in it (La Lanterne-Mère)
 
 Run from the repository root:
 
@@ -107,8 +112,45 @@ def boulet_rame():
     return spin(marks, "rame", step=45)
 
 
+def plume_suie():
+    out = []
+    for i in range(4):
+        k = i % 2
+        marks = [Tm(1, "#174a56", [(2, 8 + k), (4, 8)], "suie", bare=True),
+                 Pm("#343a48", [(4, 8), (7, 5 + k), (12, 7), (13, 8), (12, 9), (7, 11 - k)], "plume"),
+                 Tm(1, "#b4bcc8", [(5, 8), (12, 8)], "plume : tuyau")]
+        out.append(frame(marks))
+    return out
+
+
+def goutte_goudron():
+    out = []
+    for i in range(4):
+        k = i % 2
+        marks = [Tm(1, "#33261e", [(3 - k, 8), (6, 8)], "fil", bare=True),
+                 Em("#1e2230", 6, 5 + k, 12, 11), Em("#5a4434", 9, 6 + k, 10, 7, "goutte : reflet")]
+        out.append(frame(marks))
+    return out
+
+
+def clou_rouille():
+    marks = [Tm(1, "#86694c", [(4, 8), (11, 8)], "clou"), Tm(1, "#b88a3a", [(5, 7), (10, 7)], "clou : rouille"),
+             Pm("#7a5626", [(11, 6), (13, 8), (11, 10)], "clou : tête")]
+    return spin(marks, "clou")
+
+
+def eclat_fanal():
+    out = []
+    for i in range(4):
+        marks = [Pm("#9ff2e0", [(4, 8), (8, 4), (13, 7), (9, 12)], "éclat"), Pm("#e4fff8", [(7, 7), (9, 5), (11, 7), (9, 9)], "éclat : lueur"),
+                 Em("#5ff0d8" if i % 2 else "#e4fff8", 5, 8, 5, 8, "éclat : feu")]
+        out.append(frame(marks, moves=[(("éclat",), turn(MID, 90 * i))]))
+    return out
+
+
 CLIPS = [("boulet", boulet), ("tonnelet", tonnelet), ("feu_follet", feu_follet), ("rafale", rafale), ("ancre", ancre),
-         ("mitraille", mitraille), ("boulet_rame", boulet_rame)]
+         ("mitraille", mitraille), ("boulet_rame", boulet_rame),
+         ("plume_suie", plume_suie), ("goutte_goudron", goutte_goudron), ("clou_rouille", clou_rouille), ("eclat_fanal", eclat_fanal)]
 
 
 def sheet():

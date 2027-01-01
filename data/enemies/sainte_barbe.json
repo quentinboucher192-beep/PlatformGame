@@ -1,0 +1,203 @@
+{
+  "format": "cosmic.enemy",
+  "id": "sainte_barbe",
+  "name": "La Sainte-Barbe",
+  "description": "La soute à poudre du vaisseau amiral, levée sur ses tonneaux : son refouloir frappe, ses tonnelets comptent avant de sauter, et le pont explose sous tes pieds.",
+  "family": "miniboss",
+  "animation": "animations/sainte_barbe.json",
+  "size": [
+    52,
+    48
+  ],
+  "scale": 1.0,
+  "hp": 92,
+  "contactDamage": 3,
+  "speed": 43,
+  "chaseSpeedMultiplier": 1.5,
+  "flying": false,
+  "knockbackResist": 1,
+  "detectionRange": 380,
+  "attackRange": 200,
+  "loseRange": 2000,
+  "needsLineOfSight": false,
+  "movement": "guard",
+  "reaction": "chase",
+  "fleeHealthRatio": 0,
+  "preferredDistance": 70,
+  "hopVelocity": 0,
+  "attacks": [
+    {
+      "id": "coup_de_refouloir",
+      "name": "Coup de refouloir",
+      "type": "lunge",
+      "damage": 4,
+      "range": 180,
+      "telegraph": 0.55,
+      "active": 0.25,
+      "recover": 0.7,
+      "cooldown": 1.17,
+      "telegraphAnim": "telegraph",
+      "attackAnim": "attack",
+      "lungeSpeed": 380,
+      "lead": 0.6,
+      "knockback": 300,
+      "sound": "sounds/golem_slam.wav",
+      "weight": 2.0,
+      "burn": 2.6
+    },
+    {
+      "id": "tonnelets_en_grappe",
+      "name": "Tonnelets en grappe",
+      "type": "arc",
+      "damage": 3,
+      "range": 520,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 2.8,
+      "telegraphAnim": "telegraph_tonnelets",
+      "attackAnim": "tonnelets",
+      "projectile": "tonnelet",
+      "projectileSpeed": 320,
+      "gravity": 620,
+      "count": 3,
+      "spread": 50,
+      "lead": 0.6,
+      "fuse": 1.2,
+      "explosionRadius": 36,
+      "origin": [
+        10,
+        -50
+      ],
+      "projectileRadius": 5,
+      "knockback": 220,
+      "sound": "sounds/boomerang_throw.wav",
+      "stun": 0.6,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "mine_de_poudre",
+      "name": "Mine de poudre",
+      "type": "eruption",
+      "damage": 3,
+      "range": 620,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.4,
+      "telegraphAnim": "telegraph_mine",
+      "attackAnim": "mine",
+      "projectile": "boulet",
+      "projectileSpeed": 300,
+      "gravity": 300,
+      "count": 5,
+      "spread": 36,
+      "lead": 0.7,
+      "projectileRadius": 6,
+      "knockback": 220,
+      "warningEffect": "shockwave_dust",
+      "eruptionEffect": "rock_shatter",
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/bomb_explode.wav",
+      "stun": 0.6,
+      "slow": 0.5,
+      "slowDuration": 1.8
+    },
+    {
+      "id": "salve_de_pierriers",
+      "name": "Salve de pierriers",
+      "type": "missile",
+      "damage": 3,
+      "range": 900,
+      "telegraph": 0.585,
+      "active": 0.3,
+      "recover": 0.6,
+      "cooldown": 5.0,
+      "telegraphAnim": "telegraph_salve",
+      "attackAnim": "salve",
+      "count": 3,
+      "burstInterval": 0.6,
+      "stagger": 0.3,
+      "duration": 0.8,
+      "radius": 30,
+      "knockback": 240,
+      "sound": "sounds/bomb_explode.wav"
+    }
+  ],
+  "powers": {
+    "teleport": {
+      "enabled": false
+    },
+    "defend": {
+      "enabled": false
+    },
+    "reinforcements": {
+      "enabled": false
+    }
+  },
+  "damageMultipliers": {
+    "melee": 1.2
+  },
+  "rewards": {
+    "score": 2500,
+    "drops": [
+      {
+        "type": "health_orb",
+        "chance": 1.0
+      },
+      {
+        "type": "energy_orb",
+        "chance": 1.0
+      }
+    ]
+  },
+  "light": {
+    "color": "#e8c060",
+    "radius": 96
+  },
+  "sounds": {
+    "hurt": "sounds/enemy_hurt.wav",
+    "death": "sounds/roar_ciel.wav",
+    "alert": "sounds/roar_ciel.wav"
+  },
+  "boss": {
+    "title": "LA SAINTE-BARBE, SOUTE À POUDRE DE LA FLOTTE",
+    "barColor": "#e8c060",
+    "enrageTime": 60,
+    "phases": [
+      {
+        "name": "Poudre sèche",
+        "hpThreshold": 1.0,
+        "attacks": [
+          "coup_de_refouloir",
+          "tonnelets_en_grappe",
+          "mine_de_poudre"
+        ],
+        "speedMultiplier": 1.0,
+        "cooldownMultiplier": 1.0,
+        "combo": 1,
+        "telegraphMultiplier": 1.0,
+        "lightColor": "#e8c060"
+      },
+      {
+        "name": "Poudre vive",
+        "hpThreshold": 0.5,
+        "attacks": [
+          "coup_de_refouloir",
+          "tonnelets_en_grappe",
+          "mine_de_poudre",
+          "salve_de_pierriers"
+        ],
+        "speedMultiplier": 1.35,
+        "cooldownMultiplier": 0.722,
+        "combo": 3,
+        "telegraphMultiplier": 1.0,
+        "enterText": "La Sainte-Barbe prend feu : ses pierriers tirent en salve !",
+        "lightColor": "#ff9a3a"
+      }
+    ]
+  },
+  "bossKind": "champion",
+  "outremonde": "ciel"
+}

@@ -15334,9 +15334,21 @@
    ]
   },
   {
+   "fr": "Bois fendu",
+   "where": [
+    "data/enemies/figure_proue.json"
+   ]
+  },
+  {
    "fr": "Bois flotté",
    "where": [
     "data/outremonde/objets.json"
+   ]
+  },
+  {
+   "fr": "Bois peint",
+   "where": [
+    "data/enemies/figure_proue.json"
    ]
   },
   {
@@ -18560,6 +18572,18 @@
    "fr": "CANOPÉE TRAVERSÉE",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Cap perdu",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
+   "fr": "Cap tenu",
+   "where": [
+    "data/enemies/timonier.json"
    ]
   },
   {
@@ -23624,8 +23648,21 @@
    ]
   },
   {
+   "fr": "Chaîne balayée",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
+   "fr": "Chaîne folle",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
    "fr": "Chaîne tendue",
    "where": [
+    "data/enemies/cabestan.json",
     "data/enemies/grue_noyee.json"
    ]
   },
@@ -24691,6 +24728,12 @@
     "data/enemies/echo_howling_wyrm.json",
     "data/enemies/frost_hydra.json",
     "data/enemies/howling_wyrm.json"
+   ]
+  },
+  {
+   "fr": "Chute de vergues",
+   "where": [
+    "data/enemies/figure_proue.json"
    ]
   },
   {
@@ -29857,6 +29900,24 @@
    ]
   },
   {
+   "fr": "Cordage balayé",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
+   "fr": "Cordage lâche",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
+   "fr": "Cordage tendu",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
    "fr": "Corde",
    "where": [
     "data/outremonde/objets.json"
@@ -30790,6 +30851,18 @@
    ]
   },
   {
+   "fr": "Coup de barre",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
+   "fr": "Coup de barre franche",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
    "fr": "Coup de battant",
    "where": [
     "data/enemies/cloche_noyee.json"
@@ -30925,9 +30998,21 @@
    ]
   },
   {
+   "fr": "Coup de fanal",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Coup de faubert",
    "where": [
     "data/enemies/moussaillon.json"
+   ]
+  },
+  {
+   "fr": "Coup de fouet",
+   "where": [
+    "data/enemies/noeud_coulant.json"
    ]
   },
   {
@@ -30986,6 +31071,12 @@
    "fr": "Coup de miroir",
    "where": [
     "data/enemies/refletin.json"
+   ]
+  },
+  {
+   "fr": "Coup de mât",
+   "where": [
+    "data/enemies/brise_mats.json"
    ]
   },
   {
@@ -31069,6 +31160,12 @@
    "fr": "Coup de racines",
    "where": [
     "data/enemies/deracine.json"
+   ]
+  },
+  {
+   "fr": "Coup de refouloir",
+   "where": [
+    "data/enemies/sainte_barbe.json"
    ]
   },
   {
@@ -31518,6 +31615,12 @@
    "fr": "Couronne de flammes entre {0} et {1} de son centre",
    "where": [
     "game/raid/BossHitboxes.cpp"
+   ]
+  },
+  {
+   "fr": "Couronne de follets",
+   "where": [
+    "data/enemies/lanterne_mere.json"
    ]
   },
   {
@@ -46357,6 +46460,12 @@
    ]
   },
   {
+   "fr": "Essaim de follets",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Essais",
    "where": [
     "ui/screens/AdminTas.cpp",
@@ -48080,6 +48189,12 @@
    ]
   },
   {
+   "fr": "Feu d'alarme",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Feu d'artifice",
    "where": [
     "data/cosmetics/cosmetics.json",
@@ -48119,6 +48234,12 @@
    ]
   },
   {
+   "fr": "Feu veilleur",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Feu vert",
    "where": [
     "data/enemies/pyrrhax.json"
@@ -48134,6 +48255,12 @@
    "fr": "Feux d'artifice",
    "where": [
     "server/site/events.js"
+   ]
+  },
+  {
+   "fr": "Feux de Saint-Elme",
+   "where": [
+    "data/enemies/voile_spectre.json"
    ]
   },
   {
@@ -49080,6 +49207,12 @@
    "fr": "Filaments urticants",
    "where": [
     "data/enemies/meduse_cloche.json"
+   ]
+  },
+  {
+   "fr": "Filet de haubans",
+   "where": [
+    "data/enemies/noeud_coulant.json"
    ]
   },
   {
@@ -53649,6 +53782,12 @@
    ]
   },
   {
+   "fr": "Grain",
+   "where": [
+    "data/enemies/brise_mats.json"
+   ]
+  },
+  {
    "fr": "Grain de lueur",
    "where": [
     "data/enemies/lucelle.json"
@@ -54945,6 +55084,12 @@
    ]
   },
   {
+   "fr": "Grêle de clous",
+   "where": [
+    "data/enemies/brise_mats.json"
+   ]
+  },
+  {
    "fr": "Grêle de cristaux",
    "where": [
     "data/enemies/astrarque.json",
@@ -54967,6 +55112,12 @@
    "fr": "Grêle de mûres",
    "where": [
     "data/enemies/murelle.json"
+   ]
+  },
+  {
+   "fr": "Grêle de suie",
+   "where": [
+    "data/enemies/albatros.json"
    ]
   },
   {
@@ -61444,6 +61595,24 @@
    ]
   },
   {
+   "fr": "L'Albatros de suie",
+   "where": [
+    "data/enemies/albatros.json"
+   ]
+  },
+  {
+   "fr": "L'Albatros de suie bat des ailes : la tempête te pousse vers le vide !",
+   "where": [
+    "data/enemies/albatros.json"
+   ]
+  },
+  {
+   "fr": "L'ALBATROS DE SUIE, OISEAU DES NAUFRAGES",
+   "where": [
+    "data/enemies/albatros.json"
+   ]
+  },
+  {
    "fr": "L'alerte et la notification de réparation s'accordent au nom du monde (« Les Ruines d'Aethra sont réparées »).",
    "where": [
     "data/news/changelog.json"
@@ -65052,7 +65221,20 @@
   {
    "fr": "La Figure de proue",
    "where": [
+    "data/enemies/figure_proue.json",
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "La Figure de proue se fend : les vergues pleuvent sur le pont !",
+   "where": [
+    "data/enemies/figure_proue.json"
+   ]
+  },
+  {
+   "fr": "LA FIGURE DE PROUE, SIRÈNE DE L'AMIRAL",
+   "where": [
+    "data/enemies/figure_proue.json"
    ]
   },
   {
@@ -65522,6 +65704,12 @@
    ]
   },
   {
+   "fr": "La grand-voile du vaisseau amiral, restée gonflée d'un vent que plus rien ne souffle : elle fond sur toi, sa traîne te pousse vers le vide et ses feux de Saint-Elme te suivent.",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
    "fr": "La grande aiguille balaie le sol ! Montez sur les passerelles",
    "where": [
     "data/raids/horloger/cadran/zone_1.json"
@@ -65731,6 +65919,24 @@
    "fr": "La Lanterne les recueillit une à une. Il grandit, grandit encore, et ses huit bras s'allumèrent.",
    "where": [
     "data/stories/kraken.json"
+   ]
+  },
+  {
+   "fr": "La Lanterne-Mère",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
+   "fr": "La Lanterne-Mère s'embrase : sa couronne de follets tourne !",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
+   "fr": "LA LANTERNE-MÈRE, FANAL DE POUPE",
+   "where": [
+    "data/enemies/lanterne_mere.json"
    ]
   },
   {
@@ -67275,6 +67481,24 @@
    ]
   },
   {
+   "fr": "La Sainte-Barbe",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
+   "fr": "La Sainte-Barbe prend feu : ses pierriers tirent en salve !",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
+   "fr": "LA SAINTE-BARBE, SOUTE À POUDRE DE LA FLOTTE",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
    "fr": "La salle croule",
    "where": [
     "data/enemies/fourmilion.json"
@@ -67542,6 +67766,12 @@
    ]
   },
   {
+   "fr": "La sirène de bois sculptée sous le beaupré du vaisseau amiral, arrachée à sa proue quand il a sombré : elle éperonne tout ce qui passe, crache ses échardes et fait tomber les vergues autour d'elle.",
+   "where": [
+    "data/enemies/figure_proue.json"
+   ]
+  },
+  {
    "fr": "LA SITUATION",
    "where": [
     "ui/screens/AdminTasMemory.cpp"
@@ -67611,6 +67841,12 @@
    "fr": "La source bout",
    "where": [
     "data/enemies/geysire.json"
+   ]
+  },
+  {
+   "fr": "La soute à poudre du vaisseau amiral, levée sur ses tonneaux : son refouloir frappe, ses tonnelets comptent avant de sauter, et le pont explose sous tes pieds.",
+   "where": [
+    "data/enemies/sainte_barbe.json"
    ]
   },
   {
@@ -68010,6 +68246,24 @@
    "fr": "La voile de Haute-Voile se tend : gare à qui saute dessous !",
    "where": [
     "data/enemies/haute_voile.json"
+   ]
+  },
+  {
+   "fr": "La Voile-Spectre",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
+   "fr": "La Voile-Spectre se gonfle : ses feux de Saint-Elme te traquent !",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
+   "fr": "LA VOILE-SPECTRE, GRAND-VOILE DES NOYÉS DU CIEL",
+   "where": [
+    "data/enemies/voile_spectre.json"
    ]
   },
   {
@@ -69052,6 +69306,24 @@
    ]
   },
   {
+   "fr": "Le Brise-Mâts",
+   "where": [
+    "data/enemies/brise_mats.json"
+   ]
+  },
+  {
+   "fr": "Le Brise-Mâts hurle : les mâts tombent, les clous pleuvent !",
+   "where": [
+    "data/enemies/brise_mats.json"
+   ]
+  },
+  {
+   "fr": "LE BRISE-MÂTS, GÉANT DE LA TEMPÊTE",
+   "where": [
+    "data/enemies/brise_mats.json"
+   ]
+  },
+  {
    "fr": "Le Brochet-Lame",
    "where": [
     "data/enemies/brochet_lame.json"
@@ -69085,6 +69357,24 @@
    "fr": "Le butin piégé",
    "where": [
     "data/outremonde/monde.json"
+   ]
+  },
+  {
+   "fr": "Le Cabestan",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
+   "fr": "Le Cabestan s'emballe : sa chaîne te tire vers lui !",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
+   "fr": "LE CABESTAN, TREUIL DU VAISSEAU AMIRAL",
+   "where": [
+    "data/enemies/cabestan.json"
    ]
   },
   {
@@ -70608,6 +70898,12 @@
    ]
   },
   {
+   "fr": "Le fantôme de l'homme de barre, qui n'a jamais lâché sa roue : il perd le cap et reparaît dans ton dos, et sa roue tourne en spirale de boulets.",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
    "fr": "Le feu d'une étoile mourante n'est pas fait pour un petit dragon : ses écailles devinrent du verre noir.",
    "where": [
     "data/stories/pyrrhax.json"
@@ -71355,6 +71651,12 @@
    ]
   },
   {
+   "fr": "Le grand fanal de poupe du vaisseau amiral, qui brûle encore d'un feu follet : son trait de lumière balaie le pont, ses follets te suivent et son verre éclate en tous sens.",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Le Grand Gui",
    "where": [
     "data/enemies/grand_gui.json"
@@ -71370,6 +71672,12 @@
    "fr": "LE GRAND GUI, BOULE DES HAUTES BRANCHES",
    "where": [
     "data/enemies/grand_gui.json"
+   ]
+  },
+  {
+   "fr": "Le grand oiseau noir qui suit les épaves depuis qu'elles sont tombées dans le ciel : il pique serres en avant, ses plumes de suie empoisonnent et ses ailes soulèvent la tempête.",
+   "where": [
+    "data/enemies/albatros.json"
    ]
   },
   {
@@ -71412,6 +71720,12 @@
    "fr": "Le Grand Ressort",
    "where": [
     "game/outremonde/Vif.cpp"
+   ]
+  },
+  {
+   "fr": "Le grand treuil du pont de l'amiral, qui a appris à marcher sur ses barres : il frappe, roule sur le pont comme une meule, et sa chaîne vire et te ramène à lui.",
+   "where": [
+    "data/enemies/cabestan.json"
    ]
   },
   {
@@ -71520,6 +71834,12 @@
    "fr": "Le guet",
    "where": [
     "data/enemies/brochet_lame.json"
+   ]
+  },
+  {
+   "fr": "Le géant de la tempête qui a brisé la flotte et l'a jetée dans le ciel : il frappe d'un tronçon de mât, charge comme un grain, et les mâts tombent du ciel sur son passage.",
+   "where": [
+    "data/enemies/brise_mats.json"
    ]
   },
   {
@@ -72761,6 +73081,24 @@
    "fr": "Le nœud d'une liane du Jardinier, qui tient un joueur saisi au pied de la liane : brisez-le pour le libérer.",
    "where": [
     "data/enemies/jardinier_noeud.json"
+   ]
+  },
+  {
+   "fr": "Le Nœud-Coulant",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
+   "fr": "Le Nœud-Coulant se resserre : son filet t'enferme !",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
+   "fr": "LE NŒUD-COULANT, GRÉEMENT DES PENDUS DU CIEL",
+   "where": [
+    "data/enemies/noeud_coulant.json"
    ]
   },
   {
@@ -74768,6 +75106,24 @@
    "fr": "Le tic-tac s'emballe : le temps de la serre va filer plus vite !",
    "where": [
     "game/raid/JardinierRoutine.cpp"
+   ]
+  },
+  {
+   "fr": "Le Timonier",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
+   "fr": "Le Timonier lâche la barre : les rayons de sa roue tournent autour de lui !",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
+   "fr": "LE TIMONIER, HOMME DE BARRE DE L'AMIRAL",
+   "where": [
+    "data/enemies/timonier.json"
    ]
   },
   {
@@ -83129,6 +83485,12 @@
    ]
   },
   {
+   "fr": "Mine de poudre",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
    "fr": "Mine de proximité",
    "where": [
     "editors/enemy_editor/EnemyEditorShots.cpp"
@@ -85672,6 +86034,12 @@
    "fr": "Mâchée",
    "where": [
     "data/enemies/machelot.json"
+   ]
+  },
+  {
+   "fr": "Mâts qui tombent",
+   "where": [
+    "data/enemies/brise_mats.json"
    ]
   },
   {
@@ -89714,6 +90082,12 @@
    ]
   },
   {
+   "fr": "Nœud serré",
+   "where": [
+    "data/enemies/noeud_coulant.json"
+   ]
+  },
+  {
    "fr": "Nœuds",
    "where": [
     "data/enemies/coeur_lui_meme.json",
@@ -90668,6 +91042,12 @@
    "fr": "Onde de plasma",
    "where": [
     "data/enemies/plasmide.json"
+   ]
+  },
+  {
+   "fr": "Onde de pont",
+   "where": [
+    "data/enemies/brise_mats.json"
    ]
   },
   {
@@ -98081,6 +98461,12 @@
    ]
   },
   {
+   "fr": "Piqué de voile",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
    "fr": "Piqué des trois têtes",
    "where": [
     "data/enemies/tricephale.json"
@@ -99440,6 +99826,12 @@
    ]
   },
   {
+   "fr": "Plongeon de proue",
+   "where": [
+    "data/enemies/figure_proue.json"
+   ]
+  },
+  {
    "fr": "Plongez sous la roche : maintenez Saut pour remonter à la surface.",
    "where": [
     "data/levels/glacior_02.json"
@@ -99631,6 +100023,12 @@
    ]
   },
   {
+   "fr": "Pluie de mitraille",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
    "fr": "Pluie de météores",
    "where": [
     "data/enemies/echo_ignivore.json",
@@ -99769,6 +100167,12 @@
    "fr": "Plumes de lumière",
    "where": [
     "data/cosmetics/cosmetics.json"
+   ]
+  },
+  {
+   "fr": "Plumes de suie",
+   "where": [
+    "data/enemies/albatros.json"
    ]
   },
   {
@@ -101737,6 +102141,18 @@
    "fr": "Potentiel : {0} sections sur {1} mesurées",
    "where": [
     "ui/screens/AdminTasBest.cpp"
+   ]
+  },
+  {
+   "fr": "Poudre sèche",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
+   "fr": "Poudre vive",
+   "where": [
+    "data/enemies/sainte_barbe.json"
    ]
   },
   {
@@ -107581,6 +107997,12 @@
    ]
   },
   {
+   "fr": "Rayons de la roue",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
    "fr": "Rayons des boss texturés et animés : flamme (Pyralis), givre (Glacior), plasma et sève (Sylvanox), lumière d'étoile (Astrarque).",
    "where": [
     "data/news/changelog.json"
@@ -113286,6 +113708,12 @@
    ]
   },
   {
+   "fr": "Roue du gouvernail",
+   "where": [
+    "data/enemies/timonier.json"
+   ]
+  },
+  {
    "fr": "Rouge",
    "where": [
     "editors/enemy_editor/EnemyEditorProperties.cpp",
@@ -113696,6 +114124,12 @@
    "fr": "Ruée de rivets",
    "where": [
     "data/enemies/rivelame.json"
+   ]
+  },
+  {
+   "fr": "Ruée de tempête",
+   "where": [
+    "data/enemies/brise_mats.json"
    ]
   },
   {
@@ -117039,6 +117473,12 @@
    ]
   },
   {
+   "fr": "Salve de pierriers",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
    "fr": "Salve de spores",
    "where": [
     "data/enemies/dragon_ronce.json",
@@ -119169,6 +119609,12 @@
    "fr": "Serres d'ombre",
    "where": [
     "data/enemies/nocturle.json"
+   ]
+  },
+  {
+   "fr": "Serres de suie",
+   "where": [
+    "data/enemies/albatros.json"
    ]
   },
   {
@@ -126953,6 +127399,7 @@
   {
    "fr": "Tempête",
    "where": [
+    "data/enemies/brise_mats.json",
     "data/enemies/dragon_orage.json",
     "data/enemies/echo_dragon_orage.json",
     "data/enemies/trombe.json"
@@ -126961,6 +127408,7 @@
   {
    "fr": "Tempête d'ailes",
    "where": [
+    "data/enemies/albatros.json",
     "data/enemies/pyrrhax.json"
    ]
   },
@@ -129838,6 +130286,12 @@
    ]
   },
   {
+   "fr": "Tonnelets en grappe",
+   "where": [
+    "data/enemies/sainte_barbe.json"
+   ]
+  },
+  {
    "fr": "Tonnelle d'épines",
    "where": [
     "data/enemies/jardinier.json"
@@ -130203,6 +130657,12 @@
    "fr": "Tour",
    "where": [
     "ui/screens/AdminTasCurve.cpp"
+   ]
+  },
+  {
+   "fr": "Tour de cabestan",
+   "where": [
+    "data/enemies/cabestan.json"
    ]
   },
   {
@@ -131342,6 +131802,12 @@
    ]
   },
   {
+   "fr": "Trait de fanal",
+   "where": [
+    "data/enemies/lanterne_mere.json"
+   ]
+  },
+  {
    "fr": "Trait de foudre",
    "where": [
     "data/enemies/zebrelle.json"
@@ -131726,6 +132192,12 @@
    "fr": "traîne",
    "where": [
     "data/enemies/liche.json"
+   ]
+  },
+  {
+   "fr": "Traîne de tempête",
+   "where": [
+    "data/enemies/voile_spectre.json"
    ]
   },
   {
@@ -134947,6 +135419,12 @@
    "fr": "Un nouvel appui sur Saut replie les ailes (double saut), maintenez-le ensuite pour replaner.",
    "where": [
     "data/levels/sylvanox_02.json"
+   ]
+  },
+  {
+   "fr": "Un nœud de haubans goudronnés qui a pris vie dans la mâture d'une épave : il fouette, te ramène à lui, et son filet de cordages t'enferme avec lui.",
+   "where": [
+    "data/enemies/noeud_coulant.json"
    ]
   },
   {
@@ -140170,6 +140648,12 @@
    ]
   },
   {
+   "fr": "Vent de tempête",
+   "where": [
+    "data/enemies/voile_spectre.json"
+   ]
+  },
+  {
    "fr": "Vent des aurores",
    "where": [
     "data/music/tracks.json"
@@ -140185,6 +140669,12 @@
    "fr": "Vent ou courant d'eau : emporte Nova dans son sens tant qu'elle est dedans, et aussi les créatures, les caisses et les montures (chacune selon sa part). Un tourbillon tourne autour de son centre ; un jet souffle par à-coups. Actions : Activer, Désactiver, Basculer.",
    "where": [
     "game/levels/ObjectTypes.cpp"
+   ]
+  },
+  {
+   "fr": "Vent portant",
+   "where": [
+    "data/enemies/voile_spectre.json"
    ]
   },
   {
@@ -141548,6 +142038,12 @@
    ]
   },
   {
+   "fr": "Virer au cabestan",
+   "where": [
+    "data/enemies/cabestan.json"
+   ]
+  },
+  {
    "fr": "Virevolte",
    "where": [
     "data/enemies/virevolte.json"
@@ -142470,6 +142966,12 @@
    ]
   },
   {
+   "fr": "Vol d'orage",
+   "where": [
+    "data/enemies/albatros.json"
+   ]
+  },
+  {
    "fr": "Vol de maraude",
    "where": [
     "data/enemies/eperviere.json"
@@ -142478,6 +142980,7 @@
   {
    "fr": "Vol plané",
    "where": [
+    "data/enemies/albatros.json",
     "ui/studio/StudioDoc.cpp"
    ]
   },
@@ -155213,6 +155716,12 @@
    ]
   },
   {
+   "fr": "Échardes",
+   "where": [
+    "data/enemies/figure_proue.json"
+   ]
+  },
+  {
    "fr": "Écharpe",
    "where": [
     "ui/screens/AdminCreations.cpp",
@@ -156029,6 +156538,12 @@
    "fr": "Éclats de son corps",
    "where": [
     "data/enemies/monolithe.json"
+   ]
+  },
+  {
+   "fr": "Éclats de verre",
+   "where": [
+    "data/enemies/lanterne_mere.json"
    ]
   },
   {
@@ -157391,6 +157906,12 @@
    "fr": "Épaule gelée",
    "where": [
     "data/raids/asterion/bras_gauche/branch.json"
+   ]
+  },
+  {
+   "fr": "Éperonnage",
+   "where": [
+    "data/enemies/figure_proue.json"
    ]
   },
   {
