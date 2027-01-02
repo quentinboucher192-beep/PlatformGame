@@ -756,14 +756,20 @@ def peupler(R, G, m):
     tarentelle, canons = False, False
     air = [(x, y) for x in range(R.X0 + 8, R.x1 - 8, 4) for y in range(R.F - 20, R.F - 8, 3)
            if S.libre(x - 1, y - 2, x + 2, y + 1)]
+    # the Tocsine wakes what is within 8 tiles: never alone, never with a Sarabande. 2.251: looked for over the whole
+    # air of the room before the others (met at random among them, it was placed once in 800 rooms, then never)
+    if not sarabande and poses < veut and rng.random() < 0.5:
+        for x, y in rng.sample(air, len(air)):
+            if loin(x, y) and 2 <= sum(abs(x - a) <= 8 and abs(y - b) <= 8 for a, b in sols_poses) <= 3:
+                pose("tocsine", x, y, 3)
+                poses += 1
+                break
     for x, y in rng.sample(air, len(air)):
         if poses >= veut:
             break
         if not loin(x, y):
             continue
-        # the Tocsine wakes what is within 8 tiles: never alone, never with a Sarabande
-        pres = sum(abs(x - a) <= 8 and abs(y - b) <= 8 for a, b in sols_poses)
-        kind = "tocsine" if not sarabande and 2 <= pres <= 3 and rng.random() < 0.5 else rng.choice(("syncope",) + VOL_VAGUE)
+        kind = rng.choice(("syncope",) + VOL_VAGUE)
         if kind == "tarentelle" and tarentelle:
             kind = "syncope"
         if not canons and poses + 2 <= veut and rng.random() < 0.3:  # the Canons, by two, tied
