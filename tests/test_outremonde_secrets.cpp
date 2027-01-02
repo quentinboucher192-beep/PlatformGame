@@ -120,6 +120,16 @@ void enter(GameWorld& w, const Secret& s, int frames) {
         run(w, 40);
     }
     for (int n = 0; n < frames; ++n) stepWorld(w, frame(d), kDt);
+    if (s.forme == "ombre") {  // 2.251: the Ombre takes nothing and no lamp melts her in a hidden chamber: at its back she
+        // lets go of the form as the player does (the wheel let go at its centre: Nova), and walks back to the grate
+        const uint32_t form = 1u << InputFrame::kFormBit;
+        stepWorld(w, frame(0, 0, form, form), kDt);
+        run(w, 6, frame(0, 0, form));
+        InputFrame up;
+        up.released = form;
+        stepWorld(w, up, kDt);
+        run(w, 600, frame(-d));
+    }
 }
 }  // namespace
 
