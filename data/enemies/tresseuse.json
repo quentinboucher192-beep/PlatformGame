@@ -107,6 +107,29 @@
       "poison": 6.0
     },
     {
+      "id": "pluie_de_fils",
+      "name": "Pluie de fils",
+      "type": "rain",
+      "damage": 2,
+      "range": 1100,
+      "telegraph": 0.63,
+      "active": 0.3,
+      "recover": 0.5,
+      "cooldown": 3.0,
+      "telegraphAnim": "telegraph_fil",
+      "attackAnim": "fil",
+      "projectileSpeed": 260,
+      "count": 7,
+      "spread": 40,
+      "lead": 0.8,
+      "rainHeight": 110,
+      "knockback": 140,
+      "projectile": "fil_coeur",
+      "projectileRadius": 5,
+      "hitEffect": "hit_spark",
+      "sound": "sounds/spore_spit.wav"
+    },
+    {
       "id": "cocon",
       "name": "Cocon",
       "type": "cage",
@@ -178,7 +201,8 @@
           "morsure_de_tresseuse",
           "ronde_des_perles",
           "fil_balayeur",
-          "bond_de_l_araignee"
+          "bond_de_l_araignee",
+          "pluie_de_fils"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -194,6 +218,7 @@
           "ronde_des_perles",
           "fil_balayeur",
           "bond_de_l_araignee",
+          "pluie_de_fils",
           "cocon"
         ],
         "speedMultiplier": 1.3,
