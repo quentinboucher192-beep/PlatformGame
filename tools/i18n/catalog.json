@@ -117136,6 +117136,12 @@
    ]
   },
   {
+   "fr": "Ronces lancées",
+   "where": [
+    "data/enemies/herisson_ronces.json"
+   ]
+  },
+  {
    "fr": "Rond",
    "where": [
     "engine/input/InputTypes.cpp"

@@ -118,6 +118,35 @@
       "sound": "sounds/enemy_shoot.wav"
     },
     {
+      "id": "ronces_lobees",
+      "name": "Ronces lancées",
+      "type": "arc",
+      "damage": 2,
+      "range": 640,
+      "telegraph": 0.55,
+      "active": 0.3,
+      "recover": 0.45,
+      "cooldown": 1.8,
+      "telegraphAnim": "telegraph_piquants",
+      "attackAnim": "piquants",
+      "minRange": 90,
+      "projectileSpeed": 380,
+      "count": 3,
+      "spread": 24,
+      "lead": 0.8,
+      "origin": [
+        20,
+        -20
+      ],
+      "knockback": 150,
+      "poison": 3.0,
+      "projectile": "epine_vive",
+      "gravity": 780,
+      "projectileRadius": 4,
+      "hitEffect": "rock_shatter",
+      "sound": "sounds/enemy_shoot.wav"
+    },
+    {
       "id": "charge_museau_bas",
       "name": "Charge museau bas",
       "type": "charge",
@@ -186,7 +215,8 @@
           "coup_de_museau",
           "boule_de_ronces",
           "salve_d_epines",
-          "piquants_leves"
+          "piquants_leves",
+          "ronces_lobees"
         ],
         "speedMultiplier": 1.0,
         "cooldownMultiplier": 1.0,
@@ -202,6 +232,7 @@
           "boule_de_ronces",
           "salve_d_epines",
           "piquants_leves",
+          "ronces_lobees",
           "charge_museau_bas"
         ],
         "speedMultiplier": 1.35,
