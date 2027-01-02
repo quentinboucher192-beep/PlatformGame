@@ -705,7 +705,15 @@ def peupler(R, G, m):
         return min([abs(x - a) + abs(y - b) for a, b in portes] or [99])
 
     plats = [p for p in S.plats if R.X0 + 4 <= p[0] and p[1] <= R.x1 - 4]
-    larges = sorted((p for p in plats if p[1] - p[0] >= 15), key=lambda p: p[0] - p[1])
+    # 2.251: pavements side by side at one height are one flat (a street never lays one 20 tiles long, and the
+    # Sarabande's charge runs 20: without this it was placed nowhere)
+    suites = []
+    for p in sorted(plats, key=lambda p: (p[2], p[0])):
+        if suites and suites[-1][2] == p[2] and suites[-1][1] == p[0]:
+            suites[-1] = (suites[-1][0], p[1], p[2])
+        else:
+            suites.append(p)
+    larges = sorted((p for p in suites if p[1] - p[0] >= 15), key=lambda p: (p[0] - p[1], p[0], p[2]))
     sol, poses = max(1, veut * 2 // 3), 0
     lourds = ["octrave", "pavane", "sarabande", "quadrille", "chaconne", "passacaille"]
     rng.shuffle(lourds)
@@ -724,7 +732,8 @@ def peupler(R, G, m):
             pose(kind, x, y, 2 if kind in ("octrave", "pavane") else 0 if kind == "quadrille" else 1)
             sarabande = sarabande or kind == "sarabande"
             poses += 1
-    petits = [p for p in plats + S.passerelles if p[1] - p[0] >= 3 and p not in larges]
+    petits = [p for p in plats + S.passerelles
+              if p[1] - p[0] >= 3 and not any(a <= p[0] and p[1] <= b and y == p[2] for a, b, y in larges)]
     rigodon, ostinets, menuets = False, 0, 0
     for x0, x1, y in rng.sample(petits, len(petits)):
         if poses >= sol:
